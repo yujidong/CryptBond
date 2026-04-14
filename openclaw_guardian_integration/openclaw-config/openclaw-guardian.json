@@ -1,0 +1,74 @@
+{
+  "models": {
+    "mode": "merge",
+    "providers": {
+      "minimax-cn": {
+        "baseUrl": "https://api.minimaxi.com/anthropic",
+        "apiKey": "${MINIMAX_API_KEY}",
+        "api": "anthropic-messages",
+        "models": [
+          {
+            "id": "MiniMax-M2.7",
+            "name": "MiniMax M2.7",
+            "reasoning": true,
+            "input": ["text"],
+            "contextWindow": 204800,
+            "maxTokens": 131072
+          }
+        ]
+      }
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "minimax-cn/MiniMax-M2.7"
+      }
+    }
+  },
+  "gateway": {
+    "mode": "local",
+    "auth": {
+      "mode": "token",
+      "token": "${GATEWAY_AUTH_TOKEN}"
+    },
+    "port": 18789,
+    "bind": "lan",
+    "controlUi": {
+      "dangerouslyAllowHostHeaderOriginFallback": true
+    }
+  },
+  "workspace": {
+    "path": "/guarded",
+    "guardianEnabled": true,
+    "guardianConfig": {
+      "enabled": true,
+      "mountPoint": "/guarded",
+      "realRoot": "/home/node/.openclaw/workspace/real",
+      "keyAgentUrl": "http://guardian-agent:8000",
+      "masterKey": "${GUARDIAN_MASTER_KEY}",
+      "auditLog": "/var/log/guardian/openclaw-audit.log",
+      "enforcementMode": "strict",
+      "policies": {
+        "allowRead": ["*.txt", "*.md", "*.json"],
+        "allowWrite": ["*.txt", "*.json"],
+        "allowDelete": false,
+        "allowExec": false,
+        "maxFileSize": "10MB",
+        "allowedPaths": ["/guarded/workspace", "/guarded/config"],
+        "blockedPaths": ["/guarded/.ssh", "/guarded/.gnupg", "/guarded/secrets"]
+      }
+    }
+  },
+  "tools": {
+    "filesystem": {
+      "enabled": true,
+      "guardianProtected": true,
+      "basePath": "/guarded"
+    },
+    "command": {
+      "enabled": false,
+      "reason": "Disabled for security - Guardian enforcement"
+    }
+  }
+}

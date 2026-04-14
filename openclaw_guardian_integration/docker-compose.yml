@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  # NOTE: openclaw-gateway service moved to docker-compose.integration.yml
+  # This avoids service conflict when both compose files are used together
+  # Use: docker-compose -f docker-compose.yml -f docker-compose.integration.yml up -d
+
+  # Guardian KeyAgent - Token generation and audit service
+  guardian-keyagent:
+    build: ./key_agent
+    container_name: guardian-keyagent
+    volumes:
+      - guardian-socket:/var/run/guardian
+      - ./data:/guarded-data:ro  # 只读挂载
+    environment:
+      - GUARDIAN_MASTER_KEY=${MASTER_KEY}
+      - OLLAMA_URL=http://ollama:11434
+    networks:
+      - guardian-net
+    depends_on:
+      - ollama
+
+  # Guardian FUSE Proxy - 文件系统代理
+  guardian-fuse:
+    build: ./guardian_fuse
+    container_name: guardian-fuse
+    privileged: false  # 移除特权模式
+    cap_add:
+      - SYS_ADMIN      # 只添加必需的capability
+    devices:
+      - /dev/fuse:/dev/fuse:rwm  # FUSE设备直通
+    security_opt:
+      - seccomp:./seccomp-guardian.json  # 应用seccomp策略 (fixed relative path)
+    user: "${UID}:${GID}"  # 非root运行
+    volumes:
+      - guardian-socket:/var/run/guardian
+      - ./data:/real-data:ro
+      - guardian-mounted:/guarded
+    environment:
+      - GUARDIAN_SOCKET=/var/run/guardian/guardian.sock
+      - REAL_DATA_DIR=/real-data
+      - MOUNT_POINT=/guarded
+      - GUARDIAN_MASTER_KEY=${GUARDIAN_MASTER_KEY}
+    networks:
+      - guardian-net
+
+  # OpenClaw Agent Runtime - 在受限环境中运行
+  # NOTE: openclaw-agent is now defined in docker-compose.integration.yml
+  # to avoid conflicts and ensure proper dependency ordering with openclaw-gateway
+
+  # Ollama LLM服务
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - guardian-net
+
+volumes:
+  guardian-socket:
+  guardian-mounted:
+  ollama-data:
+
+networks:
+  guardian-net:
+    driver: bridge

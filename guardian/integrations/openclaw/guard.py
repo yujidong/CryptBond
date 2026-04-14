@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""
+Guardian OpenClaw Integration
+
+Provides seamless integration with OpenClaw AI agents.
+"""
+
+import os
+import json
+import time
+import secrets
+from typing import Optional, Dict
+from guardian.core import Intent, Token, IntentBoundCrypto
+from guardian.sdk.client import GuardianClient
+
+
+class OpenClawGuard:
+    """
+    Guardian protection for OpenClaw agents.
+
+    Usage:
+        from guardian.integrations.openclaw import OpenClawGuard
+        from guardian import Intent
+
+        # Define intent
+        intent = Intent(
+            prompt="Organize files in Downloads folder",
+            resource="/home/user/Downloads",
+            operation="read",
+            issuer="user"
+        )
+
+        # Create guard
+        guard = OpenClawGuard(
+            workspace="/home/user/workspace",
+            master_key=os.environ.get("GUARDIAN_MASTER_KEY").encode()
+        )
+
+        # Protect and run
+        guard.protect(intent)
+        # ... run OpenClaw agent ...
+        guard.stop()
+    """
+
+    def __init__(
+        self,
+        workspace: str,
+        master_key: Optional[bytes] = None,
+        audit_log: Optional[str] = None
+    ):
+        """
+        Initialize OpenClaw guard.
+
+        Supports two modes:
+        1. Daemon mode (preferred): Set GUARDIAN_DAEMON_SOCKET or
+           GUARDIAN_DAEMON_PORT environment variables. The client does
+           NOT hold the master key.
+        2. Direct key mode (testing only): Pass master_key directly.
+
+        Args:
+            workspace: The workspace directory to protect
+            master_key: Master key for cryptographic operations (optional,
+                        uses daemon if not provided)
+            audit_log: Optional path for audit log file
+        """
+        self.workspace = os.path.abspath(workspace)
+        self.audit_log = audit_log
+
+        # Prefer daemon mode for key isolation
+        daemon_socket = os.environ.get("GUARDIAN_DAEMON_SOCKET")
+        daemon_port = os.environ.get("GUARDIAN_DAEMON_PORT")
+
+        if daemon_socket:
+            self.client = GuardianClient.from_daemon(socket_path=daemon_socket)
+            self.master_key = None  # No key in daemon mode
+        elif daemon_port:
+            self.client = GuardianClient.from_daemon(
+                port=int(daemon_port)
+            )
+            self.master_key = None  # No key in daemon mode
+        elif master_key:
+            # Fallback to direct key (testing only)
+            self.master_key = master_key
+            self.client = GuardianClient(master_key=master_key)
+        else:
+            # Last resort: try env var or generate temporary key
+            env_key = os.environ.get("GUARDIAN_MASTER_KEY")
+            if env_key:
+                self.master_key = env_key.encode()
+            else:
+                self.master_key = secrets.token_bytes(32)
+            self.client = GuardianClient(master_key=self.master_key)
+
+        self.current_token: Optional[Token] = None
+        self.current_intent: Optional[Intent] = None
+
+    def protect(self, intent: Intent, ttl: int = 300) -> Token:
+        """
+        Protect the workspace with the given intent.
+
+        Args:
+            intent: The intent defining allowed operations
+            ttl: Token validity in seconds
+
+        Returns:
+            Authorization token
+        """
+        self.current_intent = intent
+        self.current_token = self.client.authorize(intent, ttl)
+
+        # Log protection start
+        self._log_event("protection_started", {
+            "workspace": self.workspace,
+            "intent": intent.to_dict(),
+            "token_expires": self.current_token.expiration
+        })
+
+        return self.current_token
+
+    def verify(self, resource: str, operation: str) -> bool:
+        """
+        Verify if an operation is authorized.
+
+        Args:
+            resource: The resource being accessed
+            operation: The operation being performed
+
+        Returns:
+            True if authorized, False otherwise
+        """
+        if not self.current_token:
+            return False
+
+        return self.client.verify(
+            self.current_token,
+            resource,
+            operation,
+            self.current_intent
+        )
+
+    def stop(self):
+        """Stop protection and revoke tokens."""
+        if self.current_token:
+            self.client.revoke(self.current_token)
+            self._log_event("protection_stopped", {
+                "workspace": self.workspace
+            })
+
+        self.current_token = None
+        self.current_intent = None
+
+    def status(self) -> Dict:
+        """
+        Get current protection status.
+
+        Returns:
+            Status dictionary
+        """
+        return {
+            "workspace": self.workspace,
+            "protected": self.current_token is not None,
+            "token_valid": self.current_token is not None and not self.current_token.is_expired(),
+            "remaining_ttl": self.current_token.remaining_ttl if self.current_token else 0
+        }
+
+    def _log_event(self, event_type: str, details: Dict):
+        """Log an event to audit log."""
+        event = {
+            "timestamp": time.time(),
+            "event_type": event_type,
+            "details": details
+        }
+
+        if self.audit_log:
+            try:
+                with open(self.audit_log, "a") as f:
+                    f.write(json.dumps(event) + "\n")
+            except Exception as e:
+                print(f"Warning: Failed to write audit log: {e}")

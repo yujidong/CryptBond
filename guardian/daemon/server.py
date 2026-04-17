@@ -3,6 +3,9 @@
 import os
 import sys
 import json
+import hmac
+import hashlib
+import time
 import logging
 import secrets
 import socket
@@ -50,9 +53,84 @@ class CryptBondDaemon:
         self._running = False
         self._server_socket = None
 
-    def _handle_request(self, request: DaemonRequest) -> DaemonResponse:
+        # Ephemeral shared secret for HMAC request authentication
+        self._shared_secret = secrets.token_bytes(32)
+
+        # Rate limiting: track per-connection request timestamps
+        self._rate_limit_lock = threading.Lock()
+        self._connection_timestamps: dict = {}  # client_id -> list of timestamps
+        self._max_requests_per_second = 100
+
+    def get_shared_secret(self) -> bytes:
+        """Return the shared secret for request authentication.
+
+        This must be communicated to authorized clients through a secure
+        channel (e.g., file with restricted permissions, environment variable).
+        """
+        return self._shared_secret
+
+    def _validate_request(self, request: DaemonRequest) -> Optional[str]:
+        """Validate request fields. Returns error message if invalid, None if valid."""
+        from guardian.daemon.protocol import (
+            MAX_RESOURCE_LEN, MAX_OPERATION_LEN, MAX_SESSION_ID_LEN,
+            MAX_DICT_FIELD_SIZE, MAX_TTL, MIN_TTL,
+        )
+        import json as _json
+
+        if request.resource and len(request.resource) > MAX_RESOURCE_LEN:
+            return f"Resource path too long (max {MAX_RESOURCE_LEN})"
+        if request.operation and len(request.operation) > MAX_OPERATION_LEN:
+            return f"Operation too long (max {MAX_OPERATION_LEN})"
+        if request.session_id and len(request.session_id) > MAX_SESSION_ID_LEN:
+            return f"Session ID too long (max {MAX_SESSION_ID_LEN})"
+        if request.op not in ("sign", "verify", "revoke", "health"):
+            return f"Invalid operation: {request.op}"
+        if request.ttl < MIN_TTL or request.ttl > MAX_TTL:
+            return f"TTL out of range ({MIN_TTL}-{MAX_TTL})"
+        if request.intent and len(_json.dumps(request.intent, default=str)) > MAX_DICT_FIELD_SIZE:
+            return f"Intent payload too large (max {MAX_DICT_FIELD_SIZE} chars)"
+        if request.token and len(_json.dumps(request.token, default=str)) > MAX_DICT_FIELD_SIZE:
+            return f"Token payload too large (max {MAX_DICT_FIELD_SIZE} chars)"
+        return None
+
+    def _check_rate_limit(self, client_id: str) -> bool:
+        """Check if client is within rate limit. Returns True if allowed."""
+        now = time.time()
+        with self._rate_limit_lock:
+            if client_id not in self._connection_timestamps:
+                self._connection_timestamps[client_id] = []
+
+            # Remove timestamps older than 1 second
+            self._connection_timestamps[client_id] = [
+                ts for ts in self._connection_timestamps[client_id]
+                if now - ts < 1.0
+            ]
+
+            if len(self._connection_timestamps[client_id]) >= self._max_requests_per_second:
+                return False
+
+            self._connection_timestamps[client_id].append(now)
+            return True
+
+    def _handle_request(self, request: DaemonRequest, client_id: str = "default") -> DaemonResponse:
         """Process a single daemon request."""
         try:
+            # Rate limiting
+            if not self._check_rate_limit(client_id):
+                return DaemonResponse(success=False, error="Rate limit exceeded")
+
+            # Input validation
+            validation_error = self._validate_request(request)
+            if validation_error:
+                return DaemonResponse(success=False, error=validation_error)
+
+            # HMAC authentication
+            if request.request_hmac:
+                from guardian.daemon.protocol import verify_request_hmac, build_hmac_payload
+                payload = build_hmac_payload(request)
+                if not verify_request_hmac(payload, request.request_hmac, self._shared_secret):
+                    return DaemonResponse(success=False, error="Authentication failed")
+
             if request.op == "sign":
                 intent = Intent.from_dict(request.intent)
                 token = self.crypto.sign(intent, request.ttl)
@@ -82,14 +160,14 @@ class CryptBondDaemon:
             logger.error(f"Error handling request: {e}")
             return DaemonResponse(success=False, error="Internal error")
 
-    def _handle_client(self, client_socket: socket.socket):
+    def _handle_client(self, client_socket: socket.socket, client_id: str = "default"):
         """Handle a single client connection."""
         try:
             while self._running:
                 try:
                     data = _recv_message(client_socket)
                     request = DaemonRequest.from_json(data.decode('utf-8'))
-                    response = self._handle_request(request)
+                    response = self._handle_request(request, client_id)
                     _send_message(client_socket, response.to_json().encode('utf-8'))
                 except ConnectionError:
                     break
@@ -129,10 +207,12 @@ class CryptBondDaemon:
             while self._running:
                 self._server_socket.settimeout(1.0)
                 try:
-                    client_socket, _ = self._server_socket.accept()
+                    client_socket, addr = self._server_socket.accept()
+                    # Rate limit by IP address only (not port), prevents bypass via multiple connections
+                    client_id = addr[0] if isinstance(addr, tuple) else str(addr)
                     thread = threading.Thread(
                         target=self._handle_client,
-                        args=(client_socket,),
+                        args=(client_socket, client_id),
                         daemon=True
                     )
                     thread.start()

@@ -3,6 +3,8 @@
 import os
 import sys
 import json
+import hmac
+import hashlib
 import socket
 from typing import Optional
 
@@ -21,7 +23,8 @@ class CryptBondDaemonClient:
     """
 
     def __init__(self, socket_path: Optional[str] = None,
-                 host: str = "127.0.0.1", port: int = 19876):
+                 host: str = "127.0.0.1", port: int = 19876,
+                 shared_secret: Optional[bytes] = None):
         """
         Initialize the daemon client.
 
@@ -29,11 +32,14 @@ class CryptBondDaemonClient:
             socket_path: Path to Unix domain socket (Linux/macOS).
             host: Host address of the daemon (used for TCP connections).
             port: Port number of the daemon.
+            shared_secret: Shared secret for HMAC request authentication.
+                          Obtain from daemon.get_shared_secret().
         """
         self.socket_path = socket_path
         self.host = host
         self.port = port
         self._token_cache: dict = {}
+        self._shared_secret = shared_secret
 
     def _connect(self) -> socket.socket:
         """Connect to the daemon."""
@@ -46,7 +52,13 @@ class CryptBondDaemonClient:
         return sock
 
     def _request(self, request: DaemonRequest) -> DaemonResponse:
-        """Send a request and receive a response."""
+        """Send a signed request and receive a response."""
+        # Sign request with HMAC if shared_secret is available
+        if self._shared_secret:
+            from guardian.daemon.protocol import compute_request_hmac, build_hmac_payload
+            payload = build_hmac_payload(request)
+            request.request_hmac = compute_request_hmac(payload, self._shared_secret)
+
         sock = self._connect()
         try:
             _send_message(sock, request.to_json().encode('utf-8'))

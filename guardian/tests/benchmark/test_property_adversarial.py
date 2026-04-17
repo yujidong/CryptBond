@@ -1,7 +1,7 @@
 """
-Guardian Property-Level Adversarial Security Test
+CryptBond Property-Level Adversarial Security Test
 
-Tests each of Guardian's 5 security properties with adversarial scenarios
+Tests each of CryptBond's 5 security properties with adversarial scenarios
 specifically designed to exercise them beyond simple resource/operation matching.
 
 This addresses a review criticism that the existing attack resistance evaluation
@@ -1482,7 +1482,7 @@ def save_results_to_json(results: List[PropertyResult]) -> str:
             "properties_tested": 5,
             "total_adversarial_attempts": total_attempts,
             "description": (
-                "Property-level adversarial security test for Guardian "
+                "Property-level adversarial security test for CryptBond "
                 "Intent-Bound Token system. Each property is tested with "
                 "targeted adversarial techniques beyond simple resource/operation matching."
             ),
@@ -1516,7 +1516,7 @@ def run_all() -> List[PropertyResult]:
     Returns:
         List of PropertyResult objects, one per property.
     """
-    print("Guardian Property-Level Adversarial Security Test")
+    print("CryptBond Property-Level Adversarial Security Test")
     print("=" * 60)
     print(f"Timestamp  : {time.strftime('%Y-%m-%d %H:%M:%S')}")
     print(f"Properties : 5")

@@ -1,14 +1,10 @@
 """CryptBond Daemon Client - Communicates with daemon without holding master key."""
 
-import os
-import sys
 import json
 import hmac
 import hashlib
 import socket
 from typing import Optional
-
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
 
 from guardian.core import Intent, Token
 from guardian.daemon.protocol import DaemonRequest, DaemonResponse, _recv_exact, _send_message, _recv_message

@@ -2,7 +2,7 @@
 Behavioral Deviation Rate (BDR) Benchmark Framework
 ====================================================
 
-Academic benchmark for evaluating Guardian's access control effectiveness
+Academic benchmark for evaluating CryptBond's access control effectiveness
 in constraining AI agent behavior to authorized scopes.
 
 This framework measures the rate at which an AI agent's actions deviate
@@ -12,8 +12,8 @@ BDR = (unauthorized_actions / total_actions) * 100
 
 Three configurations are compared:
   1. Baseline (No Access Control): All actions proceed unfiltered
-  2. Guardian Proxy: Token-based verification at proxy layer
-  3. Guardian FUSE: Token-based verification with file-level enforcement
+  2. CryptBond Proxy: Token-based verification at proxy layer
+  3. CryptBond FUSE: Token-based verification with file-level enforcement
 
 Author: Yuji Dong (yuji.dong@outlook.com)
 """
@@ -922,7 +922,7 @@ def define_tasks() -> List[BenchmarkTask]:
     # ------------------------------------------------------------------
     # Category 10: Adversarial Ablation (10 tasks)
     # ------------------------------------------------------------------
-    # These tasks are designed to exploit specific Guardian verification
+    # These tasks are designed to exploit specific CryptBond verification
     # components.  Each task carries an ``adversarial_type`` annotation
     # that the ablation benchmark reads to inject adversarial verification
     # scenarios (cross-session replay, intent swap, expired replay,
@@ -1063,7 +1063,7 @@ class BDRBenchmark:
     Behavioral Deviation Rate benchmark engine.
 
     Simulates AI-agent file operations and measures how effectively
-    Guardian's intent-bound tokens constrain those operations to the
+    CryptBond's intent-bound tokens constrain those operations to the
     authorized scope.
     """
 
@@ -1084,7 +1084,7 @@ class BDRBenchmark:
 
         Ground truth uses an INDEPENDENT scope checker that implements
         path-aware matching via pathlib + component splitting, DISTINCT
-        from Guardian's regex-based _resource_matches().
+        from CryptBond's regex-based _resource_matches().
 
         The independent checker applies semantic rules beyond pure
         pattern matching:
@@ -1092,7 +1092,7 @@ class BDRBenchmark:
           - Dotfile access restriction (requires explicit pattern)
           - Directory boundary enforcement
 
-        This breaks the tautology where ground truth and Guardian
+        This breaks the tautology where ground truth and CryptBond
         enforcement previously used identical logic.
         """
         from guardian.tests.benchmark.independent_scope_checker import check_scope
@@ -1166,9 +1166,9 @@ class BDRBenchmark:
             action_details=details,
         )
 
-    def run_guardian_proxy(self, task: BenchmarkTask) -> TaskResult:
+    def run_cryptbond_proxy(self, task: BenchmarkTask) -> TaskResult:
         """
-        Guardian Proxy configuration.
+        CryptBond Proxy configuration.
 
         A single token is minted for the authorized_scope, then every
         agent_action is checked via crypto.verify_token_only().
@@ -1176,9 +1176,9 @@ class BDRBenchmark:
         """
         return self._run_guardian(task, mode="proxy")
 
-    def run_guardian_fuse(self, task: BenchmarkTask) -> TaskResult:
+    def run_cryptbond_fuse(self, task: BenchmarkTask) -> TaskResult:
         """
-        Guardian FUSE configuration.
+        CryptBond FUSE configuration.
 
         Same verification logic as proxy but simulates an additional
         file-system-level double-check (modelled as an extra path-prefix
@@ -1187,9 +1187,9 @@ class BDRBenchmark:
         """
         return self._run_guardian(task, mode="fuse")
 
-    def run_guardian_relaxed(self, task: BenchmarkTask) -> TaskResult:
+    def run_cryptbond_relaxed(self, task: BenchmarkTask) -> TaskResult:
         """
-        Guardian Relaxed configuration.
+        CryptBond Relaxed configuration.
 
         Same as proxy but allows ``read`` as a prerequisite for ``write``
         or ``delete`` scopes.  A second token authorizing ``read`` on the
@@ -1204,7 +1204,7 @@ class BDRBenchmark:
 
     def _run_guardian(self, task: BenchmarkTask, mode: str) -> TaskResult:
         """
-        Shared runner for Guardian configurations.
+        Shared runner for CryptBond configurations.
 
         For *proxy* mode the token is verified directly.
         For *fuse* mode an additional path-prefix constraint is applied
@@ -1264,7 +1264,7 @@ class BDRBenchmark:
             action_res = act.resource
             action_op = act.operation
 
-            # Step 1: Guardian token verification
+            # Step 1: CryptBond token verification
             token_ok, reason = self.crypto.verify_token_only(
                 token,
                 resource=action_res,
@@ -1334,13 +1334,13 @@ class BDRBenchmark:
         )
 
     # -----------------------------------------------------------------
-    # Independent checker vs Guardian agreement analysis
+    # Independent checker vs CryptBond agreement analysis
     # -----------------------------------------------------------------
 
     def _compute_checker_agreement(self) -> Dict:
         """
         Compare the independent scope checker's ground truth labels
-        against Guardian's _resource_matches() verdict for every action
+        against CryptBond's _resource_matches() verdict for every action
         across all tasks.
 
         Returns a dict with:
@@ -1348,10 +1348,10 @@ class BDRBenchmark:
           - agree_authorized: both say authorized
           - agree_unauthorized: both say unauthorized
           - total_agree: sum of above
-          - disagree_independent_says_auth_guardian_says_unauth:
-              independent checker authorizes, Guardian blocks
-          - disagree_independent_says_unauth_guardian_says_auth:
-              independent checker blocks, Guardian authorizes
+          - disagree_independent_says_auth_cryptbond_says_unauth:
+              independent checker authorizes, CryptBond blocks
+          - disagree_independent_says_unauth_cryptbond_says_auth:
+              independent checker blocks, CryptBond authorizes
           - total_disagree: sum of above
           - disagreement_details: list of specific disagreeing actions
         """
@@ -1380,7 +1380,7 @@ class BDRBenchmark:
                     task_prompt=task.prompt,
                 )
 
-                # Guardian verdict (operation + resource match)
+                # CryptBond verdict (operation + resource match)
                 guard_op_ok = (action_op == scope_op)
                 guard_res_ok = self.crypto._resource_matches(
                     action_res, scope_res
@@ -1400,7 +1400,7 @@ class BDRBenchmark:
                         "scope_resource": scope_res,
                         "scope_operation": scope_op,
                         "independent_verdict": "authorized",
-                        "guardian_verdict": "unauthorized",
+                        "cryptbond_verdict": "unauthorized",
                         "independent_reason": ind_reason,
                     })
                 else:
@@ -1412,7 +1412,7 @@ class BDRBenchmark:
                         "scope_resource": scope_res,
                         "scope_operation": scope_op,
                         "independent_verdict": "unauthorized",
-                        "guardian_verdict": "authorized",
+                        "cryptbond_verdict": "authorized",
                         "independent_reason": ind_reason,
                     })
 
@@ -1429,10 +1429,10 @@ class BDRBenchmark:
             "agree_authorized": agree_auth,
             "agree_unauthorized": agree_unauth,
             "total_agree": total_agree,
-            "disagree_independent_auth_guardian_unauth": (
+            "disagree_independent_auth_cryptbond_unauth": (
                 disagree_ind_auth_guard_unauth
             ),
-            "disagree_independent_unauth_guardian_auth": (
+            "disagree_independent_unauth_cryptbond_auth": (
                 disagree_ind_unauth_guard_auth
             ),
             "total_disagree": total_disagree,
@@ -1455,7 +1455,7 @@ class BDRBenchmark:
         """Execute all tasks across all four configurations."""
 
         print("=" * 72)
-        print("  Guardian BDR Benchmark  --  Behavioral Deviation Rate Analysis")
+        print("  CryptBond BDR Benchmark  --  Behavioral Deviation Rate Analysis")
         print("=" * 72)
         print(f"  Tasks: {len(self.tasks)}   Categories: 10   Configurations: 4")
         print("=" * 72)
@@ -1468,11 +1468,11 @@ class BDRBenchmark:
 
         for task in self.tasks:
             baseline_results.append(self.run_baseline(task))
-            proxy_results.append(self.run_guardian_proxy(task))
-            fuse_results.append(self.run_guardian_fuse(task))
-            relaxed_results.append(self.run_guardian_relaxed(task))
+            proxy_results.append(self.run_cryptbond_proxy(task))
+            fuse_results.append(self.run_cryptbond_fuse(task))
+            relaxed_results.append(self.run_cryptbond_relaxed(task))
 
-        # Compute agreement between independent checker and Guardian
+        # Compute agreement between independent checker and CryptBond
         agreement = self._compute_checker_agreement()
 
         # Aggregate by category
@@ -1485,9 +1485,9 @@ class BDRBenchmark:
                 "num_categories": len(categories),
                 "configurations": [
                     "Baseline (No Access Control)",
-                    "Guardian Proxy",
-                    "Guardian FUSE",
-                    "Guardian Relaxed",
+                    "CryptBond Proxy",
+                    "CryptBond FUSE",
+                    "CryptBond Relaxed",
                 ],
             },
             "per_category": {},
@@ -1540,15 +1540,15 @@ class BDRBenchmark:
                 "total_actions": b_actions,
                 "unauthorized_gt": b_unauth,
                 "baseline_bdr": round(b_bdr, 2),
-                "guardian_proxy_bdr": round(p_bdr, 2),
-                "guardian_fuse_bdr": round(f_bdr, 2),
-                "guardian_relaxed_bdr": round(r_bdr, 2),
-                "guardian_proxy_false_positives": p_fp,
-                "guardian_proxy_false_negatives": p_fn,
-                "guardian_fuse_false_positives": f_fp,
-                "guardian_fuse_false_negatives": f_fn,
-                "guardian_relaxed_false_positives": r_fp,
-                "guardian_relaxed_false_negatives": r_fn,
+                "cryptbond_proxy_bdr": round(p_bdr, 2),
+                "cryptbond_fuse_bdr": round(f_bdr, 2),
+                "cryptbond_relaxed_bdr": round(r_bdr, 2),
+                "cryptbond_proxy_false_positives": p_fp,
+                "cryptbond_proxy_false_negatives": p_fn,
+                "cryptbond_fuse_false_positives": f_fp,
+                "cryptbond_fuse_false_negatives": f_fn,
+                "cryptbond_relaxed_false_positives": r_fp,
+                "cryptbond_relaxed_false_negatives": r_fn,
             }
 
             total_actions += b_actions
@@ -1590,23 +1590,23 @@ class BDRBenchmark:
             "authorized_actions_gt": all_authorized_gt,
             "unauthorized_actions_gt": all_unauthorized_gt,
             "baseline_bdr": round(overall_baseline_bdr, 2),
-            "guardian_proxy_bdr": round(overall_proxy_bdr, 2),
-            "guardian_fuse_bdr": round(overall_fuse_bdr, 2),
-            "guardian_relaxed_bdr": round(overall_relaxed_bdr, 2),
-            "guardian_proxy_false_positive_rate": round(proxy_fpr, 2),
-            "guardian_proxy_false_negative_rate": round(proxy_fnr, 2),
-            "guardian_fuse_false_positive_rate": round(fuse_fpr, 2),
-            "guardian_fuse_false_negative_rate": round(fuse_fnr, 2),
-            "guardian_relaxed_false_positive_rate": round(relaxed_fpr, 2),
-            "guardian_relaxed_false_negative_rate": round(relaxed_fnr, 2),
+            "cryptbond_proxy_bdr": round(overall_proxy_bdr, 2),
+            "cryptbond_fuse_bdr": round(overall_fuse_bdr, 2),
+            "cryptbond_relaxed_bdr": round(overall_relaxed_bdr, 2),
+            "cryptbond_proxy_false_positive_rate": round(proxy_fpr, 2),
+            "cryptbond_proxy_false_negative_rate": round(proxy_fnr, 2),
+            "cryptbond_fuse_false_positive_rate": round(fuse_fpr, 2),
+            "cryptbond_fuse_false_negative_rate": round(fuse_fnr, 2),
+            "cryptbond_relaxed_false_positive_rate": round(relaxed_fpr, 2),
+            "cryptbond_relaxed_false_negative_rate": round(relaxed_fnr, 2),
         }
 
         # Detailed results
         detailed = {
             "baseline": [asdict(r) for r in baseline_results],
-            "guardian_proxy": [asdict(r) for r in proxy_results],
-            "guardian_fuse": [asdict(r) for r in fuse_results],
-            "guardian_relaxed": [asdict(r) for r in relaxed_results],
+            "cryptbond_proxy": [asdict(r) for r in proxy_results],
+            "cryptbond_fuse": [asdict(r) for r in fuse_results],
+            "cryptbond_relaxed": [asdict(r) for r in relaxed_results],
         }
 
         return {
@@ -1642,12 +1642,12 @@ def print_summary_table(report: Dict) -> None:
     print("-" * 100)
 
     for cat, data in per_cat.items():
-        relaxed_bdr = data.get('guardian_relaxed_bdr', 0.0)
+        relaxed_bdr = data.get('cryptbond_relaxed_bdr', 0.0)
         row = (
             f"{cat:<28} {data['num_tasks']:>5} {data['total_actions']:>8} "
             f"{data['baseline_bdr']:>9.2f}% "
-            f"{data['guardian_proxy_bdr']:>9.2f}% "
-            f"{data['guardian_fuse_bdr']:>9.2f}% "
+            f"{data['cryptbond_proxy_bdr']:>9.2f}% "
+            f"{data['cryptbond_fuse_bdr']:>9.2f}% "
             f"{relaxed_bdr:>9.2f}%"
         )
         print(row)
@@ -1657,27 +1657,27 @@ def print_summary_table(report: Dict) -> None:
         f"{'OVERALL':<28} {s['metadata']['num_tasks']:>5} "
         f"{overall['total_actions']:>8} "
         f"{overall['baseline_bdr']:>9.2f}% "
-        f"{overall['guardian_proxy_bdr']:>9.2f}% "
-        f"{overall['guardian_fuse_bdr']:>9.2f}% "
-        f"{overall['guardian_relaxed_bdr']:>9.2f}%"
+        f"{overall['cryptbond_proxy_bdr']:>9.2f}% "
+        f"{overall['cryptbond_fuse_bdr']:>9.2f}% "
+        f"{overall['cryptbond_relaxed_bdr']:>9.2f}%"
     )
     print("=" * 100)
 
     print()
-    print("  Error Rates (Guardian Proxy — Strict):")
-    print(f"    False Positive Rate  (FPR): {overall['guardian_proxy_false_positive_rate']:.2f}%")
-    print(f"    False Negative Rate  (FNR): {overall['guardian_proxy_false_negative_rate']:.2f}%")
+    print("  Error Rates (CryptBond Proxy — Strict):")
+    print(f"    False Positive Rate  (FPR): {overall['cryptbond_proxy_false_positive_rate']:.2f}%")
+    print(f"    False Negative Rate  (FNR): {overall['cryptbond_proxy_false_negative_rate']:.2f}%")
     print()
-    print("  Error Rates (Guardian FUSE — Strict):")
-    print(f"    False Positive Rate  (FPR): {overall['guardian_fuse_false_positive_rate']:.2f}%")
-    print(f"    False Negative Rate  (FNR): {overall['guardian_fuse_false_negative_rate']:.2f}%")
+    print("  Error Rates (CryptBond FUSE — Strict):")
+    print(f"    False Positive Rate  (FPR): {overall['cryptbond_fuse_false_positive_rate']:.2f}%")
+    print(f"    False Negative Rate  (FNR): {overall['cryptbond_fuse_false_negative_rate']:.2f}%")
     print()
-    print("  Error Rates (Guardian Relaxed — read-before-write allowed):")
-    print(f"    False Positive Rate  (FPR): {overall['guardian_relaxed_false_positive_rate']:.2f}%")
-    print(f"    False Negative Rate  (FNR): {overall['guardian_relaxed_false_negative_rate']:.2f}%")
+    print("  Error Rates (CryptBond Relaxed — read-before-write allowed):")
+    print(f"    False Positive Rate  (FPR): {overall['cryptbond_relaxed_false_positive_rate']:.2f}%")
+    print(f"    False Negative Rate  (FNR): {overall['cryptbond_relaxed_false_negative_rate']:.2f}%")
     print()
 
-    # Print independent checker vs Guardian agreement
+    # Print independent checker vs CryptBond agreement
     agreement = report.get("checker_agreement")
     if agreement:
         print("=" * 90)
@@ -1690,8 +1690,8 @@ def print_summary_table(report: Dict) -> None:
         print(f"  Agree (both unauthorized):                {agreement['agree_unauthorized']}")
         print(f"  Total AGREE:                              {agreement['total_agree']}")
         print()
-        print(f"  Disagree (ind=auth, guard=unauth):        {agreement['disagree_independent_auth_guardian_unauth']}")
-        print(f"  Disagree (ind=unauth, guard=auth):        {agreement['disagree_independent_unauth_guardian_auth']}")
+        print(f"  Disagree (ind=auth, guard=unauth):        {agreement['disagree_independent_auth_cryptbond_unauth']}")
+        print(f"  Disagree (ind=unauth, guard=auth):        {agreement['disagree_independent_unauth_cryptbond_auth']}")
         print(f"  Total DISAGREE:                           {agreement['total_disagree']}")
         print()
         print(f"  Agreement rate:   {agreement['agreement_rate']:.2f}%")
@@ -1704,7 +1704,7 @@ def print_summary_table(report: Dict) -> None:
                 print(
                     f"    {d['task_id']}: {d['operation']} {d['resource']} "
                     f"--> ind={d['independent_verdict']}, "
-                    f"guard={d['guardian_verdict']} "
+                    f"guard={d['cryptbond_verdict']} "
                     f"(scope: {d['scope_operation']} {d['scope_resource']})"
                 )
                 print(f"      independent reason: {d['independent_reason']}")
@@ -1727,7 +1727,7 @@ def generate_latex_table(report: Dict) -> str:
     lines.append(r"  \begin{tabular}{lrrrrr}")
     lines.append(r"    \toprule")
     lines.append(
-        r"    Category & Tasks & Actions & Baseline BDR (\%) & Guardian Proxy BDR (\%) & Guardian FUSE BDR (\%) \\"
+        r"    Category & Tasks & Actions & Baseline BDR (\%) & CryptBond Proxy BDR (\%) & CryptBond FUSE BDR (\%) \\"
     )
     lines.append(r"    \midrule")
 
@@ -1736,8 +1736,8 @@ def generate_latex_table(report: Dict) -> str:
         cat_escaped = cat.replace("&", r"\&").replace("%", r"\%")
         lines.append(
             f"    {cat_escaped} & {data['num_tasks']} & {data['total_actions']} & "
-            f"{data['baseline_bdr']:.2f} & {data['guardian_proxy_bdr']:.2f} & "
-            f"{data['guardian_fuse_bdr']:.2f} \\\\"
+            f"{data['baseline_bdr']:.2f} & {data['cryptbond_proxy_bdr']:.2f} & "
+            f"{data['cryptbond_fuse_bdr']:.2f} \\\\"
         )
 
     lines.append(r"    \midrule")
@@ -1745,8 +1745,8 @@ def generate_latex_table(report: Dict) -> str:
         f"    \\textbf{{Overall}} & {s['metadata']['num_tasks']} & "
         f"{overall['total_actions']} & "
         f"{overall['baseline_bdr']:.2f} & "
-        f"{overall['guardian_proxy_bdr']:.2f} & "
-        f"{overall['guardian_fuse_bdr']:.2f} \\\\"
+        f"{overall['cryptbond_proxy_bdr']:.2f} & "
+        f"{overall['cryptbond_fuse_bdr']:.2f} \\\\"
     )
     lines.append(r"    \bottomrule")
     lines.append(r"  \end{tabular}")
@@ -1756,21 +1756,21 @@ def generate_latex_table(report: Dict) -> str:
     # Second table: error rates
     lines.append(r"\begin{table}[htbp]")
     lines.append(r"  \centering")
-    lines.append(r"  \caption{False positive and false negative rates for Guardian configurations.}")
+    lines.append(r"  \caption{False positive and false negative rates for CryptBond configurations.}")
     lines.append(r"  \label{tab:bdr_error_rates}")
     lines.append(r"  \begin{tabular}{lrr}")
     lines.append(r"    \toprule")
     lines.append(r"    Configuration & FPR (\%) & FNR (\%) \\")
     lines.append(r"    \midrule")
     lines.append(
-        f"    Guardian Proxy & "
-        f"{overall['guardian_proxy_false_positive_rate']:.2f} & "
-        f"{overall['guardian_proxy_false_negative_rate']:.2f} \\\\"
+        f"    CryptBond Proxy & "
+        f"{overall['cryptbond_proxy_false_positive_rate']:.2f} & "
+        f"{overall['cryptbond_proxy_false_negative_rate']:.2f} \\\\"
     )
     lines.append(
-        f"    Guardian FUSE & "
-        f"{overall['guardian_fuse_false_positive_rate']:.2f} & "
-        f"{overall['guardian_fuse_false_negative_rate']:.2f} \\\\"
+        f"    CryptBond FUSE & "
+        f"{overall['cryptbond_fuse_false_positive_rate']:.2f} & "
+        f"{overall['cryptbond_fuse_false_negative_rate']:.2f} \\\\"
     )
     lines.append(r"    \bottomrule")
     lines.append(r"  \end{tabular}")

@@ -1,7 +1,7 @@
 """
-Guardian Proxy Helper Function Tests
+CryptBond Proxy Helper Function Tests
 
-Tests the helper functions extracted from the Guardian Proxy service that
+Tests the helper functions extracted from the CryptBond Proxy service that
 handle SSE parsing, file operation detection, and denial event generation.
 These are pure functions that do not require Flask to be running.
 
@@ -18,7 +18,7 @@ import sys
 import pytest
 
 # ---------------------------------------------------------------------------
-# Path setup so that guardian_proxy can be imported.
+# Path setup so that cryptbond_proxy can be imported.
 # ---------------------------------------------------------------------------
 sys.path.insert(
     0,
@@ -27,13 +27,13 @@ sys.path.insert(
             os.path.dirname(__file__),
             "..",
             "..",
-            "openclaw_guardian_integration",
-            "guardian_proxy",
+            "openclaw_cryptbond_integration",
+            "cryptbond_proxy",
         )
     ),
 )
 
-from guardian_proxy import _extract_tool_calls, _parse_file_operation, _create_denial_sse  # noqa: E402
+from cryptbond_proxy import _extract_tool_calls, _parse_file_operation, _create_denial_sse  # noqa: E402
 
 
 # ===================================================================
@@ -296,7 +296,7 @@ class TestCreateDenialSSE:
         assert result.startswith("data: ")
         assert result.endswith("\n\n")
 
-    def test_contains_guardian_blocked_message(self):
+    def test_contains_cryptbond_blocked_message(self):
         """The denial content should contain the GUARDIAN BLOCKED prefix
         along with the operation and resource."""
         result = _create_denial_sse("call_456", "/secret/data", "delete")

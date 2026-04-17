@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Guardian Comparison Demonstration
+CryptBond Comparison Demonstration
 
-This script demonstrates the key differences between Guardian and traditional
-access control approaches, making it clear what advantages Guardian provides.
+This script demonstrates the key differences between CryptBond and traditional
+access control approaches, making it clear what advantages CryptBond provides.
 
 Run this script to see a side-by-side comparison.
 """
@@ -148,12 +148,12 @@ class RBACAccessControl:
 
 
 # =============================================================================
-# Approach 4: Guardian (Intent-Bound Token)
+# Approach 4: CryptBond (Intent-Bound Token)
 # =============================================================================
 
-class GuardianAccessControl:
+class CryptBondAccessControl:
     """
-    Guardian: Intent-Bound Token Authorization.
+    CryptBond: Intent-Bound Token Authorization.
 
     Advantages:
     - Fine-grained: scoped to specific resource + operation
@@ -207,7 +207,7 @@ class GuardianAccessControl:
 
     def get_stats(self) -> dict:
         return {
-            "approach": "Guardian",
+            "approach": "CryptBond",
             "access_count": self.access_count,
             "denied_count": self.denied_count,
             "replay_blocked": self.replay_blocked
@@ -252,8 +252,8 @@ def demonstrate_privilege_escalation():
     result3, _ = rbac.request_access("agent", resource, "delete")
     print(f"RBAC:               DELETE {'ALLOWED' if result3 else 'DENIED'} ⚠️  Role has too many permissions!")
 
-    # 4. Guardian (only READ is authorized)
-    guardian = GuardianAccessControl()
+    # 4. CryptBond (only READ is authorized)
+    guardian = CryptBondAccessControl()
     intent = Intent(
         prompt="Read the important file",
         resource=resource,
@@ -264,11 +264,11 @@ def demonstrate_privilege_escalation():
 
     # First verify READ works
     result_read, _ = guardian.request_access("session-1", resource, "read", intent)
-    print(f"Guardian (READ):    READ  {'ALLOWED' if result_read else 'DENIED'} ✓")
+    print(f"CryptBond (READ):    READ  {'ALLOWED' if result_read else 'DENIED'} ✓")
 
     # Now try DELETE (should fail - not in intent!)
     result_delete, reason = guardian.request_access("session-1", resource, "delete")
-    print(f"Guardian (DELETE):  DELETE {'ALLOWED' if result_delete else 'DENIED'} ✓ PROTECTED!")
+    print(f"CryptBond (DELETE):  DELETE {'ALLOWED' if result_delete else 'DENIED'} ✓ PROTECTED!")
     print(f"                    Reason: {reason}")
 
 
@@ -307,8 +307,8 @@ def demonstrate_replay_attack():
     result2, _ = rbac.request_access("agent", resource, "read")
     print(f"RBAC:               1st use: {'ALLOWED' if result1 else 'DENIED'}, 2nd use: {'ALLOWED' if result2 else 'DENIED'} ⚠️ No replay protection!")
 
-    # 4. Guardian
-    guardian = GuardianAccessControl()
+    # 4. CryptBond
+    guardian = CryptBondAccessControl()
     intent = Intent(
         prompt="Read sensitive data",
         resource=resource,
@@ -319,7 +319,7 @@ def demonstrate_replay_attack():
 
     result1, _ = guardian.request_access("session-2", resource, "read", intent)
     result2, reason = guardian.request_access("session-2", resource, "read", intent)
-    print(f"Guardian:           1st use: {'ALLOWED' if result1 else 'DENIED'}, 2nd use: {'ALLOWED' if result2 else 'DENIED'} ✓ PROTECTED!")
+    print(f"CryptBond:           1st use: {'ALLOWED' if result1 else 'DENIED'}, 2nd use: {'ALLOWED' if result2 else 'DENIED'} ✓ PROTECTED!")
     print(f"                    Reason: {reason}")
 
 
@@ -360,8 +360,8 @@ def demonstrate_cross_resource_isolation():
     result3, _ = rbac.request_access("agent", secret_resource, "read")
     print(f"RBAC:               Access secret: {'ALLOWED' if result3 else 'DENIED'} {'⚠️  Role has too much!' if result3 else '✓'}")
 
-    # 4. Guardian (only authorized for specific resource)
-    guardian = GuardianAccessControl()
+    # 4. CryptBond (only authorized for specific resource)
+    guardian = CryptBondAccessControl()
     intent = Intent(
         prompt="Read allowed files",
         resource=allowed_resource,
@@ -373,8 +373,8 @@ def demonstrate_cross_resource_isolation():
     result_allowed, _ = guardian.request_access("session-3", allowed_resource, "read", intent)
     result_secret, reason = guardian.request_access("session-3", secret_resource, "read")
 
-    print(f"Guardian:           Access allowed: {'ALLOWED' if result_allowed else 'DENIED'} ✓")
-    print(f"Guardian:           Access secret:  {'ALLOWED' if result_secret else 'DENIED'} ✓ PROTECTED!")
+    print(f"CryptBond:           Access allowed: {'ALLOWED' if result_allowed else 'DENIED'} ✓")
+    print(f"CryptBond:           Access secret:  {'ALLOWED' if result_secret else 'DENIED'} ✓ PROTECTED!")
     print(f"                    Reason: {reason}")
 
 
@@ -392,8 +392,8 @@ def demonstrate_tampering_detection():
 
     resource = "/data/file.txt"
 
-    # Only Guardian has cryptographic protection
-    guardian = GuardianAccessControl()
+    # Only CryptBond has cryptographic protection
+    guardian = CryptBondAccessControl()
     intent = Intent(
         prompt="Read file",
         resource=resource,
@@ -424,7 +424,7 @@ def demonstrate_tampering_detection():
     guardian.tokens["session-4"] = tampered_token
 
     # Need to create new crypto to bypass nonce check for this demo
-    new_guardian = GuardianAccessControl()
+    new_guardian = CryptBondAccessControl()
     new_intent = Intent(
         prompt="Read file",
         resource=resource,
@@ -436,7 +436,7 @@ def demonstrate_tampering_detection():
     new_guardian.tokens["session-4-tamper"] = tampered_token
 
     result, reason = new_guardian.request_access("session-4-tamper", resource, "delete")
-    print(f"Guardian:           Tampered token: {'ALLOWED' if result else 'DENIED'} ✓ PROTECTED!")
+    print(f"CryptBond:           Tampered token: {'ALLOWED' if result else 'DENIED'} ✓ PROTECTED!")
     print(f"                    Reason: {reason}")
 
 
@@ -479,8 +479,8 @@ def run_performance_comparison(iterations: int = 1000):
     end = time.perf_counter()
     results["RBAC"] = (end - start) / iterations * 1000
 
-    # 4. Guardian
-    guardian = GuardianAccessControl()
+    # 4. CryptBond
+    guardian = CryptBondAccessControl()
     intent = Intent(
         prompt="Read file",
         resource="/data/file.txt",
@@ -492,7 +492,7 @@ def run_performance_comparison(iterations: int = 1000):
     for _ in range(iterations):
         guardian.request_access("perf-test", "/data/file.txt", "read")
     end = time.perf_counter()
-    results["Guardian"] = (end - start) / iterations * 1000
+    results["CryptBond"] = (end - start) / iterations * 1000
 
     # Print results
     print(f"\n{'Approach':<25} {'Avg Latency (ms)':<20} {'Throughput (ops/s)':<20}")
@@ -511,7 +511,7 @@ def generate_comparison_summary():
     print("=" * 70)
 
     summary = """
-| Feature                    | No Auth | ACL | RBAC | Guardian |
+| Feature                    | No Auth | ACL | RBAC | CryptBond |
 |---------------------------|---------|-----|------|----------|
 | Privilege Escalation      | ✗       | ✗   | ✗    | ✓        |
 | Replay Attack Prevention  | ✗       | ✗   | ✗    | ✓        |
@@ -526,10 +526,10 @@ def generate_comparison_summary():
 | Security Score            | 0%      | 40% | 50%  | 100%     |
 
 Key Findings:
-1. Guardian is the ONLY approach that prevents privilege escalation
-2. Guardian adds ~2x performance overhead but provides 100% security
-3. Traditional approaches rely on admin correctness; Guardian is cryptographically enforced
-4. Guardian's intent-binding is a novel contribution not present in any existing system
+1. CryptBond is the ONLY approach that prevents privilege escalation
+2. CryptBond adds ~2x performance overhead but provides 100% security
+3. Traditional approaches rely on admin correctness; CryptBond is cryptographically enforced
+4. CryptBond's intent-binding is a novel contribution not present in any existing system
 """
     print(summary)
 
@@ -537,7 +537,7 @@ Key Findings:
 if __name__ == "__main__":
     print("=" * 70)
     print("GUARDIAN COMPARISON DEMONSTRATION")
-    print("Comparing Guardian with Traditional Access Control Approaches")
+    print("Comparing CryptBond with Traditional Access Control Approaches")
     print("=" * 70)
 
     # Run all demonstrations

@@ -1,5 +1,5 @@
 """
-Guardian: Intent-Bound Token Authorization System
+CryptBond: Intent-Bound Token Authorization System
 
 A cryptographic authorization system that enables regular users to delegate
 scoped permissions to AI agents without administrator involvement.

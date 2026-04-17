@@ -1,5 +1,5 @@
 """
-Guardian CLI - Intent Parser Tests
+CryptBond CLI - Intent Parser Tests
 
 Comprehensive test suite for the IntentParser class.
 

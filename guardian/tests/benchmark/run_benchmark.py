@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Guardian Benchmark Suite
+CryptBond Benchmark Suite
 
 For academic publication, we benchmark:
 1. Security: Attack resistance (replay, tampering, escalation)
 2. Performance: Latency and throughput
-3. Comparison: Guardian vs No Protection (baseline risk)
+3. Comparison: CryptBond vs No Protection (baseline risk)
 
 Traditional ACL/RBAC are NOT applicable to AI agent scenarios,
 as they assume static identities and pre-configured permissions.
@@ -26,9 +26,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from guardian.core import Intent, Token, IntentBoundCrypto
 
 
-class GuardianBenchmark:
+class CryptBondBenchmark:
     """
-    Benchmark suite for Guardian Intent-Bound Token system.
+    Benchmark suite for CryptBond Intent-Bound Token system.
     """
 
     def __init__(self):
@@ -360,7 +360,7 @@ class GuardianBenchmark:
 
 def main():
     """Run benchmarks and save report."""
-    benchmark = GuardianBenchmark()
+    benchmark = CryptBondBenchmark()
 
     report = benchmark.run_full_benchmark(
         security_attempts=100,
@@ -368,11 +368,11 @@ def main():
     )
 
     # Save report
-    with open("guardian_benchmark_report.json", "w") as f:
+    with open("cryptbond_benchmark_report.json", "w") as f:
         json.dump(report, f, indent=2)
 
     print("\n" + "=" * 60)
-    print("Report saved to: guardian_benchmark_report.json")
+    print("Report saved to: cryptbond_benchmark_report.json")
     print("=" * 60)
 
 

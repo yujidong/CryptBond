@@ -1,7 +1,7 @@
 """
-Guardian Attack Resistance Benchmark for Academic Paper (Table I)
+CryptBond Attack Resistance Benchmark for Academic Paper (Table I)
 
-Comprehensive security evaluation of the Guardian Intent-Bound Token
+Comprehensive security evaluation of the CryptBond Intent-Bound Token
 cryptographic access control system against six attack categories,
 each tested with 1000 adversarial attempts.
 
@@ -581,7 +581,7 @@ def generate_latex_table(results: List[AttackResult]) -> str:
     lines = [
         r"\begin{table}[htbp]",
         r"\centering",
-        r"\caption{Attack Resistance Evaluation of Guardian Access Control}",
+        r"\caption{Attack Resistance Evaluation of CryptBond Access Control}",
         r"\label{tab:attack_resistance}",
         r"\begin{tabular}{lrrrr}",
         r"\toprule",
@@ -619,7 +619,7 @@ def generate_latex_table(results: List[AttackResult]) -> str:
 # ---------------------------------------------------------------------------
 
 def main():
-    print("Guardian Attack Resistance Benchmark")
+    print("CryptBond Attack Resistance Benchmark")
     print("=" * 60)
     print(f"Timestamp : {time.strftime('%Y-%m-%d %H:%M:%S')}")
     print(f"Categories: 6")

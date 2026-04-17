@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Guardian CLI - Command Line Interface
+CryptBond CLI - Command Line Interface
 
-Provides command-line tools for managing Guardian authorization.
+Provides command-line tools for managing CryptBond authorization.
 """
 
 import os
@@ -12,18 +12,18 @@ import click
 from typing import Optional
 
 from guardian.core import Intent, Token, IntentBoundCrypto
-from guardian.sdk.client import GuardianClient
+from guardian.sdk.client import CryptBondClient
 
 
 @click.group()
 def cli():
-    """Guardian - Intent-Bound Token Authorization for AI Agents."""
+    """CryptBond - Intent-Bound Token Authorization for AI Agents."""
     pass
 
 
 @cli.command()
 def init():
-    """Initialize Guardian configuration."""
+    """Initialize CryptBond configuration."""
     # Generate master key
     master_key = secrets.token_hex(32)
 
@@ -38,7 +38,7 @@ def init():
     with open(config_path, "w") as f:
         json.dump(config, f, indent=2)
 
-    click.echo("Guardian configuration initialized")
+    click.echo("CryptBond configuration initialized")
     click.echo(f"Master Key: {master_key}")
     click.echo("Configuration saved to guardian.json")
     click.echo("")
@@ -64,7 +64,7 @@ def authorize(prompt: str, resource: str, operation: str, ttl: int, config: str)
 
     # Create client
     master_key = config_data.get("master_key", "").encode()
-    client = GuardianClient(master_key=master_key)
+    client = CryptBondClient(master_key=master_key)
 
     # Create intent
     intent = Intent(
@@ -84,16 +84,16 @@ def authorize(prompt: str, resource: str, operation: str, ttl: int, config: str)
 @cli.command()
 @click.option("--config", "-c", default="guardian.json", help="Configuration file path")
 def status(config: str):
-    """Show Guardian status."""
+    """Show CryptBond status."""
     # Load configuration
     try:
         with open(config, "r") as f:
             config_data = json.load(f)
         master_key = config_data.get("master_key", "").encode()
-        client = GuardianClient(master_key=master_key)
+        client = CryptBondClient(master_key=master_key)
         tokens = client.get_cached_tokens()
 
-        click.echo("Guardian Status")
+        click.echo("CryptBond Status")
         click.echo("=" * 40)
         click.echo(f"Cached tokens: {len(tokens)}")
         click.echo(f"Configuration: {config}")
@@ -112,7 +112,7 @@ def clear(config: str):
         with open(config, "r") as f:
             config_data = json.load(f)
         master_key = config_data.get("master_key", "").encode()
-        client = GuardianClient(master_key=master_key)
+        client = CryptBondClient(master_key=master_key)
         client.clear_cache()
 
         click.echo("Token cache cleared")

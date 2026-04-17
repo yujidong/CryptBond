@@ -8,11 +8,6 @@ This test suite validates the core security guarantees:
 2. Tamper-proof: Any modification invalidates the signature
 3. Session-bound: Tokens are bound to specific sessions to prevent theft
 4. Intent-bound: Tokens are cryptographically bound to specific intents
-
-Sprint 1 Update:
-    - Tokens are bound to session_id instead of using nonces for replay prevention
-    - Tokens can be used multiple times within the same session
-    - Session binding prevents token theft across sessions
 """
 
 import pytest
@@ -431,7 +426,6 @@ class TestIntentBoundCrypto:
             intent_hash=token.intent_hash,
             signature=token.signature,
             session_id=token.session_id,
-            nonce=token.nonce,
             timestamp=token.timestamp,
             ttl=token.ttl,
             expiration=token.expiration
@@ -707,42 +701,6 @@ class TestIntentBoundCrypto:
 
         # Note: Current implementation may not enforce intent hash in verify
         # This test documents expected behavior
-
-
-class TestNonceManagement:
-    """
-    Tests for nonce management and cleanup.
-
-    Note: Nonce tracking is deprecated but kept for backward compatibility.
-    """
-
-    @pytest.fixture
-    def crypto(self):
-        """Create a crypto instance with short cleanup interval."""
-        return IntentBoundCrypto(
-            master_key=secrets.token_bytes(32),
-            nonce_cleanup_interval=1
-        )
-
-    def test_nonce_tracking(self, crypto):
-        """Test that nonces are tracked correctly (backward compatibility)."""
-        nonce = secrets.token_hex(16)
-
-        # First use should succeed
-        assert crypto.check_and_consume_nonce(nonce) is True
-
-        # Second use should fail (replay)
-        assert crypto.check_and_consume_nonce(nonce) is False
-
-    def test_nonce_count(self, crypto):
-        """Test nonce count tracking."""
-        initial_count = crypto.get_nonce_count()
-
-        # Add some nonces
-        for _ in range(5):
-            crypto.check_and_consume_nonce(secrets.token_hex(16))
-
-        assert crypto.get_nonce_count() == initial_count + 5
 
 
 class TestEdgeCases:

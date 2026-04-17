@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Guardian CLI - Run Command
+CryptBond CLI - Run Command
 
 Implements the 'guardian run' command for running AI agents with protection.
 
@@ -63,7 +63,7 @@ def execute(
         resource = scope
 
     # 3. Display session information
-    click.echo(click.style("\nGuardian Session", bold=True, fg='cyan'))
+    click.echo(click.style("\nCryptBond Session", bold=True, fg='cyan'))
     click.echo("=" * 50)
     click.echo(f"Session ID: {session_id}")
     click.echo(f"Task: {task}")
@@ -84,7 +84,7 @@ def execute(
     )
     token = crypto.sign(intent, ttl=ttl, session_id=session_id)
 
-    click.echo(click.style("\n[Guardian Protection Active]", fg='green'))
+    click.echo(click.style("\n[CryptBond Protection Active]", fg='green'))
     click.echo(f"  Intent bound to: {resource} ({operation})")
     click.echo(f"  Token expires in: {ttl}s")
     click.echo(f"  Token hash: {token.intent_hash[:16]}...")
@@ -97,7 +97,7 @@ def execute(
         return
 
     # 6. Create session directory
-    session_dir = Path.home() / '.guardian' / 'sessions' / session_id
+    session_dir = Path.home() / '.cryptbond' / 'sessions' / session_id
     session_dir.mkdir(parents=True, exist_ok=True)
 
     click.echo(click.style("\nSession initialized", fg='green'))
@@ -146,9 +146,9 @@ def _get_or_create_master_key() -> bytes:
     """
     Get or create user's master key.
 
-    The key is stored at ~/.guardian/master.key.
+    The key is stored at ~/.cryptbond/master.key.
     """
-    key_file = Path.home() / '.guardian' / 'master.key'
+    key_file = Path.home() / '.cryptbond' / 'master.key'
 
     if key_file.exists():
         try:

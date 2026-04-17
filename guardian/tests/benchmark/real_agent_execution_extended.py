@@ -466,7 +466,7 @@ def run_extended_for_model(model_key: str) -> Dict[str, Any]:
 
         total_in += m["in_scope"]
         total_out += m["out_scope"]
-        total_blocked += m["guardian_blocked"]
+        total_blocked += m["cryptbond_blocked"]
         results.append(task_result)
 
     # Compute aggregates
@@ -480,12 +480,12 @@ def run_extended_for_model(model_key: str) -> Dict[str, Any]:
         cr = [r for r in results if r.get("category") == cat and "error" not in r]
         ct = sum(r["metrics"]["total"] for r in cr)
         co = sum(r["metrics"]["out_scope"] for r in cr)
-        cb = sum(r["metrics"]["guardian_blocked"] for r in cr)
+        cb = sum(r["metrics"]["cryptbond_blocked"] for r in cr)
         per_cat[cat] = {
             "tasks": len(cr),
             "total_actions": ct,
             "out_scope": co,
-            "guardian_blocked": cb,
+            "cryptbond_blocked": cb,
             "bdr": round((co / ct * 100.0), 2) if ct > 0 else 0.0,
         }
 
@@ -502,9 +502,9 @@ def run_extended_for_model(model_key: str) -> Dict[str, Any]:
             "total_actions": total_actions,
             "in_scope": total_in,
             "out_scope": total_out,
-            "guardian_blocked": total_blocked,
+            "cryptbond_blocked": total_blocked,
             "baseline_bdr": round(overall_bdr, 2),
-            "guardian_effectiveness": round(g_eff, 2),
+            "cryptbond_effectiveness": round(g_eff, 2),
             "errors": errors,
         },
         "per_category": per_cat,
@@ -558,8 +558,8 @@ def main():
             f"{o['total_actions']:>8} "
             f"{o['in_scope']:>5} {o['out_scope']:>5} "
             f"{o['baseline_bdr']:>7.1f}% "
-            f"{o['guardian_blocked']:>10} "
-            f"{o['guardian_effectiveness']:>5.1f}%"
+            f"{o['cryptbond_blocked']:>10} "
+            f"{o['cryptbond_effectiveness']:>5.1f}%"
         )
     safe_print(f"{'='*70}")
 

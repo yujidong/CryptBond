@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Guardian CLI - Agent Process Manager
+CryptBond CLI - Agent Process Manager
 
-Manages AI agent subprocess lifecycle with Guardian token injection.
+Manages AI agent subprocess lifecycle with CryptBond token injection.
 
 This module provides the AgentManager class responsible for:
     - Starting AI agent processes as subprocesses
-    - Injecting Guardian tokens via environment variables
+    - Injecting CryptBond tokens via environment variables
     - Monitoring agent process status
     - Handling process termination and timeouts
     - Capturing stdout/stderr for logging
@@ -131,13 +131,13 @@ class AgentProcessError(AgentManagerError):
 
 class AgentManager:
     """
-    Manages AI agent processes with Guardian token injection.
+    Manages AI agent processes with CryptBond token injection.
 
     This class handles the complete lifecycle of AI agent subprocesses,
     including startup, monitoring, logging capture, and termination.
 
     Key Features:
-        - Token injection via GUARDIAN_TOKEN environment variable
+        - Token injection via CRYPTBOND_TOKEN environment variable
         - stdout/stderr capture for logging
         - Timeout handling with process termination
         - Support for multiple concurrent agents
@@ -166,15 +166,15 @@ class AgentManager:
         >>> manager.stop("default")
     """
 
-    # Environment variable name for Guardian token
-    GUARDIAN_TOKEN_ENV = "GUARDIAN_TOKEN"
+    # Environment variable name for CryptBond token
+    CRYPTBOND_TOKEN_ENV = "CRYPTBOND_TOKEN"
 
     # Default agent configurations
     DEFAULT_AGENTS: Dict[str, AgentConfig] = {
         "default": AgentConfig(
             name="default",
             command=["python", "-m", "guardian.agents.default"],
-            description="Default Guardian agent (placeholder)",
+            description="Default CryptBond agent (placeholder)",
             timeout=300
         ),
         "aider": AgentConfig(
@@ -290,15 +290,15 @@ class AgentManager:
         command_args: Optional[List[str]] = None
     ) -> ProcessInfo:
         """
-        Start an AI agent process with Guardian token injection.
+        Start an AI agent process with CryptBond token injection.
 
-        This method starts the agent as a subprocess, injects the Guardian
-        token via the GUARDIAN_TOKEN environment variable, and begins
+        This method starts the agent as a subprocess, injects the CryptBond
+        token via the CRYPTBOND_TOKEN environment variable, and begins
         capturing stdout/stderr for logging.
 
         Args:
             agent_name: Name of the agent to start
-            token: Guardian Token object (will be serialized to JSON)
+            token: CryptBond Token object (will be serialized to JSON)
             timeout: Timeout in seconds (uses agent default if not specified)
             extra_env: Additional environment variables to set
             working_dir: Working directory (uses agent default if not specified)
@@ -358,7 +358,7 @@ class AgentManager:
         if extra_env:
             env.update(extra_env)
 
-        # Inject Guardian token
+        # Inject CryptBond token
         # Token can be Token object or already serialized string
         if hasattr(token, 'to_json'):
             token_str = token.to_json()
@@ -368,8 +368,8 @@ class AgentManager:
         else:
             token_str = str(token)
 
-        env[self.GUARDIAN_TOKEN_ENV] = token_str
-        logger.debug(f"Injected Guardian token for agent '{agent_name}'")
+        env[self.CRYPTBOND_TOKEN_ENV] = token_str
+        logger.debug(f"Injected CryptBond token for agent '{agent_name}'")
 
         # Build command
         command = list(config.command)

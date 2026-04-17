@@ -4,7 +4,7 @@ End-to-End Enforcement Latency Benchmark
 
 Measures the full enforcement path latency for academic paper publication.
 Unlike the micro-benchmark suite that tests in-process crypto operations only,
-this benchmark simulates the real enforcement paths that Guardian uses:
+this benchmark simulates the real enforcement paths that CryptBond uses:
 
   1. Proxy enforcement: HTTP request parsing + token lookup + crypto verify
   2. FUSE enforcement: syscall interception + path mapping + token lookup + crypto verify
@@ -160,7 +160,7 @@ FUSE_SYSCALLS = [
     ("read", "/opt/deploy/services/authenticator/config.yaml", "read"),
 ]
 
-# Mapping from FUSE syscall to Guardian operation
+# Mapping from FUSE syscall to CryptBond operation
 SYSCALL_TO_OPERATION = {
     "open": "read",
     "read": "read",
@@ -244,7 +244,7 @@ def parse_proxy_request(request_data: Dict) -> Tuple[str, str, str]:
     """
     Parse a simulated HTTP request to extract resource, operation, and session_id.
 
-    This mirrors what the Guardian Proxy does when intercepting an HTTP request:
+    This mirrors what the CryptBond Proxy does when intercepting an HTTP request:
     - Extract session_id from the request body
     - Extract tool calls / operation intent from the request body
     - Map to (resource, operation, session_id)
@@ -285,9 +285,9 @@ def parse_proxy_request(request_data: Dict) -> Tuple[str, str, str]:
 
 def map_fuse_syscall(syscall_name: str, path: str) -> Tuple[str, str]:
     """
-    Map a FUSE syscall to (resource, operation) for Guardian verification.
+    Map a FUSE syscall to (resource, operation) for CryptBond verification.
 
-    This mirrors what GuardianFS does:
+    This mirrors what CryptBondFS does:
     - Map syscall to operation type
     - Use the path as the resource
     - For directory operations, additionally check path prefix
@@ -319,7 +319,7 @@ def benchmark_proxy_enforcement(
     Benchmark the full proxy enforcement path:
       1. Parse the incoming HTTP request
       2. Extract resource and operation from the request
-      3. Look up the Guardian token from the session store
+      3. Look up the CryptBond token from the session store
       4. Call crypto.verify_token_only(token, resource, operation)
       5. Return allow/deny
     """
@@ -381,7 +381,7 @@ def benchmark_fuse_enforcement(
     Benchmark the full FUSE filesystem enforcement path:
       1. Intercept a simulated file syscall (e.g., open, read, write, unlink)
       2. Map the syscall to a resource + operation
-      3. Look up the Guardian token from the session store
+      3. Look up the CryptBond token from the session store
       4. Call crypto.verify_token_only(token, resource, operation)
       5. For directory operations, additionally check path prefix
       6. Return allow/deny
@@ -572,7 +572,7 @@ def benchmark_overhead_breakdown(
 
 def main():
     print("=" * 80)
-    print("  Guardian End-to-End Enforcement Latency Benchmark")
+    print("  CryptBond End-to-End Enforcement Latency Benchmark")
     print("=" * 80)
     print(f"  Iterations:       {N_ITERATIONS}")
     print(f"  Warmup:           {WARMUP_ITERATIONS}")

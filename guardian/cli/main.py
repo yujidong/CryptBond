@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Guardian CLI - Main Entry Point
+CryptBond CLI - Main Entry Point
 
-Provides the main CLI interface for Guardian authorization system.
+Provides the main CLI interface for CryptBond authorization system.
 """
 
 import click
@@ -19,14 +19,14 @@ from guardian.cli.commands import audit as audit_cmd
 @click.version_option(version='0.1.0', prog_name='guardian')
 def cli():
     """
-    Guardian: Safe AI Agent Authorization
+    CryptBond: Safe AI Agent Authorization
 
-    Guardian enables users to delegate scoped permissions to AI agents
+    CryptBond enables users to delegate scoped permissions to AI agents
     without requiring administrator involvement.
 
     \b
     Commands:
-        run       Run an AI agent with Guardian protection
+        run       Run an AI agent with CryptBond protection
         approve   Approve a pending permission request
         status    Show current session status
         audit     View audit log of agent actions
@@ -45,9 +45,9 @@ def cli():
 @click.option('--dry-run', is_flag=True, help='Show what would happen without executing')
 def run(task: str, agent: str, scope: Optional[str], ttl: int, auto_approve: bool, dry_run: bool):
     """
-    Run an AI agent with Guardian protection.
+    Run an AI agent with CryptBond protection.
 
-    This command creates a Guardian-protected session for running AI agents.
+    This command creates a CryptBond-protected session for running AI agents.
     The agent's actions will be constrained to the declared intent and scope.
 
     \b
@@ -82,10 +82,10 @@ def status():
     """
     Show current session status.
 
-    Displays information about active Guardian sessions, including
+    Displays information about active CryptBond sessions, including
     authorized intents and token status.
     """
-    click.echo("Guardian Status")
+    click.echo("CryptBond Status")
     click.echo("=" * 50)
 
     # Check for active sessions
@@ -97,9 +97,7 @@ def status():
         return
 
     # Display session information
-    # (Full implementation in Sprint 2)
     click.echo("\nSession: Active")
-    click.echo("Session ID: (will be implemented in Sprint 2)")
     click.echo("\nUse 'guardian audit' to see activity log")
 
 
@@ -112,7 +110,7 @@ def audit(limit: int, session: Optional[str], output_format: str):
     """
     View audit log of agent actions.
 
-    Shows a log of all actions performed by AI agents under Guardian
+    Shows a log of all actions performed by AI agents under CryptBond
     authorization.
 
     \b
@@ -128,8 +126,7 @@ def _get_or_create_master_key() -> bytes:
     """
     Get or create user's master key.
 
-    For Sprint 1, generates a new key each time.
-    Sprint 2 will implement proper key management with secure storage.
+    Generates a new key each time.
     """
     return secrets.token_bytes(32)
 
@@ -137,7 +134,7 @@ def _get_or_create_master_key() -> bytes:
 def _get_session_file_path():
     """Get the path to the session file."""
     from pathlib import Path
-    return Path.home() / '.guardian' / 'session.json'
+    return Path.home() / '.cryptbond' / 'session.json'
 
 
 def main():

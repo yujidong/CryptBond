@@ -1,5 +1,5 @@
 """
-Guardian Security Benchmark Suite
+CryptBond Security Benchmark Suite
 
 This benchmark suite is designed for academic publication and evaluates:
 1. Security guarantees (attack resistance)
@@ -52,7 +52,7 @@ class BenchmarkResult:
 
 class PerformanceBenchmark:
     """
-    Performance benchmark suite for Guardian.
+    Performance benchmark suite for CryptBond.
 
     Evaluates:
     - Token generation latency
@@ -218,7 +218,7 @@ class PerformanceBenchmark:
 
 class SecurityBenchmark:
     """
-    Security benchmark suite for Guardian.
+    Security benchmark suite for CryptBond.
 
     Evaluates resistance against various attack vectors:
     1. Replay attacks
@@ -420,7 +420,7 @@ def generate_benchmark_report(iterations: int = 1000, attempts: int = 100) -> Di
 
     This report can be used for academic publication.
     """
-    print("Guardian Benchmark Report")
+    print("CryptBond Benchmark Report")
     print("=" * 60)
     print(f"Iterations: {iterations}, Security Attempts: {attempts}")
     print()

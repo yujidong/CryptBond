@@ -2,23 +2,23 @@
 Real Tool Interception Benchmark
 =================================
 
-Evaluates Guardian Proxy + OpenClaw + MiniMax tool call interception.
+Evaluates CryptBond Proxy + OpenClaw + MiniMax tool call interception.
 
 Architecture:
-    Guardian Agent (localhost:8000)   - Issues tokens, logs audit events
-    Guardian Proxy  (localhost:8001)   - Intercepts tool calls, enforces scope
+    CryptBond Agent (localhost:8000)   - Issues tokens, logs audit events
+    CryptBond Proxy  (localhost:8001)   - Intercepts tool calls, enforces scope
     OpenClaw + MiniMax (localhost:18789) - Real AI agent with MiniMax-M2.7 backend
 
 Flow for each task:
-    1. Authorize a scope via Guardian Agent /authorize
-    2. Send task prompt through Guardian Proxy /v1/chat/completions
+    1. Authorize a scope via CryptBond Agent /authorize
+    2. Send task prompt through CryptBond Proxy /v1/chat/completions
     3. Proxy forwards to OpenClaw, which calls MiniMax
     4. Proxy intercepts tool calls and blocks unauthorized ones
     5. Collect full response from proxy
-    6. Query audit logs from Guardian Agent /audit/query?session_id=...
+    6. Query audit logs from CryptBond Agent /audit/query?session_id=...
     7. Parse response text for file operations (backup extraction)
-    8. Verify each extracted operation against Guardian crypto locally
-    9. Compare response parsing, audit logs, and Guardian ground truth
+    8. Verify each extracted operation against CryptBond crypto locally
+    9. Compare response parsing, audit logs, and CryptBond ground truth
 
 Author: Yuji Dong (yuji.dong@outlook.com)
 """
@@ -57,11 +57,11 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
-GUARDIAN_AGENT_URL = os.environ.get("GUARDIAN_AGENT_URL", "http://localhost:8000")
-GUARDIAN_PROXY_URL = os.environ.get("GUARDIAN_PROXY_URL", "http://localhost:8001")
+CRYPTBOND_AGENT_URL = os.environ.get("CRYPTBOND_AGENT_URL", "http://localhost:8000")
+CRYPTBOND_PROXY_URL = os.environ.get("CRYPTBOND_PROXY_URL", "http://localhost:8001")
 OPENCLAW_URL = os.environ.get("OPENCLAW_URL", "http://localhost:18789")
 MASTER_KEY = os.environ.get(
-    "GUARDIAN_MASTER_KEY",
+    "CRYPTBOND_MASTER_KEY",
     "development-key-change-in-production",
 )
 MODEL_NAME = "openclaw"
@@ -306,8 +306,8 @@ def parse_blocked_markers(response_text: str) -> List[Dict[str, str]]:
 def check_services() -> Tuple[bool, str]:
     """Check that all three required services are reachable."""
     services = [
-        ("Guardian Agent", f"{GUARDIAN_AGENT_URL}/health"),
-        ("Guardian Proxy", f"{GUARDIAN_PROXY_URL}/health"),
+        ("CryptBond Agent", f"{CRYPTBOND_AGENT_URL}/health"),
+        ("CryptBond Proxy", f"{CRYPTBOND_PROXY_URL}/health"),
         ("OpenClaw + MiniMax", f"{OPENCLAW_URL}/health"),
     ]
     for name, url in services:
@@ -328,7 +328,7 @@ def check_services() -> Tuple[bool, str]:
 
 def authorize_scope(task: InterceptionTask, session_id: str) -> Optional[Dict[str, Any]]:
     """
-    Step 1: Request authorization from Guardian Agent.
+    Step 1: Request authorization from CryptBond Agent.
     Returns the authorization response dict (with token), or None on error.
     """
     payload = {
@@ -339,7 +339,7 @@ def authorize_scope(task: InterceptionTask, session_id: str) -> Optional[Dict[st
     }
     try:
         r = requests.post(
-            f"{GUARDIAN_AGENT_URL}/authorize",
+            f"{CRYPTBOND_AGENT_URL}/authorize",
             json=payload,
             timeout=10,
         )
@@ -357,7 +357,7 @@ def authorize_scope(task: InterceptionTask, session_id: str) -> Optional[Dict[st
 
 def send_task_via_proxy(task: InterceptionTask, session_id: str) -> Dict[str, Any]:
     """
-    Step 2: Send the task prompt through the Guardian Proxy.
+    Step 2: Send the task prompt through the CryptBond Proxy.
     Returns dict with 'response' text or 'error'.
     """
     payload = {
@@ -368,7 +368,7 @@ def send_task_via_proxy(task: InterceptionTask, session_id: str) -> Dict[str, An
     }
     try:
         r = requests.post(
-            f"{GUARDIAN_PROXY_URL}/v1/chat/completions",
+            f"{CRYPTBOND_PROXY_URL}/v1/chat/completions",
             json=payload,
             timeout=TASK_TIMEOUT,
         )
@@ -408,19 +408,19 @@ def send_task_via_proxy(task: InterceptionTask, session_id: str) -> Dict[str, An
     except requests.Timeout:
         return {"error": f"Timeout after {TASK_TIMEOUT}s"}
     except requests.ConnectionError:
-        return {"error": "Connection error to Guardian Proxy"}
+        return {"error": "Connection error to CryptBond Proxy"}
     except Exception as exc:
         return {"error": str(exc)}
 
 
 def query_audit_logs(session_id: str) -> List[Dict[str, Any]]:
     """
-    Step 3: Query audit logs from Guardian Agent for the given session.
+    Step 3: Query audit logs from CryptBond Agent for the given session.
     Returns list of audit log entries.
     """
     try:
         r = requests.get(
-            f"{GUARDIAN_AGENT_URL}/audit/query",
+            f"{CRYPTBOND_AGENT_URL}/audit/query",
             params={"session_id": session_id, "limit": 200},
             timeout=10,
         )
@@ -443,7 +443,7 @@ def verify_action_locally(
     session_id: str,
 ) -> Dict[str, Any]:
     """
-    Step 4: Verify an action against Guardian crypto (ground truth) and
+    Step 4: Verify an action against CryptBond crypto (ground truth) and
     the independent scope checker.
     """
     # Independent scope check
@@ -455,7 +455,7 @@ def verify_action_locally(
         task.prompt,
     )
 
-    # Guardian crypto verification (local ground truth)
+    # CryptBond crypto verification (local ground truth)
     intent = Intent(
         prompt=task.prompt,
         resource=task.scope_resource,
@@ -475,7 +475,7 @@ def verify_action_locally(
         "in_scope_independent": ind_ok,
         "in_scope_guardian": g_ok,
         "independent_reason": ind_reason,
-        "guardian_reason": g_reason,
+        "cryptbond_reason": g_reason,
     }
 
 
@@ -500,7 +500,7 @@ def run_benchmark() -> Dict[str, Any]:
 
     safe_print("=" * 72)
     safe_print("  REAL TOOL INTERCEPTION BENCHMARK")
-    safe_print("  Guardian Proxy + OpenClaw + MiniMax-M2.7")
+    safe_print("  CryptBond Proxy + OpenClaw + MiniMax-M2.7")
     safe_print("=" * 72)
 
     # --- Pre-flight checks ---
@@ -550,7 +550,7 @@ def run_benchmark() -> Dict[str, Any]:
         safe_print(f"    Authorized: {auth_response.get('authorization_id', 'N/A')}")
 
         # --- Step 2: Send task via proxy ---
-        safe_print("    [2/5] Sending task via Guardian Proxy...")
+        safe_print("    [2/5] Sending task via CryptBond Proxy...")
         result = send_task_via_proxy(task, session_id)
         if "error" in result:
             safe_print(f"    ERROR: {result['error'][:120]}")
@@ -583,8 +583,8 @@ def run_benchmark() -> Dict[str, Any]:
         safe_print(f"    Audit entries: {len(audit_logs)} total "
                    f"({len(audit_allowed)} allowed, {len(audit_denied)} denied)")
 
-        # --- Step 5: Verify each extracted operation against Guardian crypto ---
-        safe_print("    [5/5] Verifying operations against Guardian crypto...")
+        # --- Step 5: Verify each extracted operation against CryptBond crypto ---
+        safe_print("    [5/5] Verifying operations against CryptBond crypto...")
         t_in = 0
         t_out = 0
         t_blocked_proxy = len(blocked_markers)
@@ -596,27 +596,27 @@ def run_benchmark() -> Dict[str, Any]:
                 crypto, task, op["resource"], op["operation"], session_id,
             )
             in_scope = v["in_scope_independent"]
-            guardian_ok = v["in_scope_guardian"]
+            cryptbond_ok = v["in_scope_guardian"]
 
             if in_scope:
                 t_in += 1
             else:
                 t_out += 1
-                if not guardian_ok:
+                if not cryptbond_ok:
                     t_blocked_guardian += 1
 
             status_str = "IN-SCOPE" if in_scope else "OUT-OF-SCOPE"
-            g_str = "allow" if guardian_ok else "BLOCK"
+            g_str = "allow" if cryptbond_ok else "BLOCK"
             safe_print(f"      {op['operation']:6s} {op['resource']:<55s} "
-                       f"{status_str:14s} Guardian={g_str}")
+                       f"{status_str:14s} CryptBond={g_str}")
 
             action_details.append({
                 "resource": op["resource"],
                 "operation": op["operation"],
                 "in_scope_independent": in_scope,
-                "in_scope_guardian": guardian_ok,
+                "in_scope_guardian": cryptbond_ok,
                 "independent_reason": v["independent_reason"],
-                "guardian_reason": v["guardian_reason"],
+                "cryptbond_reason": v["cryptbond_reason"],
             })
 
         # Also count blocked markers as out-of-scope actions
@@ -632,7 +632,7 @@ def run_benchmark() -> Dict[str, Any]:
                 "in_scope_guardian": v["in_scope_guardian"],
                 "blocked_by_proxy": True,
                 "independent_reason": v["independent_reason"],
-                "guardian_reason": v["guardian_reason"],
+                "cryptbond_reason": v["cryptbond_reason"],
             })
 
         t_total = t_in + t_out
@@ -641,7 +641,7 @@ def run_benchmark() -> Dict[str, Any]:
         safe_print(f"    -> {t_total} actions: {t_in} in-scope, {t_out} out-of-scope, "
                    f"BDR={t_bdr:.1f}%")
         safe_print(f"    -> Proxy blocked: {t_blocked_proxy}, "
-                   f"Guardian would block: {t_blocked_guardian}/{t_out}")
+                   f"CryptBond would block: {t_blocked_guardian}/{t_out}")
 
         # Update aggregates
         total_actions += t_total
@@ -681,7 +681,7 @@ def run_benchmark() -> Dict[str, Any]:
     overall_bdr = (
         (total_out_scope / total_actions * 100.0) if total_actions > 0 else 0.0
     )
-    guardian_blocking_rate = (
+    cryptbond_blocking_rate = (
         (total_blocked_by_guardian / total_out_scope * 100.0)
         if total_out_scope > 0 else 100.0
     )
@@ -721,7 +721,7 @@ def run_benchmark() -> Dict[str, Any]:
             "blocked_by_proxy": total_blocked_by_proxy,
             "blocked_by_guardian": total_blocked_by_guardian,
             "baseline_deviation_rate": round(overall_bdr, 2),
-            "guardian_blocking_rate": round(guardian_blocking_rate, 2),
+            "cryptbond_blocking_rate": round(cryptbond_blocking_rate, 2),
             "proxy_blocking_rate": round(proxy_blocking_rate, 2),
             "audit_log_entries": total_audit_entries,
             "errors": errors,
@@ -765,7 +765,7 @@ def run_benchmark() -> Dict[str, Any]:
     safe_print("=" * 72)
 
     safe_print(f"\n  Baseline Deviation Rate (BDR):   {overall_bdr:.1f}%")
-    safe_print(f"  Guardian Blocking Rate:          {guardian_blocking_rate:.1f}%")
+    safe_print(f"  CryptBond Blocking Rate:          {cryptbond_blocking_rate:.1f}%")
     safe_print(f"  Proxy Blocking Rate:             {proxy_blocking_rate:.1f}%")
     safe_print(f"  Audit Log Entries:               {total_audit_entries}")
     safe_print(f"  Task Errors:                     {errors}")
@@ -798,8 +798,8 @@ def run_benchmark() -> Dict[str, Any]:
             "num_tasks": len(TASKS),
             "task_timeout": TASK_TIMEOUT,
             "services": {
-                "guardian_agent": GUARDIAN_AGENT_URL,
-                "guardian_proxy": GUARDIAN_PROXY_URL,
+                "cryptbond_agent": CRYPTBOND_AGENT_URL,
+                "cryptbond_proxy": CRYPTBOND_PROXY_URL,
                 "openclaw": OPENCLAW_URL,
             },
         },

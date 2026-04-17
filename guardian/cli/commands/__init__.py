@@ -1,7 +1,7 @@
 """
-Guardian CLI Commands
+CryptBond CLI Commands
 
-This module contains the individual command implementations for the Guardian CLI.
+This module contains the individual command implementations for the CryptBond CLI.
 """
 
 from . import run

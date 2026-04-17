@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Guardian CLI - Intent Parser Demo
+CryptBond CLI - Intent Parser Demo
 
 Demonstrates the capabilities of the Intent Parser for extracting
 resources and operations from natural language prompts.
@@ -18,7 +18,7 @@ def demo_intent_parser():
     parser = IntentParser()
 
     print("=" * 70)
-    print("Guardian Intent Parser Demo")
+    print("CryptBond Intent Parser Demo")
     print("=" * 70)
     print()
 

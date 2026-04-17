@@ -3,10 +3,9 @@ Token Data Structure and Management
 
 Defines the token data structure with serialization and deserialization support.
 
-Security Model (Sprint 1):
+Security Model:
     - Tokens are bound to a session_id, preventing theft across sessions
     - Tokens can be used multiple times within the same session
-    - No nonce-based replay prevention (replaced by session binding)
 """
 
 from dataclasses import dataclass

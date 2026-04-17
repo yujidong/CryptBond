@@ -1,10 +1,10 @@
 """
-Guardian CLI - Command Line Interface
+CryptBond CLI - Command Line Interface
 
-Provides command-line tools for running AI agents with Guardian protection.
+Provides command-line tools for running AI agents with CryptBond protection.
 
 Commands:
-    run       Run an AI agent with Guardian protection
+    run       Run an AI agent with CryptBond protection
     approve   Approve a pending permission request
     status    Show current session status
     audit     View audit log of agent actions

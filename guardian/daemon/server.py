@@ -12,9 +12,6 @@ import socket
 import threading
 from typing import Optional
 
-# Path setup
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
-
 from guardian.core import Intent, IntentBoundCrypto, Token
 from guardian.daemon.protocol import DaemonRequest, DaemonResponse, _recv_exact, _send_message, _recv_message
 

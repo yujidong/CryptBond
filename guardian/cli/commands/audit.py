@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Guardian CLI - Audit Command
+CryptBond CLI - Audit Command
 
 Implements the 'guardian audit' command for viewing agent action logs.
 """
@@ -21,9 +21,9 @@ def execute(limit: int, session: Optional[str], output_format: str):
         session: Filter by session ID
         output_format: Output format (table or json)
     """
-    audit_dir = Path.home() / '.guardian' / 'audit'
+    audit_dir = Path.home() / '.cryptbond' / 'audit'
 
-    click.echo(click.style("\nGuardian Audit Log", bold=True, fg='cyan'))
+    click.echo(click.style("\nCryptBond Audit Log", bold=True, fg='cyan'))
 
     if output_format == 'json':
         _output_json(audit_dir, limit, session)
@@ -40,7 +40,7 @@ def _output_table(audit_dir: Path, limit: int, session: Optional[str]):
         click.echo("\nNo audit entries found")
         if session:
             click.echo(f"(filtering by session: {session})")
-        click.echo("\nAudit log will be populated when agents run with Guardian protection.")
+        click.echo("\nAudit log will be populated when agents run with CryptBond protection.")
         return
 
     click.echo("=" * 80)
@@ -149,11 +149,8 @@ def _display_entry_table(entry: dict, index: int):
 def _create_mock_audit_entries():
     """
     Create mock audit entries for testing.
-
-    This is for Sprint 1 demonstration only.
-    Sprint 2 will have real audit entries from agent operations.
     """
-    audit_dir = Path.home() / '.guardian' / 'audit'
+    audit_dir = Path.home() / '.cryptbond' / 'audit'
     audit_dir.mkdir(parents=True, exist_ok=True)
 
     now = datetime.now()

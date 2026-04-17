@@ -1,7 +1,7 @@
 """
 Intent Parser Evaluation
 ========================
-Evaluates the accuracy of Guardian's rule-based intent parser across
+Evaluates the accuracy of CryptBond's rule-based intent parser across
 120+ test prompts covering diverse categories.
 
 Measures:

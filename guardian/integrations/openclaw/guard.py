@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Guardian OpenClaw Integration
+CryptBond OpenClaw Integration
 
 Provides seamless integration with OpenClaw AI agents.
 """
@@ -11,12 +11,12 @@ import time
 import secrets
 from typing import Optional, Dict
 from guardian.core import Intent, Token, IntentBoundCrypto
-from guardian.sdk.client import GuardianClient
+from guardian.sdk.client import CryptBondClient
 
 
 class OpenClawGuard:
     """
-    Guardian protection for OpenClaw agents.
+    CryptBond protection for OpenClaw agents.
 
     Usage:
         from guardian.integrations.openclaw import OpenClawGuard
@@ -33,7 +33,7 @@ class OpenClawGuard:
         # Create guard
         guard = OpenClawGuard(
             workspace="/home/user/workspace",
-            master_key=os.environ.get("GUARDIAN_MASTER_KEY").encode()
+            master_key=os.environ.get("CRYPTBOND_MASTER_KEY").encode()
         )
 
         # Protect and run
@@ -52,8 +52,8 @@ class OpenClawGuard:
         Initialize OpenClaw guard.
 
         Supports two modes:
-        1. Daemon mode (preferred): Set GUARDIAN_DAEMON_SOCKET or
-           GUARDIAN_DAEMON_PORT environment variables. The client does
+        1. Daemon mode (preferred): Set CRYPTBOND_DAEMON_SOCKET or
+           CRYPTBOND_DAEMON_PORT environment variables. The client does
            NOT hold the master key.
         2. Direct key mode (testing only): Pass master_key directly.
 
@@ -67,29 +67,29 @@ class OpenClawGuard:
         self.audit_log = audit_log
 
         # Prefer daemon mode for key isolation
-        daemon_socket = os.environ.get("GUARDIAN_DAEMON_SOCKET")
-        daemon_port = os.environ.get("GUARDIAN_DAEMON_PORT")
+        daemon_socket = os.environ.get("CRYPTBOND_DAEMON_SOCKET")
+        daemon_port = os.environ.get("CRYPTBOND_DAEMON_PORT")
 
         if daemon_socket:
-            self.client = GuardianClient.from_daemon(socket_path=daemon_socket)
+            self.client = CryptBondClient.from_daemon(socket_path=daemon_socket)
             self.master_key = None  # No key in daemon mode
         elif daemon_port:
-            self.client = GuardianClient.from_daemon(
+            self.client = CryptBondClient.from_daemon(
                 port=int(daemon_port)
             )
             self.master_key = None  # No key in daemon mode
         elif master_key:
             # Fallback to direct key (testing only)
             self.master_key = master_key
-            self.client = GuardianClient(master_key=master_key)
+            self.client = CryptBondClient(master_key=master_key)
         else:
             # Last resort: try env var or generate temporary key
-            env_key = os.environ.get("GUARDIAN_MASTER_KEY")
+            env_key = os.environ.get("CRYPTBOND_MASTER_KEY")
             if env_key:
                 self.master_key = env_key.encode()
             else:
                 self.master_key = secrets.token_bytes(32)
-            self.client = GuardianClient(master_key=self.master_key)
+            self.client = CryptBondClient(master_key=self.master_key)
 
         self.current_token: Optional[Token] = None
         self.current_intent: Optional[Intent] = None

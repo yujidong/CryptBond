@@ -1,5 +1,5 @@
 """
-Guardian Cryptographic Access Control - Performance Microbenchmark Suite
+CryptBond Cryptographic Access Control - Performance Microbenchmark Suite
 
 Comprehensive performance measurements for academic paper.
 Tests: Token generation latency, verification latency (success/failure),
@@ -335,7 +335,7 @@ def benchmark_throughput(crypto: IntentBoundCrypto) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 def benchmark_overhead(crypto: IntentBoundCrypto) -> Dict[str, Any]:
-    """Compare baseline if-check vs Guardian token verification overhead."""
+    """Compare baseline if-check vs CryptBond token verification overhead."""
     print("\n[5/8] Benchmarking Overhead Analysis...")
 
     # Baseline: simple if-check (no access control)
@@ -355,7 +355,7 @@ def benchmark_overhead(crypto: IntentBoundCrypto) -> Dict[str, Any]:
         t1 = time.perf_counter()
         baseline_latencies.append(t1 - t0)
 
-    # Guardian verification
+    # CryptBond verification
     intent = Intent(
         prompt="Overhead test",
         resource=resource,
@@ -369,27 +369,27 @@ def benchmark_overhead(crypto: IntentBoundCrypto) -> Dict[str, Any]:
     for _ in range(WARMUP_ITERATIONS):
         crypto.verify_token_only(token, resource, operation)
 
-    guardian_latencies: List[float] = []
+    cryptbond_latencies: List[float] = []
     for _ in range(N_LATENCY):
         t0 = time.perf_counter()
         result, reason = crypto.verify_token_only(token, resource, operation)
         t1 = time.perf_counter()
-        guardian_latencies.append(t1 - t0)
+        cryptbond_latencies.append(t1 - t0)
 
     baseline_stats = compute_statistics(baseline_latencies)
-    guardian_stats = compute_statistics(guardian_latencies)
+    cryptbond_stats = compute_statistics(cryptbond_latencies)
 
-    overhead_abs = guardian_stats["mean_us"] - baseline_stats["mean_us"]
+    overhead_abs = cryptbond_stats["mean_us"] - baseline_stats["mean_us"]
     overhead_pct = (overhead_abs / baseline_stats["mean_us"]) * 100 if baseline_stats["mean_us"] > 0 else float('inf')
-    overhead_factor = guardian_stats["mean_us"] / baseline_stats["mean_us"] if baseline_stats["mean_us"] > 0 else float('inf')
+    overhead_factor = cryptbond_stats["mean_us"] / baseline_stats["mean_us"] if baseline_stats["mean_us"] > 0 else float('inf')
 
     print(f"  Baseline (if-check) mean: {baseline_stats['mean_us']:.3f} us")
-    print(f"  Guardian verify mean:     {guardian_stats['mean_us']:.3f} us")
+    print(f"  CryptBond verify mean:     {cryptbond_stats['mean_us']:.3f} us")
     print(f"  Overhead:                 {overhead_abs:.3f} us ({overhead_pct:.1f}%, {overhead_factor:.1f}x)")
 
     return {
         "baseline": baseline_stats,
-        "guardian_verify": guardian_stats,
+        "cryptbond_verify": cryptbond_stats,
         "overhead_abs_us": round(overhead_abs, 3),
         "overhead_pct": round(overhead_pct, 2),
         "overhead_factor": round(overhead_factor, 2),
@@ -634,7 +634,7 @@ def generate_latex_tables(all_results: Dict[str, Any]) -> str:
     """Generate LaTeX table code for the academic paper."""
     lines = []
     lines.append("% ============================================================")
-    lines.append("% Guardian Performance Benchmark Results - Auto-generated")
+    lines.append("% CryptBond Performance Benchmark Results - Auto-generated")
     lines.append("% ============================================================")
     lines.append("")
 
@@ -707,7 +707,7 @@ def generate_latex_tables(all_results: Dict[str, Any]) -> str:
 
     oh = all_results["overhead_analysis"]
     lines.append(f"    Baseline (if-check) & {oh['baseline']['mean_us']:.1f} & --- \\\\")
-    lines.append(f"    Guardian Verify & {oh['guardian_verify']['mean_us']:.1f} & {oh['overhead_factor']:.1f}$\\times$ \\\\")
+    lines.append(f"    CryptBond Verify & {oh['cryptbond_verify']['mean_us']:.1f} & {oh['overhead_factor']:.1f}$\\times$ \\\\")
     lines.append("    \\bottomrule")
     lines.append("  \\end{tabular}")
     lines.append("\\end{table}")
@@ -841,7 +841,7 @@ def print_summary(all_results: Dict[str, Any]) -> None:
     print("  " + "-" * 70)
     oh = all_results["overhead_analysis"]
     print(f"  {'Baseline (simple if-check)':<40s} | {oh['baseline']['mean_us']:>10.3f} us (mean)")
-    print(f"  {'Guardian Token Verification':<40s} | {oh['guardian_verify']['mean_us']:>10.3f} us (mean)")
+    print(f"  {'CryptBond Token Verification':<40s} | {oh['cryptbond_verify']['mean_us']:>10.3f} us (mean)")
     print(f"  {'Absolute Overhead':<40s} | {oh['overhead_abs_us']:>10.3f} us")
     print(f"  {'Relative Overhead':<40s} | {oh['overhead_pct']:>10.2f}%  ({oh['overhead_factor']:.1f}x)")
 
@@ -903,7 +903,7 @@ def print_summary(all_results: Dict[str, Any]) -> None:
 
 def main():
     print("=" * 80)
-    print("  Guardian Cryptographic Access Control - Performance Microbenchmark")
+    print("  CryptBond Cryptographic Access Control - Performance Microbenchmark")
     print("=" * 80)
     print(f"  Iterations per latency test: {N_LATENCY}")
     print(f"  Throughput operations:       {N_THROUGHPUT}")
@@ -927,7 +927,7 @@ def main():
     ci_ver_fail_wo_means: List[float] = []
     ci_ver_fail_comb_means: List[float] = []
     ci_baseline_means: List[float] = []
-    ci_guardian_means: List[float] = []
+    ci_cryptbond_means: List[float] = []
     ci_overhead_abs: List[float] = []
 
     # CI accumulators for TTL benchmarks (per TTL value)
@@ -956,7 +956,7 @@ def main():
 
         all_results["overhead_analysis"] = benchmark_overhead(crypto)
         ci_baseline_means.append(all_results["overhead_analysis"]["baseline"]["mean_us"])
-        ci_guardian_means.append(all_results["overhead_analysis"]["guardian_verify"]["mean_us"])
+        ci_cryptbond_means.append(all_results["overhead_analysis"]["cryptbond_verify"]["mean_us"])
         ci_overhead_abs.append(all_results["overhead_analysis"]["overhead_abs_us"])
 
         all_results["ttl_impact"] = benchmark_ttl_impact(crypto)
@@ -978,7 +978,7 @@ def main():
     add_ci_to_stats(all_results["verification_failure_latency"]["wrong_operation"], ci_ver_fail_wo_means)
     add_ci_to_stats(all_results["verification_failure_latency"]["combined"], ci_ver_fail_comb_means)
     add_ci_to_stats(all_results["overhead_analysis"]["baseline"], ci_baseline_means)
-    add_ci_to_stats(all_results["overhead_analysis"]["guardian_verify"], ci_guardian_means)
+    add_ci_to_stats(all_results["overhead_analysis"]["cryptbond_verify"], ci_cryptbond_means)
 
     for ttl_key in all_results["ttl_impact"]:
         add_ci_to_stats(all_results["ttl_impact"][ttl_key]["generation"], ci_ttl_gen_means[ttl_key])
@@ -987,7 +987,7 @@ def main():
     # Recompute overhead from last run's stats (overhead_abs uses last-run means)
     # The ci_95 on overhead is computed from the 5 run overhead values
     all_results["overhead_analysis"]["overhead_abs_us"] = round(
-        all_results["overhead_analysis"]["guardian_verify"]["mean_us"] -
+        all_results["overhead_analysis"]["cryptbond_verify"]["mean_us"] -
         all_results["overhead_analysis"]["baseline"]["mean_us"], 3)
     all_results["overhead_analysis"]["overhead_ci_95_us"] = round(compute_ci_95(ci_overhead_abs), 3)
 
@@ -1002,7 +1002,7 @@ def main():
         ("Verify (Wrong Operation)", ci_ver_fail_wo_means),
         ("Verify (Any Failure)", ci_ver_fail_comb_means),
         ("Baseline (if-check)", ci_baseline_means),
-        ("Guardian Verify", ci_guardian_means),
+        ("CryptBond Verify", ci_cryptbond_means),
         ("Overhead (abs)", ci_overhead_abs),
     ]:
         m = statistics.mean(means)

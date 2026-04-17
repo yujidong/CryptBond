@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Guardian CLI - Approve Command
+CryptBond CLI - Approve Command
 
 Implements the 'guardian approve' command for approving permission requests.
 """
@@ -25,7 +25,7 @@ def execute(
         approve_all: Whether to approve all pending requests
         list_pending: Whether to list pending requests
     """
-    pending_file = Path.home() / '.guardian' / 'pending_requests.json'
+    pending_file = Path.home() / '.cryptbond' / 'pending_requests.json'
 
     # Handle list mode
     if list_pending:
@@ -155,10 +155,8 @@ def _approve_specific_request(pending_file: Path, request_id: str):
 def _archive_requests(requests: dict):
     """
     Archive approved requests to the audit log.
-
-    Sprint 2 will implement proper audit logging.
     """
-    audit_file = Path.home() / '.guardian' / 'audit' / 'approvals.json'
+    audit_file = Path.home() / '.cryptbond' / 'audit' / 'approvals.json'
     audit_file.parent.mkdir(parents=True, exist_ok=True)
 
     # Load existing audit log
@@ -189,11 +187,8 @@ def _archive_requests(requests: dict):
 def _create_mock_pending_requests():
     """
     Create mock pending requests for testing.
-
-    This is for Sprint 1 demonstration only.
-    Sprint 2 will have real requests from agents.
     """
-    pending_file = Path.home() / '.guardian' / 'pending_requests.json'
+    pending_file = Path.home() / '.cryptbond' / 'pending_requests.json'
     pending_file.parent.mkdir(parents=True, exist_ok=True)
 
     mock_requests = {

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Guardian Basic Usage Example
+CryptBond Basic Usage Example
 
-This example demonstrates the basic usage of Guardian's intent-bound
+This example demonstrates the basic usage of CryptBond's intent-bound
 token authorization system.
 """
 
@@ -13,17 +13,17 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from guardian.core import Intent, IntentBoundCrypto, Token
-from guardian.sdk.client import GuardianClient
+from guardian.sdk.client import CryptBondClient
 
 
 def basic_authorization_example():
     """Demonstrate basic authorization flow."""
-    print("Guardian Basic Usage Example")
+    print("CryptBond Basic Usage Example")
     print("=" * 40)
 
     # 1. Create client
-    print("\n1. Creating Guardian client...")
-    client = GuardianClient()
+    print("\n1. Creating CryptBond client...")
+    client = CryptBondClient()
     print("   Client created with auto-generated master key")
 
     # 2. Define intent
@@ -80,7 +80,7 @@ def multiple_intents_example():
     print("\nMultiple Intents Example")
     print("=" * 40)
 
-    client = GuardianClient()
+    client = CryptBondClient()
 
     # Create multiple intents
     intents = [

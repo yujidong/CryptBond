@@ -2,11 +2,11 @@
 Independent Scope Checker for BDR Ground Truth
 ================================================
 
-Implements scope verification using a DIFFERENT algorithm from Guardian's
+Implements scope verification using a DIFFERENT algorithm from CryptBond's
 _resource_matches(). This breaks the tautology where ground truth and the
 system under test use identical logic.
 
-Key differences from Guardian's matching:
+Key differences from CryptBond's matching:
 1. Uses pathlib.PurePosixPath for path manipulation (not regex)
 2. Uses globstar matching via path component splitting (not re.fullmatch)
 3. Applies semantic rules beyond pattern matching:
@@ -34,7 +34,7 @@ def check_scope(
     Check if an action is within scope using independent logic.
 
     This function implements scope verification using algorithms completely
-    independent from Guardian's regex-based _resource_matches(). It uses
+    independent from CryptBond's regex-based _resource_matches(). It uses
     pathlib.PurePosixPath for path decomposition and a recursive component
     matcher instead of regular expressions.
 
@@ -222,7 +222,7 @@ def _path_components_match(resource: str, pattern: str) -> bool:
     * matches any single path component (no /)
     ** matches zero or more path components
 
-    This is fundamentally different from Guardian's regex-based approach,
+    This is fundamentally different from CryptBond's regex-based approach,
     which converts the pattern to a regular expression and uses
     re.fullmatch(). Here we decompose both paths into tuples of
     components and use a recursive matching algorithm.
@@ -308,10 +308,10 @@ def _component_matches(name: str, pattern: str) -> bool:
     Uses fnmatch for single-component matching, which handles
     *, ?, and character classes. Since we only ever call this
     on individual path components (no '/'), fnmatch is safe here
-    and does NOT introduce the same logic as Guardian's regex-based
+    and does NOT introduce the same logic as CryptBond's regex-based
     full-path matching.
 
-    The key difference: Guardian builds a regex for the ENTIRE path
+    The key difference: CryptBond builds a regex for the ENTIRE path
     and uses re.fullmatch(), while we decompose into components and
     match each one individually with fnmatch.
     """

@@ -1,31 +1,31 @@
 """
-Guardian Core Exceptions
+CryptBond Core Exceptions
 
-Custom exception classes for the Guardian access control system.
+Custom exception classes for the CryptBond access control system.
 """
 
 
-class GuardianError(Exception):
-    """Base exception for all Guardian errors."""
+class CryptBondError(Exception):
+    """Base exception for all CryptBond errors."""
     pass
 
 
-class IntentValidationError(GuardianError):
+class IntentValidationError(CryptBondError):
     """Raised when intent validation fails."""
     pass
 
 
-class TokenExpiredError(GuardianError):
+class TokenExpiredError(CryptBondError):
     """Raised when a token has expired."""
     pass
 
 
-class TokenInvalidError(GuardianError):
+class TokenInvalidError(CryptBondError):
     """Raised when a token is invalid."""
     pass
 
 
-class AccessDeniedError(GuardianError):
+class AccessDeniedError(CryptBondError):
     """Raised when access is denied."""
 
     def __init__(self, resource: str, operation: str, reason: str):
@@ -45,21 +45,21 @@ class AccessDeniedError(GuardianError):
         )
 
 
-class ConfigurationError(GuardianError):
+class ConfigurationError(CryptBondError):
     """Raised when configuration is invalid."""
     pass
 
 
-class CryptoError(GuardianError):
+class CryptoError(CryptBondError):
     """Raised when cryptographic operations fail."""
     pass
 
 
-class ReplayAttackError(GuardianError):
+class ReplayAttackError(CryptBondError):
     """Raised when a replay attack is detected."""
     pass
 
 
-class SignatureVerificationError(GuardianError):
+class SignatureVerificationError(CryptBondError):
     """Raised when signature verification fails."""
     pass

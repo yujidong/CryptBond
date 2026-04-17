@@ -1,8 +1,8 @@
 """
-Guardian User Scenario Tests
+CryptBond User Scenario Tests
 
 Comprehensive test suite that simulates real user workflows through the
-Guardian Intent-Bound Token authorization system. Tests are organized into
+CryptBond Intent-Bound Token authorization system. Tests are organized into
 categories covering end-to-end flows, scope enforcement, SDK usage, edge
 cases, OpenClaw integration, token lifecycle, session isolation, and
 security adversarial scenarios.
@@ -21,7 +21,7 @@ import pytest
 
 from guardian.core import Intent, IntentBoundCrypto, Token, CryptoError
 from guardian.cli.intent_parser import IntentParser
-from guardian.sdk.client import GuardianClient
+from guardian.sdk.client import CryptBondClient
 from guardian.integrations.openclaw.guard import OpenClawGuard
 
 
@@ -49,8 +49,8 @@ def parser():
 
 @pytest.fixture
 def client(master_key):
-    """Create a GuardianClient with a random master key."""
-    return GuardianClient(master_key=master_key)
+    """Create a CryptBondClient with a random master key."""
+    return CryptBondClient(master_key=master_key)
 
 
 @pytest.fixture
@@ -287,11 +287,11 @@ class TestScopeEnforcement:
 
 
 # ===================================================================
-# 3. SDK Client Tests (GuardianClient)
+# 3. SDK Client Tests (CryptBondClient)
 # ===================================================================
 
 class TestSDKClient:
-    """Tests for the high-level GuardianClient API that users would use."""
+    """Tests for the high-level CryptBondClient API that users would use."""
 
     def test_authorize_returns_valid_token(self, client):
         """client.authorize(intent) should return a valid, usable token."""
@@ -374,12 +374,12 @@ class TestSDKClient:
 
     def test_client_with_env_var_master_key(self, monkeypatch):
         """Client initialized without master_key should read from
-        GUARDIAN_MASTER_KEY environment variable.
+        CRYPTBOND_MASTER_KEY environment variable.
         """
         env_key = secrets.token_hex(32)
-        monkeypatch.setenv("GUARDIAN_MASTER_KEY", env_key)
+        monkeypatch.setenv("CRYPTBOND_MASTER_KEY", env_key)
 
-        client = GuardianClient()
+        client = CryptBondClient()
         assert client.master_key == env_key.encode()
 
         # Verify the client actually works
@@ -392,12 +392,12 @@ class TestSDKClient:
         assert client.verify(token, "/tmp/env_test", "read")
 
     def test_client_auto_generates_key_without_env(self, monkeypatch):
-        """If no master_key is provided and GUARDIAN_MASTER_KEY is unset,
+        """If no master_key is provided and CRYPTBOND_MASTER_KEY is unset,
         the client should auto-generate a key.
         """
-        monkeypatch.delenv("GUARDIAN_MASTER_KEY", raising=False)
+        monkeypatch.delenv("CRYPTBOND_MASTER_KEY", raising=False)
 
-        client = GuardianClient()
+        client = CryptBondClient()
         assert len(client.master_key) >= 32
 
         intent = Intent(
@@ -410,7 +410,7 @@ class TestSDKClient:
 
     def test_verify_with_intent_binding(self, client):
         """Test intent-hash validation through the crypto layer directly.
-        The GuardianClient.verify signature accepts intent but passes it
+        The CryptBondClient.verify signature accepts intent but passes it
         positionally as session_id to crypto.verify, so we test the
         correct behavior via client.crypto.verify with keyword arguments.
         """
@@ -1169,11 +1169,11 @@ class TestEndToEndScenarios:
         assert allowed, f"Restored token should verify, got: {reason}"
 
     def test_multiple_clients_same_key(self, master_key):
-        """Two GuardianClient instances sharing the same master key should
+        """Two CryptBondClient instances sharing the same master key should
         be able to verify each other's tokens.
         """
-        client_a = GuardianClient(master_key=master_key)
-        client_b = GuardianClient(master_key=master_key)
+        client_a = CryptBondClient(master_key=master_key)
+        client_b = CryptBondClient(master_key=master_key)
 
         intent = Intent(
             prompt="Shared key test",
@@ -1187,11 +1187,11 @@ class TestEndToEndScenarios:
         assert not client_b.verify(token, "/shared/data", "write")
 
     def test_different_keys_isolated(self):
-        """Two GuardianClient instances with different keys should NOT
+        """Two CryptBondClient instances with different keys should NOT
         be able to verify each other's tokens.
         """
-        client_a = GuardianClient(master_key=secrets.token_bytes(32))
-        client_b = GuardianClient(master_key=secrets.token_bytes(32))
+        client_a = CryptBondClient(master_key=secrets.token_bytes(32))
+        client_b = CryptBondClient(master_key=secrets.token_bytes(32))
 
         intent = Intent(
             prompt="Key isolation test",

@@ -1,14 +1,14 @@
 """
-Guardian Agent Flask API Scenario Tests
+CryptBond Agent Flask API Scenario Tests
 
-Tests the Guardian Agent REST API endpoints using Flask's test client.
+Tests the CryptBond Agent REST API endpoints using Flask's test client.
 Covers the full lifecycle: health check, authorize, verify, audit,
 and session management.
 
 Requirements:
     - The guardian package must be importable (it is at the repo root).
-    - The audit_logger module must be importable from the guardian_agent directory.
-    - GUARDIAN_MASTER_KEY environment variable must be set before importing app.
+    - The audit_logger module must be importable from the cryptbond_agent directory.
+    - CRYPTBOND_MASTER_KEY environment variable must be set before importing app.
 """
 
 import json
@@ -20,9 +20,9 @@ import time
 import pytest
 
 # ---------------------------------------------------------------------------
-# Path setup so that both the guardian package and the guardian_agent module
+# Path setup so that both the guardian package and the cryptbond_agent module
 # can be imported.  The guardian package lives at the repo root and provides
-# guardian.core (Intent, IntentBoundCrypto, Token).  The guardian_agent
+# guardian.core (Intent, IntentBoundCrypto, Token).  The cryptbond_agent
 # directory contains app.py and audit_logger.py.
 # ---------------------------------------------------------------------------
 sys.path.insert(
@@ -32,8 +32,8 @@ sys.path.insert(
             os.path.dirname(__file__),
             "..",
             "..",
-            "openclaw_guardian_integration",
-            "guardian_agent",
+            "openclaw_cryptbond_integration",
+            "cryptbond_agent",
         )
     ),
 )
@@ -45,12 +45,12 @@ if REPO_ROOT not in sys.path:
 
 # Set the master key *before* importing the app so that the crypto singleton
 # can be initialized without the RuntimeError guard.
-os.environ["GUARDIAN_MASTER_KEY"] = "test-master-key-for-testing-only-32bytes"
+os.environ["CRYPTBOND_MASTER_KEY"] = "test-master-key-for-testing-only-32bytes"
 
 # Redirect auth/log directories to a temp location so we never touch /var.
-_tmp_dir = tempfile.mkdtemp(prefix="guardian_test_")
-os.environ["GUARDIAN_AUTH_DIR"] = os.path.join(_tmp_dir, "auth")
-os.environ["GUARDIAN_LOG_DIR"] = os.path.join(_tmp_dir, "logs")
+_tmp_dir = tempfile.mkdtemp(prefix="cryptbond_test_")
+os.environ["CRYPTBOND_AUTH_DIR"] = os.path.join(_tmp_dir, "auth")
+os.environ["CRYPTBOND_LOG_DIR"] = os.path.join(_tmp_dir, "logs")
 
 from app import app  # noqa: E402 (after path/env setup)
 import app as app_module  # noqa: E402
@@ -125,12 +125,12 @@ class TestHealthCheck:
 
         data = resp.get_json()
         assert data["status"] == "healthy"
-        assert data["service"] == "guardian-agent"
+        assert data["service"] == "cryptbond-agent"
         assert data["audit_enabled"] is True
         assert data["authorization_enabled"] is True
 
     def test_health_shows_token_generation_enabled(self, client):
-        """When GUARDIAN_MASTER_KEY is set, token_generation_enabled should be True."""
+        """When CRYPTBOND_MASTER_KEY is set, token_generation_enabled should be True."""
         resp = client.get("/health")
         data = resp.get_json()
         assert data["token_generation_enabled"] is True

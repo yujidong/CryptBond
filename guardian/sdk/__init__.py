@@ -1,7 +1,7 @@
 """
-Guardian SDK - User API Layer
+CryptBond SDK - User API Layer
 """
 
-from guardian.sdk.client import GuardianClient
+from guardian.sdk.client import CryptBondClient
 
-__all__ = ["GuardianClient"]
+__all__ = ["CryptBondClient"]

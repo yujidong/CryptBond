@@ -3,14 +3,12 @@ Core Cryptographic Module
 
 Implements the Intent-Bound Token cryptographic scheme.
 
-Security Guarantees (Sprint 1 Update):
+Security Guarantees:
     1. Unforgeable: Cannot generate valid signatures without master_key
     2. Tamper-proof: Any modification invalidates the signature
     3. Session-bound: Tokens are bound to session_id, preventing theft across sessions
     4. Intent-bound: Tokens are cryptographically bound to specific intents
     5. Multi-use within session: Tokens can be used multiple times in the same session
-
-Note: Nonce-based replay prevention has been replaced with session binding.
 """
 
 import hmac
@@ -19,8 +17,7 @@ import os
 import re
 import time
 import secrets
-import threading
-from typing import Tuple, Optional, Dict
+from typing import Tuple, Optional
 from .intent import Intent
 from .token import Token
 from .session import SessionContext, create_session, verify_session
@@ -28,7 +25,6 @@ from .exceptions import (
     TokenExpiredError,
     TokenInvalidError,
     AccessDeniedError,
-    ReplayAttackError,
     SignatureVerificationError,
     CryptoError
 )
@@ -42,20 +38,14 @@ class IntentBoundCrypto:
         - Credentials are cryptographically bound to intents, not simple permission lists
         - Users can self-issue credentials without administrator intervention
         - Tamper-proof, session-bound, and prevents privilege escalation
-
-    Sprint 1 Changes:
-        - Tokens are bound to session_id instead of using nonces for replay prevention
-        - Tokens can be used multiple times within the same session
-        - Session binding prevents token theft across sessions
     """
 
-    def __init__(self, master_key: bytes, nonce_cleanup_interval: int = 3600):
+    def __init__(self, master_key: bytes):
         """
         Initialize the cryptographic manager.
 
         Args:
             master_key: Master key (at least 32 bytes)
-            nonce_cleanup_interval: (Deprecated) Kept for backward compatibility
 
         Raises:
             CryptoError: If master_key is too short
@@ -63,12 +53,6 @@ class IntentBoundCrypto:
         if len(master_key) < 32:
             raise CryptoError("Master key must be at least 32 bytes")
         self.master_key = master_key
-
-        # Deprecated: Nonce tracking kept for backward compatibility with old tokens
-        self._used_nonces: Dict[str, float] = {}
-        self._nonce_lock = threading.Lock()
-        self._nonce_cleanup_interval = nonce_cleanup_interval
-        self._last_cleanup = time.time()
 
     @staticmethod
     def _build_message(resource: str, operation: str, intent_hash: str,
@@ -194,7 +178,7 @@ class IntentBoundCrypto:
         Returns:
             Tuple of (is_allowed, reason)
 
-        Verification Steps (Sprint 1):
+        Verification Steps:
             1. Check expiration time
             2. Check session match (prevents token theft)
             3. Verify intent hash (ensure token-intent binding)
@@ -204,9 +188,6 @@ class IntentBoundCrypto:
 
         Note: Tokens can be verified multiple times within the same session.
         """
-        # Periodic cleanup of expired nonces (for backward compatibility)
-        self._cleanup_expired_nonces()
-
         # 1. Check expiration
         if token.is_expired():
             return False, "Token expired"
@@ -222,8 +203,7 @@ class IntentBoundCrypto:
                 return False, "Intent hash mismatch"
 
         # 4. Verify signature (prevent tampering)
-        session_or_nonce = token.session_id if token.session_id else token.nonce
-        message = self._build_message(token.resource, token.operation, token.intent_hash, session_or_nonce, token.timestamp, token.expiration)
+        message = self._build_message(token.resource, token.operation, token.intent_hash, token.session_id, token.timestamp, token.expiration)
         expected_signature = hmac.new(
             self.master_key,
             message.encode('utf-8'),
@@ -274,8 +254,7 @@ class IntentBoundCrypto:
             return False, "Session mismatch"
 
         # Verify signature
-        session_or_nonce = token.session_id if token.session_id else token.nonce
-        message = self._build_message(token.resource, token.operation, token.intent_hash, session_or_nonce, token.timestamp, token.expiration)
+        message = self._build_message(token.resource, token.operation, token.intent_hash, token.session_id, token.timestamp, token.expiration)
         expected_signature = hmac.new(
             self.master_key,
             message.encode('utf-8'),
@@ -294,25 +273,6 @@ class IntentBoundCrypto:
             return False, "Resource mismatch"
 
         return True, "Token valid"
-
-    def check_and_consume_nonce(self, nonce: str) -> bool:
-        """
-        Check and consume a nonce (for backward compatibility with old tokens).
-
-        Deprecated: This method is kept for backward compatibility with nonce-based tokens.
-        New implementations should use session binding instead.
-
-        Args:
-            nonce: The nonce to check
-
-        Returns:
-            True if nonce was not used before, False if replay detected
-        """
-        with self._nonce_lock:
-            if nonce in self._used_nonces:
-                return False
-            self._used_nonces[nonce] = time.time()
-            return True
 
     def _resource_matches(self, resource: str, pattern: str) -> bool:
         """
@@ -367,26 +327,3 @@ class IntentBoundCrypto:
             regex = regex_parts[0]
 
         return bool(re.fullmatch(regex, norm_resource))
-
-    def _cleanup_expired_nonces(self):
-        """Clean up expired nonces to prevent memory exhaustion."""
-        current_time = time.time()
-
-        # Only cleanup periodically
-        if current_time - self._last_cleanup < self._nonce_cleanup_interval:
-            return
-
-        with self._nonce_lock:
-            # Remove nonces older than 1 hour (tokens expire within 5 minutes by default)
-            cutoff_time = current_time - 3600
-            self._used_nonces = {
-                nonce: timestamp
-                for nonce, timestamp in self._used_nonces.items()
-                if timestamp > cutoff_time
-            }
-            self._last_cleanup = current_time
-
-    def get_nonce_count(self) -> int:
-        """Get the current number of tracked nonces (for monitoring)."""
-        with self._nonce_lock:
-            return len(self._used_nonces)

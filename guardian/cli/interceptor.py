@@ -1,7 +1,7 @@
 """
-Guardian CLI - Operation Interceptor
+CryptBond CLI - Operation Interceptor
 
-Intercepts and verifies agent operations against Guardian tokens.
+Intercepts and verifies agent operations against CryptBond tokens.
 
 This module provides the Interceptor class responsible for:
     - Verifying operations against token scope
@@ -35,7 +35,7 @@ from guardian.core.exceptions import (
     TokenExpiredError,
     TokenInvalidError,
     AccessDeniedError,
-    GuardianError
+    CryptBondError
 )
 
 
@@ -132,10 +132,10 @@ class InterceptorError(Exception):
 
 class Interceptor:
     """
-    Operation interceptor that checks agent operations against Guardian tokens.
+    Operation interceptor that checks agent operations against CryptBond tokens.
 
     This class provides a centralized point for verifying that operations
-    performed by AI agents are authorized by the Guardian token system.
+    performed by AI agents are authorized by the CryptBond token system.
 
     Key Features:
         - Token scope verification
@@ -197,7 +197,7 @@ class Interceptor:
 
         Args:
             crypto: IntentBoundCrypto instance for token verification
-            token: Guardian Token to verify operations against
+            token: CryptBond Token to verify operations against
             config: Optional configuration for the interceptor
             agent_name: Optional agent name for audit logging
 
@@ -727,7 +727,7 @@ class InterceptorContext:
 
         Args:
             crypto: IntentBoundCrypto instance
-            token: Guardian Token
+            token: CryptBond Token
             config: Optional configuration
             agent_name: Optional agent name
         """

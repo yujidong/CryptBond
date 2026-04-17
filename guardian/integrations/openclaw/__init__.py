@@ -1,3 +1,3 @@
 """
-Guardian OpenClaw Integration
+CryptBond OpenClaw Integration
 """

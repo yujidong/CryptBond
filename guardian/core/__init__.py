@@ -1,7 +1,7 @@
 """
-Guardian Core Layer
+CryptBond Core Layer
 
-This module provides the core cryptographic components for the Guardian
+This module provides the core cryptographic components for the CryptBond
 Intent-Bound Token access control system.
 
 The core layer is designed to be:
@@ -64,7 +64,7 @@ from .token import Token
 from .crypto import IntentBoundCrypto
 from .session import SessionContext, create_session, verify_session
 from .exceptions import (
-    GuardianError,
+    CryptBondError,
     IntentValidationError,
     TokenExpiredError,
     TokenInvalidError,
@@ -88,7 +88,7 @@ __all__ = [
     "verify_session",
 
     # Exceptions
-    "GuardianError",
+    "CryptBondError",
     "IntentValidationError",
     "TokenExpiredError",
     "TokenInvalidError",

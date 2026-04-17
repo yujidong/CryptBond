@@ -1,0 +1,91 @@
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+\begin{document}
+\begin{tikzpicture}[
+    >=Stealth,
+    font=\sffamily\scriptsize,
+]
+
+% === Participants ===
+\def\yspacing{1.0}
+\def\xUser{0}
+\def\xCLI{3.0}
+\def\xCrypto{6.0}
+\def\xEnf{9.5}
+\def\xAgent{12.8}
+\def\xAudit{16.0}
+
+% Participant boxes
+\node[font=\sffamily\footnotesize\bfseries, align=center] (u) at (\xUser, 0.6) {User};
+\node[font=\sffamily\footnotesize\bfseries, align=center] (cli) at (\xCLI, 0.6) {CryptBond\\CLI};
+\node[font=\sffamily\footnotesize\bfseries, align=center] (cry) at (\xCrypto, 0.6) {IntentBound\\Crypto};
+\node[font=\sffamily\footnotesize\bfseries, align=center] (enf) at (\xEnf, 0.6) {Enforcement\\Layer};
+\node[font=\sffamily\footnotesize\bfseries, align=center] (ag) at (\xAgent, 0.6) {AI\\Agent};
+\node[font=\sffamily\footnotesize\bfseries, align=center] (aud) at (\xAudit, 0.6) {Audit\\Log};
+
+% Lifelines
+\foreach \x in {\xUser, \xCLI, \xCrypto, \xEnf, \xAgent, \xAudit} {
+    \draw[densely dashed, gray] (\x, 0) -- (\x, -10.8);
+}
+
+% === Messages ===
+% 1. User -> CLI: "Read /home/user/report.txt"
+\draw[->, thick] (\xUser, -0.8) -- (\xCLI, -0.8)
+    node[midway, above, font=\tiny, text width=2.5cm, align=center]
+    {``Read /home/user/\\report.txt''};
+
+% 2. CLI -> Crypto: parse + sign
+\draw[->, thick] (\xCLI, -1.8) -- (\xCrypto, -1.8)
+    node[midway, above, font=\tiny] {parse + sign};
+
+% 3. Crypto -> CLI: Token
+\draw[->, thick] (\xCrypto, -2.6) -- (\xCLI, -2.6)
+    node[midway, above, font=\tiny] {Token};
+
+% 4. CLI -> Enforcement: configure(token)
+\draw[->, thick] (\xCLI, -3.4) -- (\xEnf, -3.4)
+    node[midway, above, font=\tiny] {configure(token)};
+
+% 5. Agent -> Enforcement: read("/etc/passwd")
+\draw[->, thick] (\xAgent, -4.4) -- (\xEnf, -4.4)
+    node[midway, above, font=\tiny] {read(\texttt{"/etc/passwd"})};
+
+% 6. Enforcement -> Agent: DENIED (EACCES)
+\draw[->, thick, dashed] (\xEnf, -5.2) -- (\xAgent, -5.2)
+    node[midway, above, font=\tiny\bfseries] {DENIED (EACCES)};
+
+% 7. Agent -> Enforcement: read("/home/user/report.txt")
+\draw[->, thick] (\xAgent, -6.2) -- (\xEnf, -6.2)
+    node[midway, above, font=\tiny, text width=2.8cm, align=center]
+    {read(\texttt{"/home/user/\\report.txt"})};
+
+% 8. Enforcement -> Agent: ALLOWED
+\draw[->, thick] (\xEnf, -7.0) -- (\xAgent, -7.0)
+    node[midway, above, font=\tiny\bfseries] {ALLOWED};
+
+% 9. Enforcement -> Audit: record(decision, resource, reason)
+\draw[->, thick] (\xEnf, -8.2) -- (\xAudit, -8.2)
+    node[midway, above, font=\tiny, text width=3cm, align=center]
+    {record(decision,\\resource, reason)};
+
+% === Step numbers ===
+\node[font=\tiny\bfseries, gray] at (-1.2, -0.8) {1};
+\node[font=\tiny\bfseries, gray] at (-1.2, -1.8) {2};
+\node[font=\tiny\bfseries, gray] at (-1.2, -2.6) {3};
+\node[font=\tiny\bfseries, gray] at (-1.2, -3.4) {4};
+\node[font=\tiny\bfseries, gray] at (-1.2, -4.4) {5};
+\node[font=\tiny\bfseries, gray] at (-1.2, -5.2) {6};
+\node[font=\tiny\bfseries, gray] at (-1.2, -6.2) {7};
+\node[font=\tiny\bfseries, gray] at (-1.2, -7.0) {8};
+\node[font=\tiny\bfseries, gray] at (-1.2, -8.2) {9};
+
+% Activation boxes
+\fill[black!5] (\xCLI - 0.15, -0.6) rectangle (\xCLI + 0.15, -3.6);
+\fill[black!5] (\xCrypto - 0.15, -1.6) rectangle (\xCrypto + 0.15, -2.8);
+\fill[black!5] (\xEnf - 0.15, -3.2) rectangle (\xEnf + 0.15, -8.5);
+
+\end{tikzpicture}
+\end{document}

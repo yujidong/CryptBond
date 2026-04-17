@@ -1,127 +1,213 @@
-# Guardian
+# Guardian (CryptBond)
 
 **Cryptographic Access Control for AI Agents**
 
-Guardian binds cryptographic tokens to specific declared intents, ensuring AI agents can only perform operations within their authorized scope.
+Guardian binds cryptographic tokens to declared intents, ensuring AI agents can only perform operations within their authorized scope — without requiring administrator privileges.
 
-## Core Concept
+## The Problem
 
-**The Problem**: AI agents with broad system access may deviate from their declared task, performing unauthorized operations.
+AI agents with broad file system access may deviate from their declared task and perform unauthorized operations. Traditional access control requires admin-managed permissions that don't map to agent workflows.
 
-**Our Solution**: Guardian generates intent-bound cryptographic tokens that constrain agent behavior to exactly what was declared. Any operation outside the declared scope is blocked.
+## The Solution
 
-## Key Features
+Guardian generates **intent-bound cryptographic tokens** that constrain agent behavior to exactly what was declared. Any operation outside the declared scope is cryptographically blocked.
 
-- **Intent-Bound Tokens**: HMAC-SHA256 signed credentials bound to specific resource + operation
-- **Session Binding**: Tokens tied to a session, preventing cross-session theft
-- **FUSE Enforcement**: Filesystem-level interception blocks unauthorized file operations
-- **Enforcing Proxy**: HTTP proxy intercepts and blocks unauthorized agent tool calls
-- **Audit Logging**: Complete audit trail of all authorization decisions
-- **Zero External Dependencies**: Core crypto layer uses only Python standard library
-
-## Installation
-
-```bash
-pip install -e .
 ```
+User: "Organize my Downloads folder"
+  → Token: {resource: ~/Downloads, operation: read, TTL: 5min}
+  → Agent can ONLY read files under ~/Downloads
+  → Attempts to write, delete, or escape the directory are BLOCKED
+```
+
+## Key Properties
+
+| Property | Mechanism |
+|---|---|
+| **Unforgeable** | HMAC-SHA256 signatures require master key |
+| **Tamper-proof** | Any token modification invalidates the signature |
+| **Session-bound** | Tokens cannot be transferred between sessions |
+| **Intent-bound** | Scope limited to declared resource + operation |
+| **Time-limited** | Tokens expire after configurable TTL |
+| **Zero dependencies** | Core crypto uses only Python standard library |
 
 ## Quick Start
 
-### Python API
+### 1. Install
+
+```bash
+cd guardian
+pip install -e .
+```
+
+### 2. Verify
+
+```bash
+python -c "from guardian.core import Intent; print('Guardian installed successfully!')"
+```
+
+### 3. Use the Core API
 
 ```python
-from guardian.sdk import CryptBondClient
-from guardian.core import Intent
+import secrets
+from guardian.core import Intent, IntentBoundCrypto
 
-client = CryptBondClient()
+# Initialize with a master key
+master_key = secrets.token_bytes(32)
+crypto = IntentBoundCrypto(master_key)
 
+# Define what the agent is allowed to do
 intent = Intent(
     prompt="Organize download folder",
-    resource="/home/user/Downloads",
-    operation="read"
+    resource="/home/user/Downloads/**",
+    operation="read",
 )
 
-token = client.authorize(intent, ttl=300)
+# Create a session and sign the intent
+session = crypto.establish_session()
+token = crypto.sign(intent, session_id=session.session_id, ttl=300)
 
-# Verify an operation
-is_allowed = client.verify(token, "/home/user/Downloads/file.txt", "read")
+# Verify authorized access
+allowed, reason = crypto.verify(
+    token, "/home/user/Downloads/file.txt", "read",
+    session_id=session.session_id,
+)
+assert allowed  # True — within scope
+
+# Verify unauthorized access is blocked
+allowed, reason = crypto.verify(
+    token, "/etc/shadow", "read",
+    session_id=session.session_id,
+)
+assert not allowed  # False — outside scope
+
+allowed, reason = crypto.verify(
+    token, "/home/user/Downloads/file.txt", "write",
+    session_id=session.session_id,
+)
+assert not allowed  # False — operation not authorized
+
+# Verify cross-session theft is prevented
+allowed, reason = crypto.verify(
+    token, "/home/user/Downloads/file.txt", "read",
+    session_id="attacker-session",
+)
+assert not allowed  # False — wrong session
 ```
 
-### Command Line
+### 4. Run the Examples
 
 ```bash
-# Run an agent with Guardian protection (dry-run)
-guardian run "organize my downloads folder" --agent default --dry-run
-
-# Run with explicit scope
-guardian run "read config" --scope /etc/app --operation read --ttl 300
-```
-
-### With OpenClaw Integration
-
-```bash
-cd openclaw_guardian_integration
-
-# Start the full stack
-docker-compose up -d
-
-# Guardian Agent API: http://localhost:8000
-# Guardian Proxy:     http://localhost:8001
-# Ollama:             http://localhost:11434
+python -m guardian.examples.basic_usage
+python -m guardian.examples.intent_parser_demo
 ```
 
 ## Architecture
 
 ```
 guardian/
-├── core/               # Cryptographic core (zero dependencies)
-│   ├── intent.py       # Intent definition
-│   ├── crypto.py       # IntentBoundCrypto (HMAC-SHA256)
-│   ├── token.py        # Token dataclass
-│   └── exceptions.py   # Exception hierarchy
+├── core/                    # Cryptographic core (zero dependencies)
+│   ├── intent.py            # Intent definition
+│   ├── crypto.py            # IntentBoundCrypto (HMAC-SHA256)
+│   ├── token.py             # Token dataclass
+│   ├── session.py           # Secure session establishment
+│   └── exceptions.py        # Exception hierarchy
 │
-├── engine/fuse/        # FUSE filesystem enforcement
-│   └── guardian_fs.py  # Intercepts file operations, blocks violations
+├── engine/fuse/             # FUSE filesystem enforcement (Linux)
+│   └── cryptbond_fs.py      # Intercepts file operations, blocks violations
 │
-├── cli/                # Command-line interface
-│   ├── main.py         # Click CLI entry point
-│   ├── intent_parser.py# Natural language intent extraction
-│   ├── agent_manager.py# Agent process management
-│   └── commands/       # CLI commands (run, approve, audit)
+├── daemon/                  # Key isolation daemon
+│   ├── server.py            # Holds master key, serves crypto operations
+│   ├── client.py            # Connects to daemon without holding key
+│   └── protocol.py          # Length-prefixed IPC protocol with HMAC auth
 │
-├── sdk/                # Python SDK
-│   └── client.py       # CryptBondClient API
+├── sdk/                     # Python SDK
+│   └── client.py            # CryptBondClient high-level API
 │
-└── integrations/       # Third-party integrations
-    └── openclaw/       # OpenClaw agent integration
+├── cli/                     # Command-line interface
+│   ├── main.py              # Click CLI entry point
+│   ├── intent_parser.py     # Natural language intent extraction
+│   └── commands/            # CLI commands (run, approve, audit)
+│
+├── examples/                # Usage examples
+│   ├── basic_usage.py       # Core API demonstration
+│   └── intent_parser_demo.py # Intent parsing demonstration
+│
+└── tests/
+    ├── core/                # Core crypto + security regression tests
+    ├── daemon/              # Daemon IPC tests
+    ├── cli/                 # Intent parser tests
+    └── benchmark/           # Paper evaluation benchmarks
 ```
 
-## Token Flow
+## Token Verification Flow
 
 ```
-User declares intent → IntentParser extracts resource/operation
-       → IntentBoundCrypto.sign() generates HMAC-SHA256 token
-       → Agent receives token via env var or API
-       → Every operation verified against token scope
-       → Out-of-scope operations blocked (FUSE / Proxy)
+User declares intent
+    ↓
+IntentBoundCrypto.establish_session() → SessionContext
+    ↓
+IntentBoundCrypto.sign(intent, session_id) → Token
+    ↓
+Agent receives token (via env var, IPC, or API)
+    ↓
+Every operation verified against token scope:
+    1. Check expiration
+    2. Check session match (prevents cross-session theft)
+    3. Verify HMAC signature (prevents tampering)
+    4. Check operation scope (read/write/delete)
+    5. Check resource scope (path matching with * and ** wildcards)
+    ↓
+Out-of-scope operations → BLOCKED (FUSE / Proxy / Daemon)
 ```
 
-## Security Guarantees
+## CLI Usage
 
-1. **Unforgeable**: Valid tokens require the master key
-2. **Tamper-proof**: Any modification invalidates the HMAC signature
-3. **Session-bound**: Tokens cannot be transferred between sessions
-4. **Intent-bound**: Scope limited to declared resource + operation
-5. **Time-limited**: Tokens expire after TTL
+```bash
+# Run an agent with Guardian protection
+guardian run "organize my downloads folder" --agent aider --scope ~/Downloads
+
+# Dry-run mode (show what would happen)
+guardian run "read config" --scope /etc/app --dry-run
+
+# Approve pending requests
+guardian approve --list
+guardian approve abc123
+
+# View audit log
+guardian audit --limit 50
+guardian audit --session abc123 --format json
+```
+
+## Daemon Mode (Key Isolation)
+
+For production deployments, run the master key in a separate daemon process:
+
+```python
+from guardian.daemon.server import CryptBondDaemon
+from guardian.daemon.client import CryptBondDaemonClient
+
+# Server side (holds the master key)
+daemon = CryptBondDaemon(master_key=b"...", host="127.0.0.1", port=19876)
+daemon.serve()
+
+# Client side (no master key needed)
+client = CryptBondDaemonClient(host="127.0.0.1", port=19876)
+token = client.authorize(intent)
+allowed, reason = client.verify(token, resource, operation)
+```
+
+## Running Tests
+
+```bash
+pip install -e ".[dev]"
+pytest guardian/tests/ -v
+```
 
 ## Documentation
 
 - [API Reference](docs/api.md)
 - [Intent Parser](docs/INTENT_PARSER.md)
-- [Architecture](docs/architecture.md)
-- [Security Analysis](docs/security.md)
-- [Why Guardian](docs/why_guardian.md)
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for details.
+MIT License

@@ -1,5 +1,6 @@
 """CryptBond Daemon Client - Communicates with daemon without holding master key."""
 
+import os
 import json
 import hmac
 import hashlib

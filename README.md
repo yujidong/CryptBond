@@ -1,65 +1,72 @@
 # Guardian: Cryptographic Access Control for AI Agents
 
-Guardian is a cryptographic access control framework that enables unprivileged users to confine autonomous AI agent operations at fine granularity. It generates HMAC-SHA-256 signed tokens that bind authorization to user intent, session identity, and temporal validity, enforcing scope at both the API level (HTTP proxy) and the kernel level (FUSE filesystem).
+Guardian is a cryptographic access control framework that enables unprivileged users to confine autonomous AI agent operations at fine granularity. It generates HMAC-SHA-256 signed tokens that bind authorization to user intent, session identity, and temporal validity, enforcing scope at both the API level (daemon/proxy) and the kernel level (FUSE filesystem).
 
-**Paper**: *Cryptographic Access Control Without Privilege for AI Agents* (IEEE TSC, under review)
+**Paper**: *Cryptographic Access Control Without Privilege for AI Agents* (Yuji Dong, Jie Zhang)
 
-## Repository Structure
-
-```
-├── guardian/              # Core Guardian framework
-│   ├── core/              # Cryptographic primitives (zero external dependencies)
-│   ├── engine/fuse/       # FUSE filesystem enforcement engine
-│   ├── daemon/            # Key-isolated daemon for production deployment
-│   ├── sdk/               # Python SDK (CryptBondClient)
-│   ├── cli/               # Command-line interface
-│   ├── integrations/      # Third-party integrations (OpenClaw)
-│   ├── examples/          # Usage examples
-│   ├── tests/             # Unit tests and benchmark suite
-│   │   ├── benchmark/     # Paper experiment scripts
-│   │   ├── core/          # Core crypto tests
-│   │   ├── cli/           # CLI tests
-│   │   └── daemon/        # Daemon tests
-│   ├── docker/            # Docker build for daemon
-│   └── scripts/           # Setup and test scripts
-│
-├── bdr_benchmark/         # Behavioral Deviation Rate benchmark framework
-│
-├── openclaw_guardian_integration/   # End-to-end deployment with OpenClaw
-│   ├── guardian_agent/    # Authorization API (Flask)
-│   ├── guardian_proxy/    # Enforcing HTTP proxy
-│   ├── guardian_fuse/     # FUSE filesystem enforcement
-│   ├── openclaw-config/   # OpenClaw agent configuration
-│   ├── docker-compose.yml # Multi-container deployment
-│   └── tests/             # Integration tests
-```
-
-## Setup
-
-### Core Framework
+## Quick Start
 
 ```bash
 cd guardian
 pip install -e .
+
+# Verify installation
+python -c "from guardian.core import Intent; print('Guardian installed!')"
+
+# Run examples
+python -m guardian.examples.basic_usage
 ```
 
-The core cryptographic layer (`guardian/core/`) uses only the Python standard library. The FUSE engine requires `fusepy` and Linux.
+```python
+import secrets
+from guardian.core import Intent, IntentBoundCrypto
 
-### OpenClaw Integration
+crypto = IntentBoundCrypto(secrets.token_bytes(32))
+session = crypto.establish_session()
 
-```bash
-cd openclaw_guardian_integration
+intent = Intent(prompt="Read config", resource="/etc/app/*", operation="read")
+token = crypto.sign(intent, session_id=session.session_id, ttl=300)
 
-# Copy and configure environment
-cp .env.example .env
-# Edit .env: set GUARDIAN_MASTER_KEY, MINIMAX_API_KEY, etc.
+allowed, reason = crypto.verify(token, "/etc/app/config.json", "read",
+                                session_id=session.session_id)
+# allowed = True
 
-# Deploy
-docker-compose up -d
+allowed, reason = crypto.verify(token, "/etc/shadow", "read",
+                                session_id=session.session_id)
+# allowed = False (resource out of scope)
+```
 
-# Verify
-curl http://localhost:8000/health
-curl http://localhost:8001/health
+See [guardian/README.md](guardian/README.md) for full documentation.
+
+## Repository Structure
+
+```
+guardian/
+├── core/                    # Cryptographic primitives (zero external dependencies)
+│   ├── crypto.py            # IntentBoundCrypto (HMAC-SHA-256)
+│   ├── intent.py            # Intent definition
+│   ├── token.py             # Token dataclass
+│   ├── session.py           # Secure session establishment
+│   └── exceptions.py        # Exception hierarchy
+│
+├── engine/fuse/             # FUSE filesystem enforcement (Linux)
+│   └── cryptbond_fs.py      # Intercepts file operations, blocks violations
+│
+├── daemon/                  # Key-isolated daemon for production deployment
+│   ├── server.py            # Holds master key, serves crypto operations
+│   ├── client.py            # Connects without holding key
+│   └── protocol.py          # HMAC-authenticated IPC protocol
+│
+├── sdk/                     # Python SDK (CryptBondClient)
+├── cli/                     # Command-line interface
+├── examples/                # Usage examples
+├── tests/                   # Tests and benchmark suite
+│   ├── core/                # Core crypto + security regression tests
+│   ├── daemon/              # Daemon IPC tests
+│   ├── cli/                 # Intent parser tests
+│   └── benchmark/           # Paper evaluation benchmarks
+│
+paper/                       # LaTeX paper source
 ```
 
 ## Running Experiments
@@ -69,47 +76,20 @@ All benchmark scripts are in `guardian/tests/benchmark/`:
 ```bash
 cd guardian
 
-# BDR enforcement precision (73 tasks, 280 actions)
-python -m tests.benchmark.paper_bdr_benchmark
+# Core enforcement precision (73 tasks, 280 actions)
+python -m guardian.tests.benchmark.paper_bdr_benchmark
 
 # Performance microbenchmarks (5000 iterations)
-python -m tests.benchmark.paper_performance_benchmark
+python -m guardian.tests.benchmark.paper_performance_benchmark
 
-# Ablation study
-python -m tests.benchmark.ablation_benchmark
+# Ablation study (security property contributions)
+python -m guardian.tests.benchmark.ablation_benchmark
 
 # Comparison with existing systems
-python -m tests.benchmark.comparison_benchmark
+python -m guardian.tests.benchmark.comparison_benchmark
 
 # Attack resistance (10,594 adversarial attempts)
-python -m tests.benchmark.paper_attack_benchmark
-
-# Intent parser evaluation (120 prompts)
-python -m tests.benchmark.intent_parser_evaluation
-
-# Real agent execution (requires OpenClaw + MiniMax)
-python -m tests.benchmark.real_agent_execution_benchmark
-```
-
-## Quick Start (Python SDK)
-
-```python
-from guardian.sdk import CryptBondClient
-from guardian.core import Intent
-
-client = CryptBondClient()
-
-# Authorize an intent
-intent = Intent(
-    prompt="Read the config file",
-    resource="/etc/app/config.json",
-    operation="read"
-)
-token = client.authorize(intent, ttl=300)
-
-# Verify an operation
-is_allowed = client.verify(token, "/etc/app/config.json", "read")  # True
-is_blocked = client.verify(token, "/etc/app/secrets.key", "read")  # False
+python -m guardian.tests.benchmark.paper_attack_benchmark
 ```
 
 ## Security Properties

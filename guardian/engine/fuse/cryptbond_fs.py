@@ -8,9 +8,6 @@ CryptBond's intent-bound token authorization.
 import os
 import json
 import time
-import hashlib
-import hmac
-import secrets
 import unicodedata
 import logging
 import errno
@@ -130,13 +127,6 @@ class CryptBondFS(Operations):
         self.current_token: Optional[Token] = None
         self.session_tokens: Dict[str, Token] = {}
 
-        # Nonce tracking for replay attack prevention
-        self.used_nonces: Dict[str, float] = {}
-        self.last_nonce_cleanup = time.time()
-        self.nonce_cleanup_interval = 60
-        self.nonce_expiry = 600
-        self.max_nonces = 10000
-
         # Path validation cache (for performance, with TTL)
         self._validated_paths: Dict[str, tuple] = {}  # path -> (real_path, timestamp)
         self._path_cache_ttl = 5  # seconds
@@ -181,33 +171,6 @@ class CryptBondFS(Operations):
         except Exception as e:
             logger.error(f"Audit logging failed: {e}")
 
-    def _cleanup_expired_nonces(self):
-        """Clean up expired nonces to prevent memory DoS attacks."""
-        current_time = time.time()
-
-        expired_nonces = [
-            nonce for nonce, timestamp in self.used_nonces.items()
-            if current_time - timestamp > self.nonce_expiry
-        ]
-
-        for nonce in expired_nonces:
-            del self.used_nonces[nonce]
-
-        if expired_nonces:
-            logger.info(f"Cleaned up {len(expired_nonces)} expired nonces")
-
-        if len(self.used_nonces) > self.max_nonces:
-            sorted_nonces = sorted(
-                self.used_nonces.items(),
-                key=lambda x: x[1]
-            )
-            excess = len(self.used_nonces) - self.max_nonces
-            for nonce, _ in sorted_nonces[:excess]:
-                del self.used_nonces[nonce]
-                logger.warning(f"Forced nonce cleanup: {nonce}")
-
-        self.last_nonce_cleanup = current_time
-
     def _verify_permission(self, path: str, operation: str) -> bool:
         """
         Verify permission for a file operation.
@@ -222,9 +185,6 @@ class CryptBondFS(Operations):
         if not self.current_token:
             logger.warning(f"No token for {operation} on {path}")
             return False
-
-        # Clean up expired nonces
-        self._cleanup_expired_nonces()
 
         # Verify the operation using core crypto
         allowed, reason = self.crypto.verify(

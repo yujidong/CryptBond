@@ -8,17 +8,17 @@
 from guardian.core import Intent
 
 intent = Intent(
-    prompt="Read configuration file",      # Required: User's original instruction
-    resource="/etc/config/app.conf",      # Target resource path
-    operation="read",                     # Operation type (read/write/delete)
-    issuer="user",                         # Optional: Issuer identifier (default: "user")
-    session_id="session-001"               # Optional: Session identifier
+    prompt="Read configuration file",   # Required: User's original instruction
+    resource="/etc/config/app.conf",    # Target resource path (supports * and ** wildcards)
+    operation="read",                   # Operation type: read | write | delete
+    issuer="user",                      # Optional: Issuer identifier (default: "user")
+    session_id="session-001"            # Optional: Session identifier
 )
 ```
 
 #### Methods
 
-- `hash()` - Returns SHA256 hash of the intent
+- `hash()` - Returns SHA-256 hash of the intent
 - `to_dict()` - Serialize to dictionary
 - `from_dict(data)` - Deserialize from dictionary
 
@@ -27,15 +27,10 @@ intent = Intent(
 ```python
 from guardian.core import Token
 
-token = Token(
-    resource="/etc/config/app.conf",
-    operation="read",
-    intent_hash="abc123...",
-    signature="sig456...",
-    nonce="nonce789",
-    timestamp=1234567890.0,
-    ttl=300
-)
+# Tokens are created by IntentBoundCrypto.sign(), not manually.
+# For deserialization:
+token = Token.from_dict(data)
+token = Token.from_json(json_string)
 ```
 
 #### Properties
@@ -48,26 +43,58 @@ token = Token(
 - `is_expired()` - Check if token has expired
 - `to_dict()` - Serialize to dictionary
 - `to_json()` - Serialize to JSON string
-- `from_dict(data)` - Deserialize from dictionary
-- `from_json(json_str)` - Deserialize from JSON string
+- `from_dict(data)` - Deserialize from dictionary (class method)
+- `from_json(json_str)` - Deserialize from JSON string (class method)
 
 ### IntentBoundCrypto
 
 ```python
+import secrets
 from guardian.core import IntentBoundCrypto
 
-crypto = IntentBoundCrypto(
-    master_key=b"your-32-byte-secret-key-here"
+crypto = IntentBoundCrypto(master_key=secrets.token_bytes(32))
+```
+
+#### Methods
+
+- `establish_session()` - Create a cryptographically bound session context
+- `sign(intent, session_id, ttl=300)` - Generate session-bound authorization token
+- `verify(token, resource, operation, session_id, intent=None)` - Verify operation authorization
+- `verify_token_only(token, resource, operation, session_id)` - Verify token signature without scope checks
+
+## Daemon Module
+
+### CryptBondDaemon (Server)
+
+```python
+import secrets
+from guardian.daemon.server import CryptBondDaemon
+
+daemon = CryptBondDaemon(
+    master_key=secrets.token_bytes(32),
+    host="127.0.0.1",
+    port=19876,
+)
+daemon.serve()  # Blocks, runs in foreground
+```
+
+### CryptBondDaemonClient (Client)
+
+```python
+from guardian.daemon.client import CryptBondDaemonClient
+
+client = CryptBondDaemonClient(
+    host="127.0.0.1",
+    port=19876,
+    shared_secret="..."  # HMAC shared secret from daemon
 )
 ```
 
 #### Methods
 
-- `sign(intent, ttl=300)` - Generate authorization token
-- `verify(token, resource, operation, intent=None)` - Verify operation authorization
-- `verify_token_only(token, resource, operation)` - Verify token without nonce tracking
-- `check_and_consume_nonce(nonce)` - Check and consume a nonce
-- `get_nonce_count()` - Get number of tracked nonces
+- `health()` - Check daemon health
+- `authorize(intent)` - Sign an intent via the daemon, returns Token
+- `verify(token, resource, operation)` - Verify a token via the daemon
 
 ## SDK Module
 
@@ -76,14 +103,17 @@ crypto = IntentBoundCrypto(
 ```python
 from guardian.sdk import CryptBondClient
 
+# Auto-generate master key
 client = CryptBondClient()
-# Or with explicit master key:
+
+# With explicit master key
 client = CryptBondClient(master_key=b"your-32-byte-key")
 ```
 
 #### Methods
 
-- `authorize(intent, ttl=300)` - Authorize an intent,- `verify(token, resource, operation, intent=None)` - Verify operation
+- `authorize(intent, ttl=300)` - Authorize an intent, return a Token
+- `verify(token, resource, operation, intent=None)` - Verify operation authorization
 - `revoke(token)` - Revoke a token
 - `get_cached_tokens()` - Get all cached tokens
 - `clear_cache()` - Clear token cache
@@ -92,36 +122,13 @@ client = CryptBondClient(master_key=b"your-32-byte-key")
 
 ```python
 from guardian.core.exceptions import (
-    GuardianError,
-    IntentValidationError
-    TokenExpiredError
-    TokenInvalidError
-    AccessDeniedError
-    CryptoError
-    ReplayAttackError
-    SignatureVerificationError
+    CryptBondError,            # Base exception
+    IntentValidationError,     # Invalid intent parameters
+    TokenExpiredError,         # Token has expired
+    TokenInvalidError,         # Token signature/signature verification failed
+    AccessDeniedError,         # Operation not authorized
+    CryptoError,               # Cryptographic operation error
+    SignatureVerificationError, # HMAC signature mismatch
+    ReplayAttackError,         # Replay attack detected
 )
 ```
-
-## Integration Module
-
-### OpenClawGuard
-
-```python
-from guardian.integrations.openclaw import OpenClawGuard
-
-guard = OpenClawGuard(
-    workspace="/home/user/workspace",
-    config={
-        "openclaw_api": "http://localhost:5000",
-        "session_timeout": 3600
-    }
-)
-```
-
-#### Methods
-
-- `protect(intent)` - Start protection with given intent
-- `verify(resource, operation)` - Verify operation authorization
-- `stop()` - Stop protection
-- `status()` - Get protection status

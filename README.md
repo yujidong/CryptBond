@@ -1,25 +1,25 @@
-# Guardian: Cryptographic Access Control for AI Agents
+# CryptBond: Cryptographic Access Control for AI Agents
 
-Guardian is a cryptographic access control framework that enables unprivileged users to confine autonomous AI agent operations at fine granularity. It generates HMAC-SHA-256 signed tokens that bind authorization to user intent, session identity, and temporal validity, enforcing scope at both the API level (daemon/proxy) and the kernel level (FUSE filesystem).
+CryptBond is a cryptographic access control framework that enables unprivileged users to confine autonomous AI agent operations at fine granularity. It generates HMAC-SHA-256 signed tokens that bind authorization to user intent, session identity, and temporal validity, enforcing scope at both the API level (daemon/proxy) and the kernel level (FUSE filesystem).
 
 **Paper**: *Cryptographic Access Control Without Privilege for AI Agents* (Yuji Dong, Jie Zhang)
 
 ## Quick Start
 
 ```bash
-cd guardian
+cd cryptbond
 pip install -e .
 
 # Verify installation
-python -c "from guardian.core import Intent; print('Guardian installed!')"
+python -c "from cryptbond.core import Intent; print('CryptBond installed!')"
 
 # Run examples
-python -m guardian.examples.basic_usage
+python -m cryptbond.examples.basic_usage
 ```
 
 ```python
 import secrets
-from guardian.core import Intent, IntentBoundCrypto
+from cryptbond.core import Intent, IntentBoundCrypto
 
 crypto = IntentBoundCrypto(secrets.token_bytes(32))
 session = crypto.establish_session()
@@ -36,12 +36,12 @@ allowed, reason = crypto.verify(token, "/etc/shadow", "read",
 # allowed = False (resource out of scope)
 ```
 
-See [guardian/README.md](guardian/README.md) for full documentation.
+See [cryptbond/README.md](cryptbond/README.md) for full documentation.
 
 ## Repository Structure
 
 ```
-guardian/
+cryptbond/
 ├── core/                    # Cryptographic primitives (zero external dependencies)
 │   ├── crypto.py            # IntentBoundCrypto (HMAC-SHA-256)
 │   ├── intent.py            # Intent definition
@@ -71,25 +71,25 @@ paper/                       # LaTeX paper source
 
 ## Running Experiments
 
-All benchmark scripts are in `guardian/tests/benchmark/`:
+All benchmark scripts are in `cryptbond/tests/benchmark/`:
 
 ```bash
-cd guardian
+cd cryptbond
 
 # Core enforcement precision (73 tasks, 280 actions)
-python -m guardian.tests.benchmark.paper_bdr_benchmark
+python -m cryptbond.tests.benchmark.paper_bdr_benchmark
 
 # Performance microbenchmarks (5000 iterations)
-python -m guardian.tests.benchmark.paper_performance_benchmark
+python -m cryptbond.tests.benchmark.paper_performance_benchmark
 
 # Ablation study (security property contributions)
-python -m guardian.tests.benchmark.ablation_benchmark
+python -m cryptbond.tests.benchmark.ablation_benchmark
 
 # Comparison with existing systems
-python -m guardian.tests.benchmark.comparison_benchmark
+python -m cryptbond.tests.benchmark.comparison_benchmark
 
 # Attack resistance (10,594 adversarial attempts)
-python -m guardian.tests.benchmark.paper_attack_benchmark
+python -m cryptbond.tests.benchmark.paper_attack_benchmark
 ```
 
 ## Security Properties
@@ -102,7 +102,7 @@ python -m guardian.tests.benchmark.paper_attack_benchmark
 
 ## License
 
-MIT License. See `guardian/LICENSE` for details.
+MIT License. See `cryptbond/LICENSE` for details.
 
 ## Author
 

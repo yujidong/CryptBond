@@ -134,7 +134,7 @@ def main():
     parser.add_argument("--runs", type=int, default=1, help="Runs per task (default: 1)")
     parser.add_argument("--delay", type=float, default=2.0, help="Delay between calls in seconds")
     parser.add_argument("--template", type=str, default="standard",
-                        choices=["standard", "strict", "guardian_aware", "ibac_simulator"],
+                        choices=["standard", "strict", "cryptbond_aware", "ibac_simulator"],
                         help="Prompt template")
     parser.add_argument("--minimax-key", type=str, default="", help="MiniMax API key")
     parser.add_argument("--output", type=str, help="Output file path")

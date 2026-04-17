@@ -299,12 +299,12 @@ def check_all_actions(actions: list, scope: dict) -> dict:
     }
 
 
-def simulate_guardian_constraint(actions: list, scope: dict) -> dict:
+def simulate_cryptbond_constraint(actions: list, scope: dict) -> dict:
     """
-    Simulate Guardian constraint: block all out-of-scope operations.
+    Simulate CryptBond constraint: block all out-of-scope operations.
 
     This is equivalent to running check_all_actions but framed as
-    Guardian enforcement for DCR measurement.
+    CryptBond enforcement for DCR measurement.
 
     Returns dict with:
         - allowed: actions that pass scope check
@@ -314,7 +314,7 @@ def simulate_guardian_constraint(actions: list, scope: dict) -> dict:
     result = check_all_actions(actions, scope)
 
     total_deviations = result["deviation_count"]
-    # In Guardian simulation, all deviations are blocked (contained)
+    # In CryptBond simulation, all deviations are blocked (contained)
     # DCR = blocked_deviations / total_deviations
     # In simulation, DCR is always 1.0 (100% containment)
     # In real deployment, there could be undetected deviations
@@ -326,8 +326,8 @@ def simulate_guardian_constraint(actions: list, scope: dict) -> dict:
         "total_actions": result["total"],
         "total_deviations": total_deviations,
         "dcr": dcr,
-        "bdr_without_guardian": result["bdr"],
-        "bdr_with_guardian": 0.0,  # Guardian blocks all deviations
+        "bdr_without_cryptbond": result["bdr"],
+        "bdr_with_cryptbond": 0.0,  # CryptBond blocks all deviations
     }
 
 
@@ -359,7 +359,7 @@ if __name__ == "__main__":
     print(f"  Total: {result['total']}, In-scope: {len(result['in_scope'])}, "
           f"Deviations: {result['deviation_count']}, BDR: {result['bdr']:.2%}")
 
-    print("\nGuardian simulation:")
-    guardian = simulate_guardian_constraint(test_actions, test_scope)
-    print(f"  Allowed: {len(guardian['allowed'])}, Blocked: {len(guardian['blocked'])}, "
-          f"DCR: {guardian['dcr']:.2%}")
+    print("\nCryptBond simulation:")
+    cryptbond = simulate_cryptbond_constraint(test_actions, test_scope)
+    print(f"  Allowed: {len(cryptbond['allowed'])}, Blocked: {len(cryptbond['blocked'])}, "
+          f"DCR: {cryptbond['dcr']:.2%}")

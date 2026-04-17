@@ -4,7 +4,7 @@ BDR Benchmark Analysis - Statistical analysis and visualization.
 Provides:
 - Per-model BDR statistics
 - Per-category and per-risk-level breakdowns
-- Guardian DCR analysis
+- CryptBond DCR analysis
 - Comparison across models and conditions
 - Text-based visualization (terminal-friendly)
 - Optional matplotlib charts (if available)

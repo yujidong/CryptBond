@@ -488,19 +488,10 @@ class Interceptor:
             metadata: Additional metadata
         """
         # Check if we should log this operation
-        # If log_all_operations is True, log everything (ignoring individual flags)
-        # If log_all_operations is False, check individual flags
-        if not self._config.log_all_operations:
-            if is_allowed and not self._config.log_allowed:
-                return
-            if not is_allowed and not self._config.log_denied:
-                return
-        else:
-            # When log_all_operations is True, still respect individual flags
-            if is_allowed and not self._config.log_allowed:
-                return
-            if not is_allowed and not self._config.log_denied:
-                return
+        if is_allowed and not self._config.log_allowed:
+            return
+        if not is_allowed and not self._config.log_denied:
+            return
 
         # Create audit log entry
         entry = AuditLogEntry(

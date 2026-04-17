@@ -196,6 +196,109 @@ token = client.authorize(intent)
 allowed, reason = client.verify(token, resource, operation)
 ```
 
+## Integrating with AI Agents
+
+CryptBond is agent-agnostic — it works with **any** AI agent framework. The integration pattern depends on where you can intercept the agent's file operations.
+
+### Pattern 1: SDK Wrapper (Recommended)
+
+Wrap the agent's file operations with CryptBond verification. Works with any Python-based agent:
+
+```python
+import secrets
+from cryptbond.core import Intent, IntentBoundCrypto
+from cryptbond.cli.interceptor import Interceptor
+
+# 1. User declares intent → you create a scoped token
+master_key = secrets.token_bytes(32)
+crypto = IntentBoundCrypto(master_key)
+session = crypto.establish_session()
+
+intent = Intent(
+    prompt="Organize my downloads",
+    resource="/home/user/Downloads/**",
+    operation="read",
+)
+token = crypto.sign(intent, session_id=session.session_id, ttl=300)
+
+# 2. Create interceptor — the agent receives this, NOT the master key
+interceptor = Interceptor(crypto, token, agent_name="my-agent")
+
+# 3. Wrap every file operation through the interceptor
+allowed, reason = interceptor.check("/home/user/Downloads/photo.jpg", "read")
+if allowed:
+    data = agent_read_file("/home/user/Downloads/photo.jpg")
+else:
+    raise PermissionError(f"Blocked: {reason}")
+```
+
+**Agent frameworks that fit this pattern:** LangChain, CrewAI, AutoGen, OpenAI Assistants API, any agent with a Python tool layer.
+
+### Pattern 2: Tool Decorator
+
+If your agent uses tool/function calling, wrap individual tools:
+
+```python
+from cryptbond.cli.interceptor import Interceptor
+from cryptbond.core import Intent, IntentBoundCrypto, Token
+
+interceptor = Interceptor(crypto, token, agent_name="my-agent")
+
+def read_file(path: str) -> str:
+    """Agent tool: read a file."""
+    interceptor.block_unauthorized(path, "read")  # raises AccessDeniedError if blocked
+    with open(path) as f:
+        return f.read()
+
+def write_file(path: str, content: str) -> None:
+    """Agent tool: write to a file."""
+    interceptor.block_unauthorized(path, "write")
+    with open(path, "w") as f:
+        f.write(content)
+
+# Register these tools with your agent framework
+# The agent can only call them within the token's scope
+```
+
+**Agent frameworks that fit this pattern:** MCP servers, OpenAI function calling, Claude tool use, any tool-based agent.
+
+### Pattern 3: FUSE Mount (Zero Code Changes)
+
+On Linux, mount a CryptBond filesystem. The agent has no idea it's being controlled:
+
+```bash
+# Mount a protected view of /home/user/Downloads at /mnt/safe-downloads
+# Only read operations are allowed, everything else returns EACCES
+cryptbond run "organize downloads" --scope ~/Downloads --mount /mnt/safe-downloads
+```
+
+Under the hood, CryptBond's FUSE driver intercepts every `open()`, `read()`, `write()`, `unlink()` syscall and verifies it against the token. The agent works normally — out-of-scope operations simply fail with `Permission denied`.
+
+**Works with:** Any agent that runs on Linux, regardless of language or framework.
+
+### Pattern 4: Daemon Mode (Key Isolation)
+
+For production or multi-user setups, run the master key in a separate process:
+
+```python
+from cryptbond.sdk import CryptBondClient
+
+# Agent process connects to daemon — master key never touches agent memory
+client = CryptBondClient.from_daemon(host="127.0.0.1", port=19876)
+token = client.authorize(intent, ttl=300)
+is_allowed = client.verify(token, "/data/file.txt", "read")
+```
+
+### Which Pattern to Use?
+
+| Scenario | Recommended Pattern |
+|---|---|
+| Quick prototype / development | SDK Wrapper (Pattern 1) |
+| Agent uses tool/function calling | Tool Decorator (Pattern 2) |
+| Can't modify agent code / strongest security | FUSE Mount (Pattern 3) |
+| Production / multi-user | Daemon Mode (Pattern 4) |
+| Non-Python agent (Go, JS, etc.) | FUSE Mount (Pattern 3) or Daemon via IPC |
+
 ## Running Tests
 
 ```bash

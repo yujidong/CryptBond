@@ -36,7 +36,7 @@ allowed, reason = crypto.verify(token, "/etc/shadow", "read",
 # allowed = False (resource out of scope)
 ```
 
-See [cryptbond/README.md](cryptbond/README.md) for full documentation.
+See [cryptbond/README.md](cryptbond/README.md) for full documentation, including **4 integration patterns** for any AI agent (LangChain, MCP, Claude, OpenAI, etc.).
 
 ## Repository Structure
 

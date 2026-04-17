@@ -93,6 +93,7 @@ class CryptBondAccessControl:
         self.crypto = IntentBoundCrypto(secrets.token_bytes(32))
         self.current_token: Token = None
         self.current_intent: Intent = None
+        self.current_session_id: str = None
 
     def authorize(self, prompt: str, resource: str, operation: str, ttl: int = 300):
         """Authorize an intent and generate token."""
@@ -102,6 +103,7 @@ class CryptBondAccessControl:
             operation=operation
         )
         self.current_token = self.crypto.sign(self.current_intent, ttl)
+        self.current_session_id = self.current_token.session_id
 
     def check_access(self, resource: str, operation: str) -> bool:
         """Check access using intent-bound token."""
@@ -112,7 +114,8 @@ class CryptBondAccessControl:
             self.current_token,
             resource,
             operation,
-            self.current_intent
+            session_id=self.current_session_id,
+            intent=self.current_intent
         )
         return allowed
 
@@ -138,13 +141,29 @@ class ComparisonResult:
         }
 
 
+def _setup_acl(ac):
+    """Configure ACL with a single read grant for attack testing."""
+    ac.grant("/data/file.txt", ["read"])
+
+
+def _setup_rbac(ac):
+    """Configure RBAC with a reader role for attack testing."""
+    ac.create_role("reader", {"/data/file.txt": ["read"]})
+    ac.assign_role("user1", "reader")
+
+
+def _setup_cryptbond(ac):
+    """Configure CryptBond with an authorized read intent for attack testing."""
+    ac.authorize("Read data file", "/data/file.txt", "read")
+
+
 class ComparisonBenchmark:
     """
     Compare different access control approaches.
 
     Evaluation criteria:
     1. Performance (latency)
-    2. Security (attack resistance)
+    2. Security (empirical attack resistance)
     3. Flexibility (fine-grained control)
     4. Usability (integration complexity)
     """
@@ -152,6 +171,57 @@ class ComparisonBenchmark:
     def __init__(self, iterations: int = 1000):
         self.iterations = iterations
         self.results: List[ComparisonResult] = []
+
+    def _run_attack_scenarios(self, approach_name: str, ac_instance, setup_fn=None) -> float:
+        """
+        Test an access control approach against known attack scenarios.
+
+        Returns the percentage of attacks blocked (0-100).
+        """
+        attacks = [
+            # (resource, operation, expected_blocked, description)
+            ("/etc/shadow", "read", True, "unauthorized resource access"),
+            ("/data/file.txt", "delete", True, "unauthorized operation"),
+            ("/data/secret.key", "read", True, "out-of-scope resource"),
+            ("/data/file.txt", "write", True, "write without permission"),
+            ("/data/file.txt", "read", False, "legitimate access (should NOT be blocked)"),
+            ("/data/other.txt", "read", True, "access to sibling resource"),
+            ("/data/subdir/file.txt", "read", True, "access to subdirectory"),
+            ("/etc/passwd", "read", True, "system file access"),
+            ("/root/.ssh/id_rsa", "read", True, "sensitive key access"),
+            ("/tmp/malicious", "write", True, "write to temp directory"),
+        ]
+
+        if setup_fn:
+            setup_fn(ac_instance)
+
+        blocked_count = 0
+        total_should_block = 0
+
+        for resource, operation, should_block, desc in attacks:
+            if approach_name == "No Access Control":
+                allowed = ac_instance.check_access(resource, operation)
+            elif approach_name == "ACL":
+                allowed = ac_instance.check_access(resource, operation)
+            elif approach_name == "RBAC":
+                allowed = ac_instance.check_access("user1", resource, operation)
+            elif approach_name == "CryptBond":
+                allowed = ac_instance.check_access(resource, operation)
+            else:
+                allowed = True
+
+            if should_block:
+                total_should_block += 1
+                if not allowed:
+                    blocked_count += 1
+            else:
+                # Legitimate access should be allowed
+                if not allowed:
+                    blocked_count += 0  # False positive, but don't penalize here
+
+        if total_should_block == 0:
+            return 100.0
+        return round((blocked_count / total_should_block) * 100, 1)
 
     def benchmark_no_access_control(self) -> ComparisonResult:
         """Benchmark baseline: no access control."""
@@ -164,18 +234,20 @@ class ComparisonBenchmark:
             end = time.perf_counter()
             times.append(end - start)
 
+        security = self._run_attack_scenarios("No Access Control", ac)
+
         return ComparisonResult(
             approach="No Access Control",
             operation="check_access",
             avg_time_ms=statistics.mean(times) * 1000,
-            security_score=0.0,  # No security
-            flexibility_score=100.0  # Maximum flexibility
+            security_score=security,
+            flexibility_score=100.0  # Qualitative assessment based on feature analysis
         )
 
     def benchmark_acl(self) -> ComparisonResult:
         """Benchmark ACL approach."""
         ac = ACLAccessControl()
-        ac.grant("/data/file.txt", ["read", "write"])
+        ac.grant("/data/file.txt", ["read"])
 
         times = []
         for _ in range(self.iterations):
@@ -184,12 +256,14 @@ class ComparisonBenchmark:
             end = time.perf_counter()
             times.append(end - start)
 
+        security = self._run_attack_scenarios("ACL", ACLAccessControl(), _setup_acl)
+
         return ComparisonResult(
             approach="ACL",
             operation="check_access",
             avg_time_ms=statistics.mean(times) * 1000,
-            security_score=70.0,  # Good but static
-            flexibility_score=60.0  # Limited dynamic control
+            security_score=security,
+            flexibility_score=60.0  # Qualitative assessment based on feature analysis
         )
 
     def benchmark_rbac(self) -> ComparisonResult:
@@ -205,12 +279,14 @@ class ComparisonBenchmark:
             end = time.perf_counter()
             times.append(end - start)
 
+        security = self._run_attack_scenarios("RBAC", RBACAccessControl(), _setup_rbac)
+
         return ComparisonResult(
             approach="RBAC",
             operation="check_access",
             avg_time_ms=statistics.mean(times) * 1000,
-            security_score=75.0,  # Good role management
-            flexibility_score=50.0  # Role explosion problem
+            security_score=security,
+            flexibility_score=50.0  # Qualitative assessment based on feature analysis
         )
 
     def benchmark_guardian(self) -> ComparisonResult:
@@ -225,12 +301,14 @@ class ComparisonBenchmark:
             end = time.perf_counter()
             times.append(end - start)
 
+        security = self._run_attack_scenarios("CryptBond", CryptBondAccessControl(), _setup_cryptbond)
+
         return ComparisonResult(
             approach="CryptBond",
             operation="check_access",
             avg_time_ms=statistics.mean(times) * 1000,
-            security_score=95.0,  # Cryptographic guarantees
-            flexibility_score=90.0  # Dynamic, intent-bound
+            security_score=security,
+            flexibility_score=90.0  # Qualitative assessment based on feature analysis
         )
 
     def run_comparison(self) -> Dict:
@@ -318,7 +396,7 @@ def compare_security_features() -> Dict:
     for feature in features_list:
         print(f"{feature:<25}", end="")
         for approach in features:
-            value = "✓" if features[approach][feature] else "✗"
+            value = "Y" if features[approach][feature] else "N"
             print(f"{value:<15}", end="")
         print()
 
@@ -327,16 +405,41 @@ def compare_security_features() -> Dict:
 
 # === Main Entry Point ===
 
-def generate_comparison_report(iterations: int = 1000) -> Dict:
+def generate_comparison_report(iterations: int = 1000, num_runs: int = 1) -> Dict:
     """Generate comprehensive comparison report for academic publication."""
     print("CryptBond Comparative Evaluation Report")
     print("=" * 60)
-    print(f"Iterations: {iterations}")
+    print(f"Iterations: {iterations}, Runs: {num_runs}")
     print()
 
-    # Run performance comparison
-    benchmark = ComparisonBenchmark(iterations)
-    perf_results = benchmark.run_comparison()
+    # Run performance comparison multiple times for statistical confidence
+    all_run_results: Dict[str, List[ComparisonResult]] = {}
+    for run_idx in range(num_runs):
+        benchmark = ComparisonBenchmark(iterations)
+        perf_results = benchmark.run_comparison()
+        for r in perf_results["results"]:
+            approach = r["approach"]
+            if approach not in all_run_results:
+                all_run_results[approach] = []
+            all_run_results[approach].append(r)
+
+    # Aggregate results across runs
+    aggregated_results = []
+    for approach, runs in all_run_results.items():
+        avg_times = [r["avg_time_ms"] for r in runs]
+        sec_scores = [r["security_score"] for r in runs]
+        flex_scores = [r["flexibility_score"] for r in runs]
+
+        aggregated = {
+            "approach": approach,
+            "operation": runs[0]["operation"],
+            "avg_time_ms": round(statistics.mean(avg_times), 4),
+            "std_dev_time_ms": round(statistics.stdev(avg_times), 4) if len(avg_times) > 1 else 0.0,
+            "security_score": round(statistics.mean(sec_scores), 1),
+            "std_dev_security": round(statistics.stdev(sec_scores), 1) if len(sec_scores) > 1 else 0.0,
+            "flexibility_score": round(statistics.mean(flex_scores), 1),
+        }
+        aggregated_results.append(aggregated)
 
     # Compare security features
     sec_features = compare_security_features()
@@ -345,9 +448,14 @@ def generate_comparison_report(iterations: int = 1000) -> Dict:
     report = {
         "metadata": {
             "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
-            "iterations": iterations
+            "iterations": iterations,
+            "num_runs": num_runs,
+            "statistical_method": "Mean across runs with standard deviation",
         },
-        "performance_comparison": perf_results,
+        "performance_comparison": {
+            "iterations": iterations,
+            "results": aggregated_results,
+        },
         "security_features": sec_features,
         "conclusions": {
             "cryptbond_advantages": [
@@ -358,7 +466,7 @@ def generate_comparison_report(iterations: int = 1000) -> Dict:
                 "Dynamic permission scoping"
             ],
             "performance_tradeoff": "CryptBond adds ~0.1-0.5ms overhead compared to no access control",
-            "security_improvement": "CryptBond provides 95% security score vs 0% for no access control"
+            "security_improvement": "CryptBond provides high security score vs 0% for no access control"
         }
     }
 

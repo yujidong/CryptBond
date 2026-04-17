@@ -1,33 +1,32 @@
 """
-Guardian SDK - Python Client
+CryptBond SDK - Python Client
 
-Provides a unified API for using Guardian's intent-bound token
+Provides a unified API for using CryptBond's intent-bound token
 authorization system.
 
 """
 
 import os
 import time
-import secrets
 from typing import Optional, Dict, List
 from guardian.core import Intent, Token, IntentBoundCrypto, CryptoError
 
 
 try:
-    from guardian.engine.fuse import GuardianFS
+    from guardian.engine.fuse import CryptBondFS
 except ImportError:
-    GuardianFS = None  # FUSE not available on this platform
+    CryptBondFS = None  # FUSE not available on this platform
 
 
-class GuardianClient:
+class CryptBondClient:
     """
-    Main client for Guardian authorization system.
+    Main client for CryptBond authorization system.
 
     Usage:
-        from guardian.sdk import GuardianClient
+        from guardian.sdk import CryptBondClient
 
         # Create client
-        client = GuardianClient()
+        client = CryptBondClient()
 
         # Define intent
         intent = Intent(
@@ -46,12 +45,12 @@ class GuardianClient:
 
     def __init__(self, master_key: Optional[bytes] = None):
         """
-        Initialize Guardian client.
+        Initialize CryptBond client.
 
         Args:
-            master_key: Master key for cryptographic operations.
-                          If not provided, will look for GUARDIAN_MASTER_KEY env var.
-                          If not found, will generate a temporary key (for testing only).
+            master_key: Master key for cryptographic operations (at least 32 bytes).
+                          If not provided, reads from CRYPTBOND_MASTER_KEY env var
+                          (hex-encoded). Raises CryptoError if neither is available.
         """
         self._use_daemon = False
         self._daemon_client = None
@@ -60,12 +59,23 @@ class GuardianClient:
             self.master_key = master_key
         else:
             # Try environment variable
-            env_key = os.environ.get('GUARDIAN_MASTER_KEY')
+            env_key = os.environ.get('CRYPTBOND_MASTER_KEY')
             if env_key:
-                self.master_key = env_key.encode()
+                try:
+                    self.master_key = bytes.fromhex(env_key)
+                except ValueError:
+                    raise CryptoError(
+                        "CRYPTBOND_MASTER_KEY must be hex-encoded. "
+                        f"Got invalid hex string (length {len(env_key)})."
+                    )
+                if len(self.master_key) < 32:
+                    raise CryptoError(
+                        f"Master key must be at least 32 bytes (decoded {len(self.master_key)} bytes from env var)."
+                    )
             else:
-                # Generate temporary key (for testing only)
-                self.master_key = secrets.token_bytes(32)
+                raise CryptoError(
+                    "Master key required. Provide master_key parameter or set CRYPTBOND_MASTER_KEY env var."
+                )
 
         self.crypto = IntentBoundCrypto(self.master_key)
         self._token_cache: Dict[str, Token] = {}
@@ -73,7 +83,7 @@ class GuardianClient:
     @classmethod
     def from_daemon(cls, socket_path: str = None, host: str = "127.0.0.1", port: int = 19876):
         """
-        Create a GuardianClient that uses the daemon for key isolation.
+        Create a CryptBondClient that uses the daemon for key isolation.
 
         In this mode, the client does NOT hold the master key.
         All crypto operations are delegated to the daemon process.
@@ -84,14 +94,14 @@ class GuardianClient:
             port: Port number of the daemon.
 
         Returns:
-            GuardianClient instance configured for daemon mode.
+            CryptBondClient instance configured for daemon mode.
         """
-        from guardian.daemon.client import GuardianDaemonClient
+        from guardian.daemon.client import CryptBondDaemonClient
 
         client = cls.__new__(cls)
         client.master_key = None  # No key!
         client.crypto = None  # No direct crypto!
-        client._daemon_client = GuardianDaemonClient(
+        client._daemon_client = CryptBondDaemonClient(
             socket_path=socket_path, host=host, port=port
         )
         client._token_cache = {}

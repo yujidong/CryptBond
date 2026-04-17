@@ -1,4 +1,4 @@
-"""Tests for Guardian Daemon key isolation."""
+"""Tests for CryptBond Daemon key isolation."""
 
 import os
 import sys
@@ -11,11 +11,11 @@ import unittest
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
 
 from guardian.core import Intent, IntentBoundCrypto
-from guardian.daemon.server import GuardianDaemon
-from guardian.daemon.client import GuardianDaemonClient
+from guardian.daemon.server import CryptBondDaemon
+from guardian.daemon.client import CryptBondDaemonClient
 
 
-class TestGuardianDaemon(unittest.TestCase):
+class TestCryptBondDaemon(unittest.TestCase):
     """Test daemon client/server communication."""
 
     @classmethod
@@ -24,7 +24,7 @@ class TestGuardianDaemon(unittest.TestCase):
         cls.master_key = secrets.token_bytes(32)
         # Use localhost TCP for cross-platform testing
         cls.port = 19876  # Fixed port for testing
-        cls.daemon = GuardianDaemon(
+        cls.daemon = CryptBondDaemon(
             master_key=cls.master_key,
             host="127.0.0.1",
             port=cls.port,
@@ -38,7 +38,7 @@ class TestGuardianDaemon(unittest.TestCase):
         cls.daemon.stop()
 
     def setUp(self):
-        self.client = GuardianDaemonClient(host="127.0.0.1", port=self.port)
+        self.client = CryptBondDaemonClient(host="127.0.0.1", port=self.port)
 
     def test_health_check(self):
         """Test that the daemon responds to health checks."""
@@ -84,7 +84,7 @@ class TestGuardianDaemon(unittest.TestCase):
 
     def test_daemon_holds_key_not_client(self):
         """Verify the client doesn't have the master key."""
-        client = GuardianDaemonClient(host="127.0.0.1", port=self.port)
+        client = CryptBondDaemonClient(host="127.0.0.1", port=self.port)
         self.assertFalse(hasattr(client, 'master_key'))
         self.assertFalse(hasattr(client, 'crypto'))
 
@@ -113,7 +113,8 @@ class TestGuardianDaemon(unittest.TestCase):
 
         # Daemon-signed token should verify against direct crypto
         allowed, _ = direct_crypto.verify_token_only(
-            daemon_token, "/home/user/docs/file.txt", "read"
+            daemon_token, "/home/user/docs/file.txt", "read",
+            session_id=daemon_token.session_id
         )
         self.assertTrue(allowed)
 

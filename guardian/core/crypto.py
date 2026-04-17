@@ -70,6 +70,24 @@ class IntentBoundCrypto:
         self._nonce_cleanup_interval = nonce_cleanup_interval
         self._last_cleanup = time.time()
 
+    @staticmethod
+    def _build_message(resource: str, operation: str, intent_hash: str,
+                       session_id: str, timestamp: int, expiration: int) -> str:
+        """
+        Build the HMAC message using length-prefixed encoding.
+
+        Each variable-length field is prefixed with its character length,
+        eliminating ambiguity for field values that contain the delimiter
+        character (e.g., Windows drive letters with colons).
+        """
+        return (
+            f"{len(resource)}:{resource}:"
+            f"{len(operation)}:{operation}:"
+            f"{len(intent_hash)}:{intent_hash}:"
+            f"{len(session_id)}:{session_id}:"
+            f"{timestamp}:{expiration}"
+        )
+
     def establish_session(self) -> SessionContext:
         """
         Securely establish a new session.
@@ -86,11 +104,11 @@ class IntentBoundCrypto:
 
     def verify_session_context(self, session: SessionContext) -> bool:
         """
-        Verify that a session was legitimately established by Guardian.
+        Verify that a session was legitimately established by CryptBond.
 
         This should be called by the enforcement layer before trusting a
         session_id. It confirms the session_hmac was computed with the
-        master_key, proving the session was created by a legitimate Guardian
+        master_key, proving the session was created by a legitimate CryptBond
         instance and not fabricated by the agent.
 
         Args:
@@ -116,7 +134,7 @@ class IntentBoundCrypto:
         Core Algorithm:
             Token = {
                 intent_hash: SHA256(Intent),
-                signature: HMAC(MasterKey, resource:operation:intent_hash:session_id:timestamp:expiration),
+                signature: HMAC(MasterKey, len(resource):resource:len(operation):operation:...),
                 session_id: session identifier,
                 timestamp: current_time,
                 ttl: validity_period
@@ -133,8 +151,8 @@ class IntentBoundCrypto:
         # Calculate intent hash (ensures credential-intent binding)
         intent_hash = intent.hash()
 
-        # Build signature message (includes intent_hash for cryptographic intent binding)
-        message = f"{intent.resource}:{intent.operation}:{intent_hash}:{session_id}:{timestamp}:{expiration}"
+        # Build signature message using length-prefixed encoding
+        message = self._build_message(intent.resource, intent.operation, intent_hash, session_id, timestamp, expiration)
 
         # HMAC-SHA256 signature
         signature = hmac.new(
@@ -160,7 +178,7 @@ class IntentBoundCrypto:
         token: Token,
         resource: str,
         operation: str,
-        session_id: Optional[str] = None,
+        session_id: str,
         intent: Optional[Intent] = None
     ) -> Tuple[bool, str]:
         """
@@ -170,7 +188,7 @@ class IntentBoundCrypto:
             token: Token object
             resource: Requested resource
             operation: Requested operation
-            session_id: Current session identifier (required for session-bound verification)
+            session_id: Current session identifier (mandatory, prevents token theft across sessions)
             intent: Original intent (optional, for intent binding verification)
 
         Returns:
@@ -193,11 +211,9 @@ class IntentBoundCrypto:
         if token.is_expired():
             return False, "Token expired"
 
-        # 2. Check session match (KEY CHANGE - prevents theft)
-        # If session_id is provided, it must match the token's session_id
-        if session_id is not None:
-            if token.session_id != session_id:
-                return False, "Session mismatch: token bound to different session"
+        # 2. Check session match (mandatory - prevents token theft across sessions)
+        if not hmac.compare_digest(token.session_id.encode('utf-8'), session_id.encode('utf-8')):
+            return False, "Session mismatch"
 
         # 3. Verify intent hash (if intent provided)
         if intent is not None:
@@ -206,9 +222,8 @@ class IntentBoundCrypto:
                 return False, "Intent hash mismatch"
 
         # 4. Verify signature (prevent tampering)
-        # Use session_id for new tokens, fallback to nonce for old tokens
         session_or_nonce = token.session_id if token.session_id else token.nonce
-        message = f"{token.resource}:{token.operation}:{token.intent_hash}:{session_or_nonce}:{token.timestamp}:{token.expiration}"
+        message = self._build_message(token.resource, token.operation, token.intent_hash, session_or_nonce, token.timestamp, token.expiration)
         expected_signature = hmac.new(
             self.master_key,
             message.encode('utf-8'),
@@ -220,11 +235,11 @@ class IntentBoundCrypto:
 
         # 5. Check operation scope
         if token.operation != operation:
-            return False, f"Operation '{operation}' not authorized (token allows '{token.operation}')"
+            return False, "Operation not authorized"
 
         # 6. Check resource scope
         if not self._resource_matches(resource, token.resource):
-            return False, f"Resource '{resource}' not authorized (token allows '{token.resource}')"
+            return False, "Resource not authorized"
 
         # No nonce tracking - tokens can be used multiple times within the session
         return True, "Access granted"
@@ -234,19 +249,18 @@ class IntentBoundCrypto:
         token: Token,
         resource: str,
         operation: str,
-        session_id: Optional[str] = None
+        session_id: str
     ) -> Tuple[bool, str]:
         """
-        Verify token validity without session binding requirement.
+        Verify token validity with mandatory session binding.
 
-        This is useful for backward compatibility or when session binding is not needed.
-        If session_id is provided, it will be validated against the token.
+        Session_id is required. This ensures tokens cannot be replayed across sessions.
 
         Args:
             token: Token object
             resource: Requested resource
             operation: Requested operation
-            session_id: Optional session identifier for session-bound verification
+            session_id: Session identifier (mandatory)
 
         Returns:
             Tuple of (is_valid, reason)
@@ -255,13 +269,13 @@ class IntentBoundCrypto:
         if token.is_expired():
             return False, "Token expired"
 
-        # Check session if provided
-        if session_id is not None and token.session_id != session_id:
+        # Check session match (mandatory)
+        if not hmac.compare_digest(token.session_id.encode('utf-8'), session_id.encode('utf-8')):
             return False, "Session mismatch"
 
         # Verify signature
         session_or_nonce = token.session_id if token.session_id else token.nonce
-        message = f"{token.resource}:{token.operation}:{token.intent_hash}:{session_or_nonce}:{token.timestamp}:{token.expiration}"
+        message = self._build_message(token.resource, token.operation, token.intent_hash, session_or_nonce, token.timestamp, token.expiration)
         expected_signature = hmac.new(
             self.master_key,
             message.encode('utf-8'),

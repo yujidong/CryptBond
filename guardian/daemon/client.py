@@ -108,6 +108,7 @@ class CryptBondDaemonClient:
             token=token.to_dict(),
             resource=resource,
             operation=operation,
+            session_id=token.session_id,
         )
         response = self._request(request)
         if not response.success:

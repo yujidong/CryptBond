@@ -60,8 +60,11 @@ class CryptBondDaemon:
 
             elif request.op == "verify":
                 token = Token.from_dict(request.token)
+                if not request.session_id:
+                    return DaemonResponse(success=False, error="session_id required for verification")
                 allowed, reason = self.crypto.verify_token_only(
-                    token, request.resource, request.operation
+                    token, request.resource, request.operation,
+                    session_id=request.session_id
                 )
                 return DaemonResponse(success=True, allowed=allowed, reason=reason)
 
@@ -77,7 +80,7 @@ class CryptBondDaemon:
 
         except Exception as e:
             logger.error(f"Error handling request: {e}")
-            return DaemonResponse(success=False, error=str(e))
+            return DaemonResponse(success=False, error="Internal error")
 
     def _handle_client(self, client_socket: socket.socket):
         """Handle a single client connection."""
@@ -92,7 +95,7 @@ class CryptBondDaemon:
                     break
                 except Exception as e:
                     try:
-                        error_resp = DaemonResponse(success=False, error=str(e))
+                        error_resp = DaemonResponse(success=False, error="Internal error")
                         _send_message(client_socket, error_resp.to_json().encode('utf-8'))
                     except Exception:
                         break
@@ -117,7 +120,7 @@ class CryptBondDaemon:
             actual_port = self._server_socket.getsockname()[1]
             logger.info(f"CryptBond daemon listening on {self.host}:{actual_port}")
             if self.port == 0:
-                print(f"DAEMON_PORT={actual_port}")  # For parent process
+                logger.info(f"DAEMON_PORT={actual_port}")
 
         self._server_socket.listen(5)
         self._running = True
@@ -152,17 +155,25 @@ class CryptBondDaemon:
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
 
-    key = os.environ.get("CRYPTBOND_MASTER_KEY")
-    if not key:
-        key = secrets.token_hex(32)
-        print(f"Generated master key (save this!): {key}")
-    else:
-        key = key.encode() if isinstance(key, str) else key
+    key_str = os.environ.get("CRYPTBOND_MASTER_KEY")
+    if not key_str:
+        logger.error("CRYPTBOND_MASTER_KEY environment variable is required")
+        sys.exit(1)
+
+    try:
+        key = bytes.fromhex(key_str) if isinstance(key_str, str) else key_str
+    except ValueError:
+        logger.error("CRYPTBOND_MASTER_KEY must be hex-encoded string")
+        sys.exit(1)
+
+    if len(key) < 32:
+        logger.error(f"CRYPTBOND_MASTER_KEY must decode to at least 32 bytes (got {len(key)})")
+        sys.exit(1)
 
     socket_path = sys.argv[1] if len(sys.argv) > 1 else None
 
     daemon = CryptBondDaemon(
-        master_key=key if isinstance(key, bytes) else key.encode(),
+        master_key=key,
         socket_path=socket_path,
     )
     daemon.serve()

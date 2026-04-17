@@ -51,10 +51,14 @@ def execute(config_path: str, command: list) -> int:
 
     # 4. Prepare environment
     env = os.environ.copy()
-    if len(tokens) == 1:
-        env["CRYPTBOND_TOKEN"] = tokens[0].to_json()
-    else:
-        env["CRYPTBOND_TOKEN"] = json.dumps([t.to_dict() for t in tokens])
+    try:
+        if len(tokens) == 1:
+            env["CRYPTBOND_TOKEN"] = tokens[0].to_json()
+        else:
+            env["CRYPTBOND_TOKEN"] = json.dumps([t.to_dict() for t in tokens])
+    except (TypeError, ValueError) as e:
+        print(f"Error: Failed to serialize token: {e}", file=sys.stderr)
+        return 1
     env["CRYPTBOND_SESSION_ID"] = session.session_id
 
     # 5. Display protection info

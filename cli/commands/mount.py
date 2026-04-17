@@ -11,6 +11,7 @@ All file operations under the mount point are enforced by the policy.
 """
 
 import logging
+import os
 import sys
 
 from cryptbond.cli.utils import get_or_create_master_key
@@ -32,6 +33,15 @@ def execute(config_path: str, mount_point: str, foreground: bool = True) -> None
     if sys.platform == "win32":
         print("Error: FUSE mount is not available on Windows.", file=sys.stderr)
         print("Use 'cryptbond protect' to wrap commands with access control instead.", file=sys.stderr)
+        sys.exit(1)
+
+    # Validate mount point
+    if not os.path.isdir(mount_point):
+        print(f"Error: Mount point does not exist or is not a directory: {mount_point}", file=sys.stderr)
+        sys.exit(1)
+    if os.listdir(mount_point):
+        print(f"Error: Mount point is not empty: {mount_point}", file=sys.stderr)
+        print("An empty directory is required for FUSE mounting.", file=sys.stderr)
         sys.exit(1)
 
     # Load policy
@@ -57,9 +67,12 @@ def execute(config_path: str, mount_point: str, foreground: bool = True) -> None
     # Import and mount
     try:
         from cryptbond.engine.fuse import mount_cryptbond_fs
-    except ImportError:
-        print("Error: FUSE is not available. Install fuse-python:", file=sys.stderr)
+    except ImportError as e:
+        print(f"Error: FUSE is not available ({e}).", file=sys.stderr)
+        print("Install the FUSE library for your platform:", file=sys.stderr)
         print("  pip install fuse-python", file=sys.stderr)
+        print("  Debian/Ubuntu: sudo apt-get install libfuse2", file=sys.stderr)
+        print("  macOS: brew install macfuse", file=sys.stderr)
         sys.exit(1)
 
     # Determine real root from resource path

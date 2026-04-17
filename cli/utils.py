@@ -4,9 +4,13 @@ CryptBond CLI - Shared Utilities
 Common helpers used across CLI commands.
 """
 
+import logging
+import os
 import secrets
 from pathlib import Path
 from typing import Optional
+
+logger = logging.getLogger(__name__)
 
 
 def get_or_create_master_key(key_path: Optional[str] = None) -> bytes:
@@ -32,6 +36,7 @@ def get_or_create_master_key(key_path: Optional[str] = None) -> bytes:
             data = key_file.read_bytes()
             if len(data) >= 32:
                 return data
+            logger.warning("Existing master key is too short (%d bytes), generating new key.", len(data))
         except OSError:
             pass
 
@@ -43,7 +48,12 @@ def get_or_create_master_key(key_path: Optional[str] = None) -> bytes:
     try:
         key_file.chmod(0o600)
     except OSError:
-        pass  # Windows doesn't support chmod
+        if os.name == 'nt':
+            logger.warning(
+                "Cannot set restrictive permissions on master key file (%s). "
+                "On Windows, ensure the file is not accessible to other users.",
+                key_file,
+            )
 
     return master_key
 

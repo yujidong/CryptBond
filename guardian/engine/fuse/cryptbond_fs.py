@@ -40,6 +40,52 @@ class CryptBondFS(Operations):
     All file operations must be authorized through intent-bound tokens.
     No token = EPERM (Operation not permitted).
     Cannot be bypassed by agent code.
+
+    Threat Model
+    ============
+
+    **Trusted Computing Base (TCB):**
+
+    The CryptBondFS FUSE layer is part of the TCB.  It runs in a
+    privileged process (started by the host / orchestrator) that holds
+    the intent-bound token.  Agent code runs in an *untrusted* process
+    that mounts the FUSE filesystem and can only issue standard POSIX
+    file operations (open, read, write, unlink, etc.).
+
+    **Token Lifecycle:**
+
+    1. ``mount_cryptbond_fs()`` creates a ``CryptBondFS`` instance and
+       calls ``set_token()`` with a signed token.  This happens *before*
+       the agent process starts.
+    2. The FUSE daemon process holds the token in memory.  Agent code
+       cannot call ``set_token()`` or ``set_intent()`` — those methods
+       are only accessible to the process that created the ``CryptBondFS``
+       object.
+    3. Every FUSE operation (``open``, ``write``, ``unlink``, etc.) calls
+       ``_verify_permission()`` which checks the *pre-set* token against
+       the operation and path.  The agent cannot inject or replace the
+       token.
+
+    **What This Layer Prevents:**
+
+    - Agent reading/writing/deleting files outside the authorized scope.
+    - Path traversal attacks (``../``, URL-encoded ``%2e%2e``, Unicode
+      homoglyphs, null bytes, Windows reserved device names).
+    - Symlink-based TOCTOU attacks (when ``allow_symlinks=False``).
+
+    **What This Layer Does NOT Prevent:**
+
+    - Privilege escalation via kernel exploits or FUSE protocol attacks.
+    - Side-channel leakage via timing, error messages, or file metadata.
+    - Compromise of the host process that started the FUSE daemon.
+
+    **Security Boundary:**
+
+    The boundary is the POSIX VFS layer.  Agent code is confined to
+    standard file I/O syscalls that route through FUSE.  Direct access
+    to the underlying ``real_root`` directory bypasses this layer and
+    must be prevented by OS-level mechanisms (e.g., mount namespaces,
+    chroot, container filesystem isolation).
     """
 
     def __init__(

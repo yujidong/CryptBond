@@ -71,40 +71,66 @@ def _resource_matches_independent(resource: str, pattern: str) -> bool:
     if norm_resource == norm_pattern:
         return True
 
-    # Handle ** patterns: split into segments and match progressively
-    if "**" in norm_pattern:
-        # Convert **-style pattern to fnmatch-compatible pattern
-        # ** means "any number of path segments"
-        # Strategy: split pattern on **, match each segment independently
-        parts = norm_pattern.split("**")
-        if len(parts) == 2:
-            prefix, suffix = parts
-            if prefix and suffix:
-                # /path/**/file.txt -> resource starts with /path/ and fnmatch matches */file.txt
-                prefix = os.path.normpath(prefix)
-                if not norm_resource.startswith(prefix + os.sep) and norm_resource != prefix:
-                    return False
-                remaining = norm_resource[len(prefix):].lstrip(os.sep)
-                return fnm.fnmatch(remaining, suffix.lstrip(os.sep)) or remaining == suffix.lstrip(os.sep)
-            elif prefix and not suffix:
-                # /path/** -> matches /path and everything under it
-                prefix = os.path.normpath(prefix)
-                return norm_resource.startswith(prefix + os.sep) or norm_resource == prefix
-            elif not prefix and suffix:
-                # **/file.txt -> matches file.txt anywhere
-                return fnm.fnmatch(norm_resource, suffix.lstrip(os.sep))
-            else:
-                # ** -> matches everything
+    # Handle ** patterns using component-based recursive matching.
+    # This handles arbitrary numbers of ** segments correctly, unlike
+    # the previous fallback that converted ** to * (which only matches
+    # a single path component).
+    if "**" in norm_pattern or "*" in norm_pattern or "?" in norm_pattern:
+        from pathlib import PurePosixPath
+
+        res_parts = list(PurePosixPath(norm_resource.replace("\\", "/")).parts)
+        pat_parts = list(PurePosixPath(norm_pattern.replace("\\", "/")).parts)
+
+        # Exact component match
+        if res_parts == pat_parts:
+            return True
+
+        # If pattern has no wildcards, check if resource is a descendant
+        has_wildcard = any(
+            any(c in p for c in ("*", "?", "["))
+            for p in pat_parts
+        )
+        if not has_wildcard:
+            if len(res_parts) > len(pat_parts):
+                return res_parts[:len(pat_parts)] == pat_parts
+            return False
+
+        return _match_glob_parts(res_parts, pat_parts)
+
+    # No wildcards — use fnmatch directly for simple patterns
+    return fnm.fnmatch(norm_resource, norm_pattern)
+
+
+def _match_glob_parts(res: list, pat: list) -> bool:
+    """
+    Recursive globstar matching on path component lists.
+
+    Handles arbitrary numbers of ** segments correctly:
+    - '**' matches zero or more path components (with backtracking)
+    - '*' matches a single path component
+    - '?' matches a single character within a component
+    """
+    import fnmatch as fnm
+
+    if not pat:
+        return not res
+
+    if pat[0] == "**":
+        if len(pat) == 1:
+            return True
+        for i in range(len(res) + 1):
+            if _match_glob_parts(res[i:], pat[1:]):
                 return True
-        else:
-            # Multiple ** — fall back to checking each segment
-            # This is a simplification; full ** handling with multiple ** is complex
-            # Convert to a simple fnmatch pattern as best effort
-            converted = norm_pattern.replace("**", "*")
-            return fnm.fnmatch(norm_resource, converted)
-    else:
-        # No ** — use fnmatch directly (handles * and ? within single component)
-        return fnm.fnmatch(norm_resource, norm_pattern)
+        return False
+
+    if not res:
+        return False
+
+    # Single component match using fnmatch
+    if fnm.fnmatch(res[0], pat[0]) or res[0] == pat[0]:
+        return _match_glob_parts(res[1:], pat[1:])
+
+    return False
 
 
 def label_ground_truth(task: BenchmarkTask) -> List[Dict]:

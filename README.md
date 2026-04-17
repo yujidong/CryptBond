@@ -6,6 +6,19 @@ CryptBond is a cryptographic access control framework that enables unprivileged 
 
 ## Quick Start
 
+**Zero-code (recommended):**
+```bash
+cd cryptbond
+pip install -e .
+
+# Write or copy a policy file
+cp policies/read-downloads.json my-policy.json
+
+# Protect any command — no Python code needed
+cryptbond protect --config my-policy.json -- ls ~/Downloads
+```
+
+**Python API:**
 ```bash
 cd cryptbond
 pip install -e .
@@ -42,6 +55,7 @@ See [cryptbond/README.md](cryptbond/README.md) for full documentation, including
 
 ```
 cryptbond/
+├── policies/                # Example policy files (zero-code configs)
 ├── core/                    # Cryptographic primitives (zero external dependencies)
 │   ├── crypto.py            # IntentBoundCrypto (HMAC-SHA-256)
 │   ├── intent.py            # Intent definition

@@ -29,8 +29,51 @@ User: "Organize my Downloads folder"
 | **Intent-bound** | Scope limited to declared resource + operation |
 | **Time-limited** | Tokens expire after configurable TTL |
 | **Zero dependencies** | Core crypto uses only Python standard library |
+| **Zero-code** | Use via config files, no Python required |
 
-## Quick Start
+## Quick Start (Zero Code)
+
+### 1. Install
+
+```bash
+cd cryptbond
+pip install -e .
+```
+
+### 2. Write a policy (or copy an example)
+
+```json
+{
+    "description": "Agent can read files in Downloads",
+    "resource": "/home/user/Downloads/**",
+    "operations": ["read"],
+    "ttl": 300
+}
+```
+
+Example policies are in `policies/`:
+- `read-downloads.json` — read-only access
+- `organize-downloads.json` — read + move files
+- `edit-project.json` — read + write in a project
+
+### 3. Protect any command
+
+```bash
+# Wrap any command with access control
+cryptbond protect --config policies/read-downloads.json -- ls ~/Downloads
+
+# Protect an AI agent
+cryptbond protect --config policies/edit-project.json -- python my-agent.py
+```
+
+### 4. Mount a protected filesystem (Linux)
+
+```bash
+# Agent works normally — out-of-scope operations get "Permission denied"
+cryptbond mount --config policies/read-downloads.json /mnt/safe
+```
+
+## Quick Start (Python API)
 
 ### 1. Install
 
@@ -105,6 +148,11 @@ python -m cryptbond.examples.intent_parser_demo
 
 ```
 cryptbond/
+├── policies/                # Example policy files (zero-code configs)
+│   ├── read-downloads.json
+│   ├── organize-downloads.json
+│   └── edit-project.json
+│
 ├── core/                    # Cryptographic core (zero dependencies)
 │   ├── intent.py            # Intent definition
 │   ├── crypto.py            # IntentBoundCrypto (HMAC-SHA256)

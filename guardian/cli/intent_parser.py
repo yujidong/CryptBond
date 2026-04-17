@@ -2,7 +2,7 @@
 CryptBond CLI - Intent Parser
 
 Parses natural language user prompts to extract resource paths and operation types.
-This is a rule-based parser for Sprint 2, using regex patterns and keyword matching.
+This is a rule-based parser using regex patterns and keyword matching.
 
 The parser analyzes user prompts to determine:
     - What resource (file/folder) the user wants to access

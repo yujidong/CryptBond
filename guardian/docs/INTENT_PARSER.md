@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Intent Parser is a rule-based natural language parser that extracts resource paths and operation types from user prompts. It's designed for simplicity and reliability in Sprint 2.
+The Intent Parser is a rule-based natural language parser that extracts resource paths and operation types from user prompts.
 
 ## Location
 

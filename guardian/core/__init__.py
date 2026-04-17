@@ -10,18 +10,12 @@ The core layer is designed to be:
     - Cross-platform: Works on any Python 3.9+ environment
     - Reference-ready: Suitable for academic paper citations
 
-Security Guarantees (Sprint 1):
+Security Guarantees:
     1. Unforgeable: Cannot generate valid tokens without master_key
     2. Tamper-proof: Any modification invalidates the signature
     3. Session-bound: Tokens are bound to session_id, preventing theft across sessions
     4. Intent-bound: Tokens are cryptographically bound to specific intents
     5. Multi-use within session: Tokens can be used multiple times in the same session
-
-Sprint 1 Changes:
-    - Added session_id field to Token (replaces nonce for replay prevention)
-    - sign() now accepts session_id parameter
-    - verify() now validates session_id match
-    - Removed nonce-based replay prevention (replaced by session binding)
 
 Usage:
     from guardian.core import Intent, IntentBoundCrypto, Token

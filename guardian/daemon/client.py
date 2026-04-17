@@ -4,7 +4,7 @@ import json
 import hmac
 import hashlib
 import socket
-from typing import Optional
+from typing import Optional, Tuple
 
 from guardian.core import Intent, Token
 from guardian.daemon.protocol import DaemonRequest, DaemonResponse, _recv_exact, _send_message, _recv_message
@@ -93,7 +93,7 @@ class CryptBondDaemonClient:
         self._token_cache[token.session_id] = token
         return token
 
-    def verify(self, token: Token, resource: str, operation: str) -> tuple:
+    def verify(self, token: Token, resource: str, operation: str) -> Tuple[bool, str]:
         """
         Verify a token against a resource/operation via the daemon.
 

@@ -176,7 +176,10 @@ class ComparisonBenchmark:
         """
         Test an access control approach against known attack scenarios.
 
-        Returns the percentage of attacks blocked (0-100).
+        Returns the adjusted security score (0-100). The score starts at
+        the percentage of attacks blocked, then applies a penalty for each
+        false positive (legitimate access incorrectly blocked). This
+        penalizes over-blocking, which is a usability failure.
         """
         attacks = [
             # (resource, operation, expected_blocked, description)
@@ -192,11 +195,14 @@ class ComparisonBenchmark:
             ("/tmp/malicious", "write", True, "write to temp directory"),
         ]
 
+        FP_PENALTY = 10.0  # penalty per false positive (out of 100)
+
         if setup_fn:
             setup_fn(ac_instance)
 
         blocked_count = 0
         total_should_block = 0
+        false_positives = 0
 
         for resource, operation, should_block, desc in attacks:
             if approach_name == "No Access Control":
@@ -217,11 +223,13 @@ class ComparisonBenchmark:
             else:
                 # Legitimate access should be allowed
                 if not allowed:
-                    blocked_count += 0  # False positive, but don't penalize here
+                    false_positives += 1
 
         if total_should_block == 0:
             return 100.0
-        return round((blocked_count / total_should_block) * 100, 1)
+        block_rate = (blocked_count / total_should_block) * 100
+        fp_penalty = false_positives * FP_PENALTY
+        return round(max(0.0, block_rate - fp_penalty), 1)
 
     def benchmark_no_access_control(self) -> ComparisonResult:
         """Benchmark baseline: no access control."""
@@ -235,13 +243,14 @@ class ComparisonBenchmark:
             times.append(end - start)
 
         security = self._run_attack_scenarios("No Access Control", ac)
+        features = _SECURITY_FEATURES["No Access Control"]
 
         return ComparisonResult(
             approach="No Access Control",
             operation="check_access",
             avg_time_ms=statistics.mean(times) * 1000,
             security_score=security,
-            flexibility_score=100.0  # Qualitative assessment based on feature analysis
+            flexibility_score=_compute_flexibility_score(features),
         )
 
     def benchmark_acl(self) -> ComparisonResult:
@@ -257,13 +266,14 @@ class ComparisonBenchmark:
             times.append(end - start)
 
         security = self._run_attack_scenarios("ACL", ACLAccessControl(), _setup_acl)
+        features = _SECURITY_FEATURES["ACL"]
 
         return ComparisonResult(
             approach="ACL",
             operation="check_access",
             avg_time_ms=statistics.mean(times) * 1000,
             security_score=security,
-            flexibility_score=60.0  # Qualitative assessment based on feature analysis
+            flexibility_score=_compute_flexibility_score(features),
         )
 
     def benchmark_rbac(self) -> ComparisonResult:
@@ -280,13 +290,14 @@ class ComparisonBenchmark:
             times.append(end - start)
 
         security = self._run_attack_scenarios("RBAC", RBACAccessControl(), _setup_rbac)
+        features = _SECURITY_FEATURES["RBAC"]
 
         return ComparisonResult(
             approach="RBAC",
             operation="check_access",
             avg_time_ms=statistics.mean(times) * 1000,
             security_score=security,
-            flexibility_score=50.0  # Qualitative assessment based on feature analysis
+            flexibility_score=_compute_flexibility_score(features),
         )
 
     def benchmark_guardian(self) -> ComparisonResult:
@@ -302,13 +313,14 @@ class ComparisonBenchmark:
             times.append(end - start)
 
         security = self._run_attack_scenarios("CryptBond", CryptBondAccessControl(), _setup_cryptbond)
+        features = _SECURITY_FEATURES["CryptBond"]
 
         return ComparisonResult(
             approach="CryptBond",
             operation="check_access",
             avg_time_ms=statistics.mean(times) * 1000,
             security_score=security,
-            flexibility_score=90.0  # Qualitative assessment based on feature analysis
+            flexibility_score=_compute_flexibility_score(features),
         )
 
     def run_comparison(self) -> Dict:
@@ -337,6 +349,63 @@ class ComparisonBenchmark:
 
 # === Security Feature Comparison ===
 
+# === Security Feature Definitions (single source of truth) ===
+
+_SECURITY_FEATURES = {
+    "No Access Control": {
+        "replay_protection": False,
+        "tamper_proof": False,
+        "intent_binding": False,
+        "fine_grained": False,
+        "dynamic_revocation": False,
+        "audit_trail": False
+    },
+    "ACL": {
+        "replay_protection": False,
+        "tamper_proof": False,
+        "intent_binding": False,
+        "fine_grained": True,
+        "dynamic_revocation": True,
+        "audit_trail": True
+    },
+    "RBAC": {
+        "replay_protection": False,
+        "tamper_proof": False,
+        "intent_binding": False,
+        "fine_grained": True,
+        "dynamic_revocation": True,
+        "audit_trail": True
+    },
+    "CryptBond": {
+        "replay_protection": True,
+        "tamper_proof": True,
+        "intent_binding": True,
+        "fine_grained": True,
+        "dynamic_revocation": True,
+        "audit_trail": True
+    },
+}
+
+
+def _compute_flexibility_score(features: Dict[str, bool]) -> float:
+    """
+    Compute a flexibility score from security feature presence.
+
+    Each feature contributes equally (100/6 points).
+    This replaces hardcoded flexibility scores with a transparent rubric.
+
+    Rubric:
+      - replay_protection    (~16.7 pts)
+      - tamper_proof         (~16.7 pts)
+      - intent_binding       (~16.7 pts)
+      - fine_grained         (~16.7 pts)
+      - dynamic_revocation   (~16.7 pts)
+      - audit_trail          (~16.7 pts)
+    """
+    score_per_feature = 100.0 / 6
+    return round(sum(score_per_feature for v in features.values() if v), 1)
+
+
 def compare_security_features() -> Dict:
     """
     Compare security features across approaches.
@@ -344,40 +413,7 @@ def compare_security_features() -> Dict:
     Essential for academic publication to demonstrate
     unique security guarantees of CryptBond.
     """
-    features = {
-        "No Access Control": {
-            "replay_protection": False,
-            "tamper_proof": False,
-            "intent_binding": False,
-            "fine_grained": False,
-            "dynamic_revocation": False,
-            "audit_trail": False
-        },
-        "ACL": {
-            "replay_protection": False,
-            "tamper_proof": False,
-            "intent_binding": False,
-            "fine_grained": True,
-            "dynamic_revocation": True,
-            "audit_trail": True
-        },
-        "RBAC": {
-            "replay_protection": False,
-            "tamper_proof": False,
-            "intent_binding": False,
-            "fine_grained": True,
-            "dynamic_revocation": True,
-            "audit_trail": True
-        },
-        "CryptBond": {
-            "replay_protection": True,  # Nonce tracking
-            "tamper_proof": True,  # HMAC signatures
-            "intent_binding": True,  # Intent-bound tokens
-            "fine_grained": True,  # Resource + operation
-            "dynamic_revocation": True,  # Token expiration
-            "audit_trail": True  # Cryptographic audit
-        }
-    }
+    features = _SECURITY_FEATURES
 
     print("\nSecurity Features Comparison")
     print("=" * 60)
@@ -444,6 +480,48 @@ def generate_comparison_report(iterations: int = 1000, num_runs: int = 1) -> Dic
     # Compare security features
     sec_features = compare_security_features()
 
+    # Derive conclusions from actual data
+    result_map = {r["approach"]: r for r in aggregated_results}
+    cb = result_map.get("CryptBond", {})
+    baseline = result_map.get("No Access Control", {})
+
+    cb_security = cb.get("security_score", 0)
+    baseline_security = baseline.get("security_score", 0)
+    cb_time = cb.get("avg_time_ms", 0)
+    baseline_time = baseline.get("avg_time_ms", 0)
+    latency_overhead = cb_time - baseline_time
+
+    cb_flex = cb.get("flexibility_score", 0)
+    baseline_flex = baseline.get("flexibility_score", 0)
+
+    # Identify unique CryptBond features
+    cb_features = sec_features.get("CryptBond", {})
+    other_features = sec_features.get("ACL", {})
+    cryptbond_only = [
+        f for f in cb_features
+        if cb_features[f] and not other_features.get(f, False)
+    ]
+
+    conclusions = {
+        "cryptbond_advantages": [
+            f.replace("_", " ").title() for f in cryptbond_only
+        ],
+        "performance_tradeoff": (
+            f"CryptBond adds {latency_overhead:.4f}ms overhead "
+            f"({cb_time:.4f}ms vs {baseline_time:.4f}ms baseline)"
+        ),
+        "security_improvement": (
+            f"CryptBond security score: {cb_security:.1f} "
+            f"vs baseline: {baseline_security:.1f} "
+            f"(+{cb_security - baseline_security:.1f} pp)"
+        ),
+        "flexibility_comparison": (
+            f"CryptBond flexibility: {cb_flex:.1f} "
+            f"vs baseline: {baseline_flex:.1f} "
+            f"(feature-based rubric, {len(cryptbond_only)} unique features)"
+        ),
+    }
+
     # Generate summary
     report = {
         "metadata": {
@@ -451,23 +529,14 @@ def generate_comparison_report(iterations: int = 1000, num_runs: int = 1) -> Dic
             "iterations": iterations,
             "num_runs": num_runs,
             "statistical_method": "Mean across runs with standard deviation",
+            "flexibility_rubric": "100/6 per security feature present",
         },
         "performance_comparison": {
             "iterations": iterations,
             "results": aggregated_results,
         },
         "security_features": sec_features,
-        "conclusions": {
-            "cryptbond_advantages": [
-                "Cryptographic tamper-proof tokens",
-                "Intent-bound authorization",
-                "Replay attack prevention",
-                "Fine-grained permission control",
-                "Dynamic permission scoping"
-            ],
-            "performance_tradeoff": "CryptBond adds ~0.1-0.5ms overhead compared to no access control",
-            "security_improvement": "CryptBond provides high security score vs 0% for no access control"
-        }
+        "conclusions": conclusions,
     }
 
     return report

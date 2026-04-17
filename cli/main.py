@@ -5,11 +5,10 @@ CryptBond CLI - Main Entry Point
 Provides the main CLI interface for CryptBond authorization system.
 """
 
+import sys
 import click
-import secrets
-from typing import Optional
+from typing import Optional, Tuple
 
-from cryptbond.core import Intent, IntentBoundCrypto
 from cryptbond.cli.commands import run as run_cmd
 from cryptbond.cli.commands import approve as approve_cmd
 from cryptbond.cli.commands import audit as audit_cmd
@@ -26,6 +25,8 @@ def cli():
 
     \b
     Commands:
+        protect   Run a command with CryptBond access control (zero-code)
+        mount     Mount a CryptBond-protected filesystem (Linux)
         run       Run an AI agent with CryptBond protection
         approve   Approve a pending permission request
         status    Show current session status
@@ -34,6 +35,75 @@ def cli():
     Use 'cryptbond <command> --help' for detailed command information.
     """
     pass
+
+
+@cli.command(
+    context_settings=dict(
+        ignore_unknown_options=True,
+        allow_extra_args=True,
+    )
+)
+@click.option('--config', required=True, type=click.Path(exists=True),
+              help='Path to policy config file (JSON)')
+@click.pass_context
+def protect(ctx, config):
+    """
+    Run a command with CryptBond protection (zero-code).
+
+    Reads a policy file, creates scoped tokens, and runs the given
+    command with CRYPTBOND_TOKEN set in its environment.
+
+    \b
+    Usage:
+        cryptbond protect --config POLICY -- COMMAND [ARGS]...
+
+    \b
+    Examples:
+        cryptbond protect --config policy.json -- ls ~/Downloads
+        cryptbond protect --config policy.json -- python my-agent.py
+        cryptbond protect --config policy.json -- aider --file main.py
+    """
+    # Extract command after -- from sys.argv
+    raw_argv = sys.argv[1:]
+    command = []
+    if '--' in raw_argv:
+        sep_idx = raw_argv.index('--')
+        command = raw_argv[sep_idx + 1:]
+
+    if not command:
+        click.echo(
+            "Error: No command specified. Use -- to separate options from command.\n"
+            "Example: cryptbond protect --config policy.json -- your-command",
+            err=True
+        )
+        ctx.exit(1)
+        return
+
+    from cryptbond.cli.commands.protect import execute
+    exit_code = execute(config, command)
+    ctx.exit(exit_code)
+
+
+@cli.command()
+@click.option('--config', required=True, type=click.Path(exists=True),
+              help='Path to policy config file (JSON)')
+@click.argument('mount_point')
+@click.option('--background', is_flag=True,
+              help='Run in background (daemon mode)')
+def mount(config, mount_point, background):
+    """
+    Mount a CryptBond-protected filesystem (Linux only).
+
+    File operations under the mount point are enforced by the policy.
+    Out-of-scope operations return EACCES (Permission denied).
+
+    \b
+    Examples:
+        cryptbond mount --config policy.json /mnt/safe
+        cryptbond mount --config policy.json /mnt/safe --background
+    """
+    from cryptbond.cli.commands.mount import execute
+    execute(config, mount_point, foreground=not background)
 
 
 @cli.command()
@@ -93,6 +163,7 @@ def status():
     if not session_file.exists():
         click.echo("\nNo active session")
         click.echo("\nTo start a session, use:")
+        click.echo("  cryptbond protect --config policy.json -- your-command")
         click.echo("  cryptbond run \"your task\" --agent aider")
         return
 
@@ -120,15 +191,6 @@ def audit(limit: int, session: Optional[str], output_format: str):
         cryptbond audit --session abc123 --format json
     """
     audit_cmd.execute(limit, session, output_format)
-
-
-def _get_or_create_master_key() -> bytes:
-    """
-    Get or create user's master key.
-
-    Generates a new key each time.
-    """
-    return secrets.token_bytes(32)
 
 
 def _get_session_file_path():

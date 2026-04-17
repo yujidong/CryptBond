@@ -18,6 +18,7 @@ from typing import Optional
 from pathlib import Path
 
 from cryptbond.core import Intent, IntentBoundCrypto
+from cryptbond.cli.utils import get_or_create_master_key
 
 
 logger = logging.getLogger(__name__)
@@ -44,7 +45,7 @@ def execute(
     """
     # 1. Create session
     session_id = secrets.token_hex(16)
-    master_key = _get_or_create_master_key()
+    master_key = get_or_create_master_key()
     crypto = IntentBoundCrypto(master_key)
 
     # 2. Parse intent from task
@@ -141,32 +142,3 @@ def execute(
     click.echo(f"\nSession ID: {session_id}")
     click.echo("Use 'cryptbond audit' to view activity log")
 
-
-def _get_or_create_master_key() -> bytes:
-    """
-    Get or create user's master key.
-
-    The key is stored at ~/.cryptbond/master.key.
-    """
-    key_file = Path.home() / '.cryptbond' / 'master.key'
-
-    if key_file.exists():
-        try:
-            return key_file.read_bytes()
-        except Exception:
-            pass
-
-    # Generate new key
-    master_key = secrets.token_bytes(32)
-
-    # Ensure directory exists
-    key_file.parent.mkdir(parents=True, exist_ok=True)
-
-    # Save key
-    key_file.write_bytes(master_key)
-    try:
-        key_file.chmod(0o600)  # Owner read/write only
-    except OSError:
-        pass  # Windows doesn't support chmod
-
-    return master_key

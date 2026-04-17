@@ -30,10 +30,10 @@ pip install -e .
 ### Python API
 
 ```python
-from guardian.sdk import GuardianClient
+from guardian.sdk import CryptBondClient
 from guardian.core import Intent
 
-client = GuardianClient()
+client = CryptBondClient()
 
 intent = Intent(
     prompt="Organize download folder",
@@ -90,7 +90,7 @@ guardian/
 │   └── commands/       # CLI commands (run, approve, audit)
 │
 ├── sdk/                # Python SDK
-│   └── client.py       # GuardianClient API
+│   └── client.py       # CryptBondClient API
 │
 └── integrations/       # Third-party integrations
     └── openclaw/       # OpenClaw agent integration

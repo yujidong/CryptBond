@@ -1,44 +1,20 @@
-"""Guardian Daemon Client - Communicates with daemon without holding master key."""
+"""CryptBond Daemon Client - Communicates with daemon without holding master key."""
 
 import os
 import sys
 import json
 import socket
-import struct
 from typing import Optional
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
 
 from guardian.core import Intent, Token
-from guardian.daemon.protocol import DaemonRequest, DaemonResponse
+from guardian.daemon.protocol import DaemonRequest, DaemonResponse, _recv_exact, _send_message, _recv_message
 
 
-def _recv_exact(sock: socket.socket, n: int) -> bytes:
-    """Receive exactly n bytes from socket."""
-    data = b''
-    while len(data) < n:
-        chunk = sock.recv(n - len(data))
-        if not chunk:
-            raise ConnectionError("Connection closed")
-        data += chunk
-    return data
-
-
-def _send_message(sock: socket.socket, data: bytes):
-    """Send length-prefixed message."""
-    sock.sendall(struct.pack('!I', len(data)) + data)
-
-
-def _recv_message(sock: socket.socket) -> bytes:
-    """Receive length-prefixed message."""
-    length_bytes = _recv_exact(sock, 4)
-    length = struct.unpack('!I', length_bytes)[0]
-    return _recv_exact(sock, length)
-
-
-class GuardianDaemonClient:
+class CryptBondDaemonClient:
     """
-    Client that communicates with the Guardian daemon via IPC.
+    Client that communicates with the CryptBond daemon via IPC.
 
     This client holds NO master key. All cryptographic operations
     are delegated to the daemon process.

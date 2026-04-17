@@ -11,7 +11,7 @@ Guardian is a cryptographic access control framework that enables unprivileged u
 │   ├── core/              # Cryptographic primitives (zero external dependencies)
 │   ├── engine/fuse/       # FUSE filesystem enforcement engine
 │   ├── daemon/            # Key-isolated daemon for production deployment
-│   ├── sdk/               # Python SDK (GuardianClient)
+│   ├── sdk/               # Python SDK (CryptBondClient)
 │   ├── cli/               # Command-line interface
 │   ├── integrations/      # Third-party integrations (OpenClaw)
 │   ├── examples/          # Usage examples
@@ -94,10 +94,10 @@ python -m tests.benchmark.real_agent_execution_benchmark
 ## Quick Start (Python SDK)
 
 ```python
-from guardian.sdk import GuardianClient
+from guardian.sdk import CryptBondClient
 from guardian.core import Intent
 
-client = GuardianClient()
+client = CryptBondClient()
 
 # Authorize an intent
 intent = Intent(

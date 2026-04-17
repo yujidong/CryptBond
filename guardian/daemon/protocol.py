@@ -1,6 +1,8 @@
-"""Guardian Daemon Protocol - JSON message format for IPC."""
+"""CryptBond Daemon Protocol - JSON message format for IPC."""
 
 import json
+import socket
+import struct
 from dataclasses import dataclass, asdict
 from typing import Optional, Dict, Any
 
@@ -45,3 +47,26 @@ class DaemonResponse:
         """Deserialize a response from a JSON string."""
         d = json.loads(data)
         return cls(**{k: v for k, v in d.items() if k in cls.__dataclass_fields__})
+
+
+def _recv_exact(sock: socket.socket, n: int) -> bytes:
+    """Receive exactly n bytes from socket."""
+    data = b''
+    while len(data) < n:
+        chunk = sock.recv(n - len(data))
+        if not chunk:
+            raise ConnectionError("Connection closed")
+        data += chunk
+    return data
+
+
+def _send_message(sock: socket.socket, data: bytes):
+    """Send length-prefixed message."""
+    sock.sendall(struct.pack('!I', len(data)) + data)
+
+
+def _recv_message(sock: socket.socket) -> bytes:
+    """Receive length-prefixed message."""
+    length_bytes = _recv_exact(sock, 4)
+    length = struct.unpack('!I', length_bytes)[0]
+    return _recv_exact(sock, length)

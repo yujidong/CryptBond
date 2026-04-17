@@ -1,11 +1,11 @@
 """
-Guardian Comparative Evaluation
+CryptBond Comparative Evaluation
 
-Compares Guardian with baseline access control approaches:
+Compares CryptBond with baseline access control approaches:
 1. No Access Control (Baseline)
 2. Traditional ACL (Access Control List)
 3. RBAC (Role-Based Access Control)
-4. Guardian (Intent-Bound Token)
+4. CryptBond (Intent-Bound Token)
 
 This comparison is essential for academic publication to demonstrate
 the advantages of the intent-bound token approach.
@@ -16,6 +16,7 @@ import time
 import secrets
 import json
 import hashlib
+import statistics
 from typing import Dict, List, Set
 from dataclasses import dataclass
 from abc import ABC, abstractmethod
@@ -85,8 +86,8 @@ class RBACAccessControl:
         return False
 
 
-class GuardianAccessControl:
-    """Guardian Intent-Bound Token implementation."""
+class CryptBondAccessControl:
+    """CryptBond Intent-Bound Token implementation."""
 
     def __init__(self):
         self.crypto = IntentBoundCrypto(secrets.token_bytes(32))
@@ -213,8 +214,8 @@ class ComparisonBenchmark:
         )
 
     def benchmark_guardian(self) -> ComparisonResult:
-        """Benchmark Guardian approach."""
-        ac = GuardianAccessControl()
+        """Benchmark CryptBond approach."""
+        ac = CryptBondAccessControl()
         ac.authorize("Read file", "/data/file.txt", "read")
 
         times = []
@@ -225,7 +226,7 @@ class ComparisonBenchmark:
             times.append(end - start)
 
         return ComparisonResult(
-            approach="Guardian",
+            approach="CryptBond",
             operation="check_access",
             avg_time_ms=statistics.mean(times) * 1000,
             security_score=95.0,  # Cryptographic guarantees
@@ -263,7 +264,7 @@ def compare_security_features() -> Dict:
     Compare security features across approaches.
 
     Essential for academic publication to demonstrate
-    unique security guarantees of Guardian.
+    unique security guarantees of CryptBond.
     """
     features = {
         "No Access Control": {
@@ -290,7 +291,7 @@ def compare_security_features() -> Dict:
             "dynamic_revocation": True,
             "audit_trail": True
         },
-        "Guardian": {
+        "CryptBond": {
             "replay_protection": True,  # Nonce tracking
             "tamper_proof": True,  # HMAC signatures
             "intent_binding": True,  # Intent-bound tokens
@@ -326,12 +327,9 @@ def compare_security_features() -> Dict:
 
 # === Main Entry Point ===
 
-import statistics
-
-
 def generate_comparison_report(iterations: int = 1000) -> Dict:
     """Generate comprehensive comparison report for academic publication."""
-    print("Guardian Comparative Evaluation Report")
+    print("CryptBond Comparative Evaluation Report")
     print("=" * 60)
     print(f"Iterations: {iterations}")
     print()
@@ -352,15 +350,15 @@ def generate_comparison_report(iterations: int = 1000) -> Dict:
         "performance_comparison": perf_results,
         "security_features": sec_features,
         "conclusions": {
-            "guardian_advantages": [
+            "cryptbond_advantages": [
                 "Cryptographic tamper-proof tokens",
                 "Intent-bound authorization",
                 "Replay attack prevention",
                 "Fine-grained permission control",
                 "Dynamic permission scoping"
             ],
-            "performance_tradeoff": "Guardian adds ~0.1-0.5ms overhead compared to no access control",
-            "security_improvement": "Guardian provides 95% security score vs 0% for no access control"
+            "performance_tradeoff": "CryptBond adds ~0.1-0.5ms overhead compared to no access control",
+            "security_improvement": "CryptBond provides 95% security score vs 0% for no access control"
         }
     }
 

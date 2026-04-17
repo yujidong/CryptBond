@@ -1,4 +1,4 @@
-"""Guardian Daemon Server - Holds master key, serves crypto operations."""
+"""CryptBond Daemon Server - Holds master key, serves crypto operations."""
 
 import os
 import sys
@@ -6,7 +6,6 @@ import json
 import logging
 import secrets
 import socket
-import struct
 import threading
 from typing import Optional
 
@@ -14,35 +13,12 @@ from typing import Optional
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
 
 from guardian.core import Intent, IntentBoundCrypto, Token
-from guardian.daemon.protocol import DaemonRequest, DaemonResponse
+from guardian.daemon.protocol import DaemonRequest, DaemonResponse, _recv_exact, _send_message, _recv_message
 
 logger = logging.getLogger(__name__)
 
 
-def _recv_exact(sock: socket.socket, n: int) -> bytes:
-    """Receive exactly n bytes from socket."""
-    data = b''
-    while len(data) < n:
-        chunk = sock.recv(n - len(data))
-        if not chunk:
-            raise ConnectionError("Connection closed")
-        data += chunk
-    return data
-
-
-def _send_message(sock: socket.socket, data: bytes):
-    """Send length-prefixed message."""
-    sock.sendall(struct.pack('!I', len(data)) + data)
-
-
-def _recv_message(sock: socket.socket) -> bytes:
-    """Receive length-prefixed message."""
-    length_bytes = _recv_exact(sock, 4)
-    length = struct.unpack('!I', length_bytes)[0]
-    return _recv_exact(sock, length)
-
-
-class GuardianDaemon:
+class CryptBondDaemon:
     """
     Server that holds the master key and performs crypto operations.
 
@@ -51,14 +27,14 @@ class GuardianDaemon:
     this process.
 
     Usage:
-        daemon = GuardianDaemon(master_key, socket_path="/run/guardian.sock")
+        daemon = CryptBondDaemon(master_key, socket_path="/run/guardian.sock")
         daemon.serve()  # blocks
     """
 
     def __init__(self, master_key: bytes, socket_path: Optional[str] = None,
                  host: str = "127.0.0.1", port: int = 0):
         """
-        Initialize the Guardian daemon server.
+        Initialize the CryptBond daemon server.
 
         Args:
             master_key: The master cryptographic key (at least 32 bytes).
@@ -132,14 +108,14 @@ class GuardianDaemon:
             self._server_socket = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
             self._server_socket.bind(self.socket_path)
             os.chmod(self.socket_path, 0o600)  # Only owner can read/write
-            logger.info(f"Guardian daemon listening on {self.socket_path}")
+            logger.info(f"CryptBond daemon listening on {self.socket_path}")
         else:
             # TCP socket (Windows fallback or when no socket_path)
             self._server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             self._server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             self._server_socket.bind((self.host, self.port))
             actual_port = self._server_socket.getsockname()[1]
-            logger.info(f"Guardian daemon listening on {self.host}:{actual_port}")
+            logger.info(f"CryptBond daemon listening on {self.host}:{actual_port}")
             if self.port == 0:
                 print(f"DAEMON_PORT={actual_port}")  # For parent process
 
@@ -166,7 +142,7 @@ class GuardianDaemon:
             self._server_socket.close()
             if self.socket_path and os.path.exists(self.socket_path):
                 os.unlink(self.socket_path)
-            logger.info("Guardian daemon stopped")
+            logger.info("CryptBond daemon stopped")
 
     def stop(self):
         """Stop the daemon server."""
@@ -176,7 +152,7 @@ class GuardianDaemon:
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
 
-    key = os.environ.get("GUARDIAN_MASTER_KEY")
+    key = os.environ.get("CRYPTBOND_MASTER_KEY")
     if not key:
         key = secrets.token_hex(32)
         print(f"Generated master key (save this!): {key}")
@@ -185,7 +161,7 @@ if __name__ == "__main__":
 
     socket_path = sys.argv[1] if len(sys.argv) > 1 else None
 
-    daemon = GuardianDaemon(
+    daemon = CryptBondDaemon(
         master_key=key if isinstance(key, bytes) else key.encode(),
         socket_path=socket_path,
     )

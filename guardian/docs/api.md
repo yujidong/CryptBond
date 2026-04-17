@@ -71,14 +71,14 @@ crypto = IntentBoundCrypto(
 
 ## SDK Module
 
-### GuardianClient
+### CryptBondClient
 
 ```python
-from guardian.sdk import GuardianClient
+from guardian.sdk import CryptBondClient
 
-client = GuardianClient()
+client = CryptBondClient()
 # Or with explicit master key:
-client = GuardianClient(master_key=b"your-32-byte-key")
+client = CryptBondClient(master_key=b"your-32-byte-key")
 ```
 
 #### Methods

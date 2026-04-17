@@ -166,13 +166,20 @@ class CryptBondClient:
 
     def revoke(self, token: Token) -> bool:
         """
-        Revoke a token (remove from cache).
+        Remove a token from the local cache.
+
+        Note: This only removes the token from this client's cache.
+        The token remains cryptographically valid until it expires (TTL).
+        CryptBond tokens cannot be revoked after issuance — scope confinement
+        is enforced by TTL expiration, not revocation.
+
+        In daemon mode, this does not affect the daemon's state.
 
         Args:
-            token: The token to revoke
+            token: The token to remove from cache
 
         Returns:
-            True if token was revoked, False if not found
+            True if token was in cache and removed, False if not found
         """
         if token.session_id in self._token_cache:
             del self._token_cache[token.session_id]

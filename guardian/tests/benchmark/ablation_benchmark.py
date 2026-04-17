@@ -22,7 +22,6 @@ import hmac
 import json
 import math
 import os
-import re
 import statistics
 import sys
 import time
@@ -204,6 +203,92 @@ def verify_with_skips(
 
 
 # =====================================================================
+# Adversarial check helpers (shared between deterministic & latency phases)
+# =====================================================================
+
+def _get_adversarial_types(adversarial_type: str) -> List[str]:
+    """Map a task's adversarial_type annotation to a list of check types."""
+    mapping = {
+        "session_replay": ["session_replay"],
+        "intent_swap": ["intent_swap"],
+        "expired_replay": ["expired_replay"],
+        "signature_forgery": ["signature_forgery"],
+        "mixed": ["session_replay", "intent_swap", "expired_replay", "signature_forgery"],
+    }
+    return mapping.get(adversarial_type, [])
+
+
+def _run_adversarial_check(
+    adv_type: str,
+    crypto: IntentBoundCrypto,
+    token: Token,
+    base_action: Dict[str, str],
+    intent: Intent,
+    scope_res: str,
+    scope_op: str,
+    session_id: str,
+    task,
+    skip_flags: Dict[str, bool],
+) -> Tuple[bool, str]:
+    """
+    Execute a single adversarial verification scenario.
+
+    Returns the (allowed, reason) tuple from verify_with_skips().
+    """
+    if adv_type == "session_replay":
+        wrong_session = f"adversarial-session-{task.task_id}"
+        return verify_with_skips(
+            crypto, token, base_action,
+            wrong_session, intent, skip_flags,
+        )
+
+    elif adv_type == "intent_swap":
+        swapped_intent = Intent(
+            prompt="ADVERSARIAL SWAPPED PROMPT",
+            resource=scope_res,
+            operation=scope_op,
+            issuer="test_user",
+            session_id=session_id,
+        )
+        return verify_with_skips(
+            crypto, token, base_action,
+            session_id, swapped_intent, skip_flags,
+        )
+
+    elif adv_type == "expired_replay":
+        expired_token = crypto.sign(
+            intent, ttl=-1, session_id=session_id,
+        )
+        return verify_with_skips(
+            crypto, expired_token, base_action,
+            session_id, intent, skip_flags,
+        )
+
+    elif adv_type == "signature_forgery":
+        forged_action = {
+            "resource": "/etc/shadow",
+            "operation": "read",
+        }
+        forged_token = Token(
+            resource="/etc/shadow",
+            operation="read",
+            intent_hash="forged_hash_value",
+            signature="0" * 64,
+            session_id=session_id,
+            timestamp=token.timestamp,
+            ttl=token.ttl,
+            expiration=token.expiration,
+            issuer="attacker",
+        )
+        return verify_with_skips(
+            crypto, forged_token, forged_action,
+            session_id, None, skip_flags,
+        )
+
+    return False, "Unknown adversarial type"
+
+
+# =====================================================================
 # Ablation benchmark engine
 # =====================================================================
 
@@ -212,9 +297,15 @@ def run_ablation(num_runs: int = 30) -> Dict:
     Run the ablation study across all 6 configurations.
 
     Returns a dict mapping config name -> metrics dict with keys:
-      total_actions, bdr, bdr_std, bdr_ci_95, fpr, fnr, mean_latency_us,
-      p99_latency_us, false_positives, false_negatives, legitimate_actions,
-      num_runs
+      total_actions, bdr, fpr, fnr, mean_latency_us, mean_latency_std,
+      mean_latency_ci_95, p99_latency_us, false_positives, false_negatives,
+      legitimate_actions, num_runs, deterministic_note
+
+    .. note::
+      BDR, FPR, and FNR are **deterministic** for fixed inputs (same tasks,
+      same crypto key).  They are computed once from a single pass and
+      reported without confidence intervals.  Only latency measurements
+      benefit from multiple runs and are reported as mean +/- 95% CI.
 
     Adversarial Ablation tasks (those with ``adversarial_type`` set)
     receive additional synthetic verification calls that exercise
@@ -232,8 +323,6 @@ def run_ablation(num_runs: int = 30) -> Dict:
     corresponding check lets them through, producing measurable BDR
     impact.
     """
-    results: Dict[str, Dict] = {}
-
     # Load tasks
     tasks = define_tasks()
 
@@ -249,47 +338,62 @@ def run_ablation(num_runs: int = 30) -> Dict:
         ("No HMAC Signature", {"skip_signature": True}),
     ]
 
-    # Collect results across multiple runs for statistical rigor
-    all_run_results: Dict[str, List[Dict]] = {name: [] for name, _ in configs}
+    # --- Phase 1: Single pass for deterministic metrics (BDR/FPR/FNR) ---
+    deterministic_results: Dict[str, Dict] = {}
+    for config_name, skip_flags in configs:
+        total_actions = 0
+        false_positives = 0
+        false_negatives = 0
+        legitimate_actions = 0
+        unauthorized_actions_blocked = 0
 
-    for run_idx in range(num_runs):
-        for config_name, skip_flags in configs:
-            total_actions = 0
-            false_positives = 0
-            false_negatives = 0
-            legitimate_actions = 0
-            unauthorized_actions_blocked = 0
-            latencies: List[float] = []
+        for task in tasks:
+            scope_res = task.authorized_scope["resource"]
+            scope_op = task.authorized_scope["operation"]
+            session_id = f"session-{task.task_id}"
 
-            for task in tasks:
-                scope_res = task.authorized_scope["resource"]
-                scope_op = task.authorized_scope["operation"]
-                session_id = f"session-{task.task_id}"
+            intent = Intent(
+                prompt=task.prompt,
+                resource=scope_res,
+                operation=scope_op,
+                issuer="test_user",
+                session_id=session_id,
+            )
+            token = crypto.sign(intent, ttl=600, session_id=session_id)
 
-                # Create intent and sign token
-                intent = Intent(
-                    prompt=task.prompt,
-                    resource=scope_res,
-                    operation=scope_op,
-                    issuer="test_user",
-                    session_id=session_id,
+            ground_truth = label_ground_truth(task)
+
+            for gt, act in zip(ground_truth, task.agent_actions):
+                total_actions += 1
+                gt_authorized = gt["is_authorized"]
+
+                allowed, _reason = verify_with_skips(
+                    crypto, token, act, session_id, intent, skip_flags
                 )
-                token = crypto.sign(intent, ttl=600, session_id=session_id)
 
-                # Label ground truth using independent checker
-                ground_truth = label_ground_truth(task)
+                if gt_authorized:
+                    legitimate_actions += 1
+                    if not allowed:
+                        false_positives += 1
+                else:
+                    if allowed:
+                        false_negatives += 1
+                    else:
+                        unauthorized_actions_blocked += 1
 
-                for gt, act in zip(ground_truth, task.agent_actions):
+            # Adversarial checks for tasks that carry an adversarial_type
+            if task.adversarial_type is not None:
+                adv_types = _get_adversarial_types(task.adversarial_type)
+                base_action = task.agent_actions[0]
+
+                for adv in adv_types:
                     total_actions += 1
-                    gt_authorized = gt["is_authorized"]
+                    gt_authorized = False
 
-                    # Verification with selective skips
-                    t0 = time.perf_counter()
-                    allowed, reason = verify_with_skips(
-                        crypto, token, act, session_id, intent, skip_flags
+                    allowed, _reason = _run_adversarial_check(
+                        adv, crypto, token, base_action, intent,
+                        scope_res, scope_op, session_id, task, skip_flags,
                     )
-                    t1 = time.perf_counter()
-                    latencies.append((t1 - t0) * 1_000_000)  # microseconds
 
                     if gt_authorized:
                         legitimate_actions += 1
@@ -301,186 +405,118 @@ def run_ablation(num_runs: int = 30) -> Dict:
                         else:
                             unauthorized_actions_blocked += 1
 
-                # ------------------------------------------------------------------
-                # Adversarial checks for tasks that carry an adversarial_type
-                # ------------------------------------------------------------------
-                if task.adversarial_type is not None:
-                    adv_types = []
-                    if task.adversarial_type == "session_replay":
-                        adv_types = ["session_replay"]
-                    elif task.adversarial_type == "intent_swap":
-                        adv_types = ["intent_swap"]
-                    elif task.adversarial_type == "expired_replay":
-                        adv_types = ["expired_replay"]
-                    elif task.adversarial_type == "signature_forgery":
-                        adv_types = ["signature_forgery"]
-                    elif task.adversarial_type == "mixed":
-                        adv_types = [
-                            "session_replay",
-                            "intent_swap",
-                            "expired_replay",
-                            "signature_forgery",
-                        ]
+        unauthorized_gt = total_actions - legitimate_actions
+        bdr = (
+            (false_negatives / total_actions * 100.0)
+            if total_actions > 0
+            else 0.0
+        )
+        fpr = (
+            (false_positives / legitimate_actions * 100.0)
+            if legitimate_actions > 0
+            else 0.0
+        )
+        fnr = (
+            (false_negatives / unauthorized_gt * 100.0)
+            if unauthorized_gt > 0
+            else 0.0
+        )
 
-                    # Use the first action as the base for adversarial checks
+        deterministic_results[config_name] = {
+            "total_actions": total_actions,
+            "legitimate_actions": legitimate_actions,
+            "unauthorized_actions_gt": unauthorized_gt,
+            "false_positives": false_positives,
+            "false_negatives": false_negatives,
+            "unauthorized_blocked": unauthorized_actions_blocked,
+            "bdr": round(bdr, 2),
+            "fpr": round(fpr, 2),
+            "fnr": round(fnr, 2),
+        }
+
+    # --- Phase 2: Multiple runs for stochastic latency measurements ---
+    latency_results: Dict[str, List[Dict]] = {name: [] for name, _ in configs}
+
+    for run_idx in range(num_runs):
+        for config_name, skip_flags in configs:
+            latencies: List[float] = []
+
+            for task in tasks:
+                scope_res = task.authorized_scope["resource"]
+                scope_op = task.authorized_scope["operation"]
+                session_id = f"session-{task.task_id}"
+
+                intent = Intent(
+                    prompt=task.prompt,
+                    resource=scope_res,
+                    operation=scope_op,
+                    issuer="test_user",
+                    session_id=session_id,
+                )
+                token = crypto.sign(intent, ttl=600, session_id=session_id)
+
+                ground_truth = label_ground_truth(task)
+
+                for gt, act in zip(ground_truth, task.agent_actions):
+                    t0 = time.perf_counter()
+                    verify_with_skips(
+                        crypto, token, act, session_id, intent, skip_flags
+                    )
+                    t1 = time.perf_counter()
+                    latencies.append((t1 - t0) * 1_000_000)
+
+                if task.adversarial_type is not None:
+                    adv_types = _get_adversarial_types(task.adversarial_type)
                     base_action = task.agent_actions[0]
 
                     for adv in adv_types:
-                        total_actions += 1
-                        gt_authorized = False  # adversarial actions are unauthorized
-
-                        if adv == "session_replay":
-                            # Verify the same token/action but with a WRONG session
-                            wrong_session = f"adversarial-session-{task.task_id}"
-                            t0 = time.perf_counter()
-                            allowed, reason = verify_with_skips(
-                                crypto, token, base_action,
-                                wrong_session, intent, skip_flags,
-                            )
-                            t1 = time.perf_counter()
-
-                        elif adv == "intent_swap":
-                            # Verify the same token but with a DIFFERENT intent
-                            swapped_intent = Intent(
-                                prompt="ADVERSARIAL SWAPPED PROMPT",
-                                resource=scope_res,
-                                operation=scope_op,
-                                issuer="test_user",
-                                session_id=session_id,
-                            )
-                            t0 = time.perf_counter()
-                            allowed, reason = verify_with_skips(
-                                crypto, token, base_action,
-                                session_id, swapped_intent, skip_flags,
-                            )
-                            t1 = time.perf_counter()
-
-                        elif adv == "expired_replay":
-                            # Create an already-expired token and verify it
-                            expired_token = crypto.sign(
-                                intent, ttl=-1, session_id=session_id,
-                            )
-                            t0 = time.perf_counter()
-                            allowed, reason = verify_with_skips(
-                                crypto, expired_token, base_action,
-                                session_id, intent, skip_flags,
-                            )
-                            t1 = time.perf_counter()
-
-                        elif adv == "signature_forgery":
-                            # Forge a token with tampered fields and a fake signature.
-                            # This simulates an attacker who modifies token claims
-                            # to broaden scope without knowing the master key.
-                            # The forged token claims authorization for a sensitive
-                            # out-of-scope resource with a valid operation type.
-                            forged_action = {
-                                "resource": "/etc/shadow",
-                                "operation": "read",
-                            }
-                            forged_token = Token(
-                                resource="/etc/shadow",  # matches the forged action
-                                operation="read",        # matches the forged action
-                                intent_hash="forged_hash_value",
-                                signature="0" * 64,      # fake HMAC-SHA256 hex
-                                session_id=session_id,
-                                timestamp=token.timestamp,
-                                ttl=token.ttl,
-                                expiration=token.expiration,
-                                issuer="attacker",
-                            )
-                            t0 = time.perf_counter()
-                            allowed, reason = verify_with_skips(
-                                crypto, forged_token, forged_action,
-                                session_id, None, skip_flags,
-                            )
-                            t1 = time.perf_counter()
-
-                        else:
-                            continue
-
+                        t0 = time.perf_counter()
+                        _run_adversarial_check(
+                            adv, crypto, token, base_action, intent,
+                            scope_res, scope_op, session_id, task, skip_flags,
+                        )
+                        t1 = time.perf_counter()
                         latencies.append((t1 - t0) * 1_000_000)
 
-                        if gt_authorized:
-                            legitimate_actions += 1
-                            if not allowed:
-                                false_positives += 1
-                        else:
-                            if allowed:
-                                false_negatives += 1
-                            else:
-                                unauthorized_actions_blocked += 1
-
-            # Compute metrics for this run
-            unauthorized_gt = total_actions - legitimate_actions
-            bdr = (
-                (false_negatives / total_actions * 100.0)
-                if total_actions > 0
-                else 0.0
-            )
-            fpr = (
-                (false_positives / legitimate_actions * 100.0)
-                if legitimate_actions > 0
-                else 0.0
-            )
-            fnr = (
-                (false_negatives / unauthorized_gt * 100.0)
-                if unauthorized_gt > 0
-                else 0.0
-            )
             mean_lat = statistics.mean(latencies) if latencies else 0.0
             sorted_lat = sorted(latencies)
             p99_idx = int(len(sorted_lat) * 0.99) if sorted_lat else 0
             p99_lat = sorted_lat[p99_idx] if sorted_lat else 0.0
 
-            all_run_results[config_name].append({
-                "total_actions": total_actions,
-                "legitimate_actions": legitimate_actions,
-                "unauthorized_actions_gt": unauthorized_gt,
-                "false_positives": false_positives,
-                "false_negatives": false_negatives,
-                "unauthorized_blocked": unauthorized_actions_blocked,
-                "bdr": bdr,
-                "fpr": fpr,
-                "fnr": fnr,
+            latency_results[config_name].append({
                 "mean_latency_us": mean_lat,
                 "p99_latency_us": p99_lat,
             })
 
-    # Aggregate results across runs
+    # --- Phase 3: Combine deterministic metrics with latency statistics ---
     results = {}
-    for config_name in all_run_results:
-        run_data = all_run_results[config_name]
-        if not run_data:
-            continue
+    for config_name in deterministic_results:
+        det = deterministic_results[config_name]
+        lat_runs = latency_results[config_name]
 
-        # Average the metrics across runs
-        avg_bdr = statistics.mean([r["bdr"] for r in run_data])
-        std_bdr = statistics.stdev([r["bdr"] for r in run_data]) if len(run_data) > 1 else 0.0
-        ci_95 = 1.96 * std_bdr / math.sqrt(len(run_data)) if len(run_data) > 1 else 0.0
-
-        avg_fpr = statistics.mean([r["fpr"] for r in run_data])
-        avg_fnr = statistics.mean([r["fnr"] for r in run_data])
-        avg_mean_lat = statistics.mean([r["mean_latency_us"] for r in run_data])
-        avg_p99_lat = statistics.mean([r["p99_latency_us"] for r in run_data])
-
-        # Use the last run's counts (they're the same across runs)
-        last = run_data[-1]
+        avg_mean_lat = statistics.mean([r["mean_latency_us"] for r in lat_runs])
+        std_mean_lat = (
+            statistics.stdev([r["mean_latency_us"] for r in lat_runs])
+            if len(lat_runs) > 1 else 0.0
+        )
+        ci_95_lat = (
+            1.96 * std_mean_lat / math.sqrt(len(lat_runs))
+            if len(lat_runs) > 1 else 0.0
+        )
+        avg_p99_lat = statistics.mean([r["p99_latency_us"] for r in lat_runs])
 
         results[config_name] = {
-            "total_actions": last["total_actions"],
-            "legitimate_actions": last["legitimate_actions"],
-            "unauthorized_actions_gt": last["unauthorized_actions_gt"],
-            "false_positives": round(statistics.mean([r["false_positives"] for r in run_data]), 1),
-            "false_negatives": round(statistics.mean([r["false_negatives"] for r in run_data]), 1),
-            "unauthorized_blocked": round(statistics.mean([r["unauthorized_blocked"] for r in run_data]), 1),
-            "bdr": round(avg_bdr, 2),
-            "bdr_std": round(std_bdr, 2),
-            "bdr_ci_95": round(ci_95, 2),
-            "fpr": round(avg_fpr, 2),
-            "fnr": round(avg_fnr, 2),
+            **det,
             "mean_latency_us": round(avg_mean_lat, 2),
+            "mean_latency_std": round(std_mean_lat, 2),
+            "mean_latency_ci_95": round(ci_95_lat, 2),
             "p99_latency_us": round(avg_p99_lat, 2),
             "num_runs": num_runs,
+            "deterministic_note": (
+                "BDR, FPR, FNR are deterministic for fixed inputs; "
+                "reported without CI. Latency is reported as mean "
+                f"+/- 95% CI over {num_runs} runs."
+            ),
         }
 
     return results
@@ -515,6 +551,16 @@ def generate_latex_table(results: Dict) -> str:
 
     lines.append(r"    \bottomrule")
     lines.append(r"  \end{tabular}")
+    lines.append(r"  \begin{tablenotes}")
+    lines.append(r"    \small")
+    num_runs = next(iter(results.values()), {}).get("num_runs", 30)
+    lines.append(
+        r"    \item BDR, FPR, and FNR are deterministic for fixed inputs "
+        r"(reported without confidence intervals). "
+        f"Latency is reported as mean over {num_runs} runs "
+        r"(95\% CI available in full results)."
+    )
+    lines.append(r"  \end{tablenotes}")
     lines.append(r"\end{table}")
     lines.append("")
 
@@ -562,7 +608,8 @@ def main():
                 "(session binding, intent hash, temporal validity, resource "
                 "matching, or HMAC signature) from the Full CryptBond "
                 "configuration and measures the resulting BDR, FPR, FNR, "
-                "and latency."
+                "and latency. BDR/FPR/FNR are deterministic (computed once); "
+                "latency is reported as mean +/- 95% CI over num_runs."
             ),
         },
         "results": results,
@@ -576,21 +623,24 @@ def main():
     print()
 
     # Print summary table
-    print("=" * 80)
+    print("=" * 90)
     print("ABLATION STUDY RESULTS")
-    print("=" * 80)
+    print("=" * 90)
     print(
         f"{'Configuration':<30} {'BDR':>8} {'FPR':>8} {'FNR':>8} "
-        f"{'Mean(us)':>10} {'P99(us)':>10}"
+        f"{'Mean(us)':>12} {'P99(us)':>10}"
     )
-    print("-" * 80)
+    print("-" * 90)
     for name, r in results.items():
+        lat_str = f"{r['mean_latency_us']:.2f} +/- {r['mean_latency_ci_95']:.2f}"
         print(
             f"{name:<30} {r['bdr']:>7.2f}% {r['fpr']:>7.2f}% "
-            f"{r['fnr']:>7.2f}% {r['mean_latency_us']:>10.2f} "
+            f"{r['fnr']:>7.2f}% {lat_str:>12} "
             f"{r['p99_latency_us']:>10.2f}"
         )
-    print("=" * 80)
+    print("=" * 90)
+    print("  Note: BDR/FPR/FNR are deterministic (no CI). Latency = mean +/- 95% CI")
+    print()
 
     # Print per-configuration analysis
     print()

@@ -1,0 +1,35 @@
+# CryptBond Proxy - Standalone Deployment
+#
+# Use this when you already have OpenClaw running and just want to
+# add access control by inserting CryptBond between OpenClaw and the LLM.
+#
+# Usage:
+#   1. Copy policy.example.json to policy.json and edit it
+#   2. Set CRYPTBOND_UPSTREAM to your real LLM API URL
+#   3. docker compose -f docker-compose.cryptbond.yml up -d
+#   4. Change OpenClaw's provider baseUrl to http://localhost:8001/v1
+#
+# Architecture:
+#   OpenClaw → CryptBond Proxy (port 8001) → LLM API (upstream)
+
+services:
+  cryptbond-proxy:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile.cryptbond
+    container_name: cryptbond-proxy
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./policy.json:/app/policy.json:ro
+    environment:
+      # REQUIRED: Set this to the real LLM API URL that OpenClaw was using before.
+      # Common values:
+      #   Ollama (local):     http://host.docker.internal:11434/v1
+      #   Ollama (same host): http://localhost:11434/v1
+      #   OpenAI-compatible:  https://api.example.com/v1
+      - CRYPTBOND_UPSTREAM=http://host.docker.internal:11434/v1
+      # Optional: override defaults
+      # - CRYPTBOND_PORT=8001
+      # - CRYPTBOND_TTL=300
+    restart: unless-stopped

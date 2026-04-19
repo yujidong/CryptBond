@@ -60,6 +60,7 @@ def execute(config_path: str, command: list) -> int:
         print(f"Error: Failed to serialize token: {e}", file=sys.stderr)
         return 1
     env["CRYPTBOND_SESSION_ID"] = session.session_id
+    env["CRYPTBOND_MASTER_KEY"] = master_key.hex()
 
     # 5. Display protection info
     print(f"CryptBond Protection Active")

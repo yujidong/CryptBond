@@ -12,6 +12,7 @@ from typing import Optional, Tuple
 from cryptbond.cli.commands import run as run_cmd
 from cryptbond.cli.commands import approve as approve_cmd
 from cryptbond.cli.commands import audit as audit_cmd
+from cryptbond.cli.commands import proxy_cmd
 
 
 @click.group()
@@ -25,6 +26,7 @@ def cli():
 
     \b
     Commands:
+        proxy     Start CryptBond Proxy for OpenClaw (recommended)
         protect   Run a command with CryptBond access control (zero-code)
         mount     Mount a CryptBond-protected filesystem (Linux)
         run       Run an AI agent with CryptBond protection
@@ -145,6 +147,10 @@ def approve(request_id: Optional[str], approve_all: bool, list_pending: bool):
         cryptbond approve --all
     """
     approve_cmd.execute(request_id, approve_all, list_pending)
+
+
+# Register the proxy command from its own module (has its own click options)
+cli.add_command(proxy_cmd.proxy, name="proxy")
 
 
 @cli.command()

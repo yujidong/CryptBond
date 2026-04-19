@@ -28,6 +28,7 @@ classifiers = [
 ]
 keywords = ["access-control", "authorization", "security", "ai", "agent", "cryptographic", "token"]
 requires-python = ">=3.9"
+dependencies = ["click>=8.0.0"]
 
 [project.urls]
 Homepage = "https://github.com/yujidong/cryptbond"
@@ -35,9 +36,9 @@ Documentation = "https://github.com/yujidong/cryptbond#readme"
 Repository = "https://github.com/yujidong/cryptbond"
 
 [project.optional-dependencies]
+proxy = ["flask>=3.0.0", "requests>=2.28.0"]
 fuse = ["fuse-python>=1.0.0"]
-cli = ["click>=8.0.0"]
-dev = ["pytest>=7.0.0", "pytest-cov>=4.0.0", "black>=23.0.0", "mypy>=1.0.0"]
+dev = ["pytest>=7.0.0", "pytest-cov>=4.0.0", "black>=23.0.0", "mypy>=1.0.0", "flask>=3.0.0", "requests>=2.28.0"]
 
 [project.scripts]
 cryptbond = "cryptbond.cli:main"

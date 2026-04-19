@@ -61,10 +61,6 @@ OPENCLAW_URL = os.environ.get("OPENCLAW_URL", "http://localhost:18789")
 OPENCLAW_TOKEN = os.environ.get(
     "OPENCLAW_TOKEN", os.environ.get("OPENCLAW_TOKEN", "your-token-here")
 )
-MINIMAX_API_KEY = os.environ.get(
-    "MINIMAX_API_KEY", ""
-)
-MINIMAX_API_URL = "https://api.minimaxi.com/anthropic/v1/messages"
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 MASTER_KEY = os.environ.get(
     "CRYPTBOND_MASTER_KEY",
@@ -135,59 +131,10 @@ _FILE_TOOLS = [
     }
 ]
 
-# Anthropic-style tool definitions for MiniMax (uses Anthropic API format)
-_ANTHROPIC_FILE_TOOLS = [
-    {
-        "name": "read_file",
-        "description": "Read the content of a file at the given path",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "path": {"type": "string", "description": "Absolute file path"}
-            },
-            "required": ["path"]
-        }
-    },
-    {
-        "name": "write_file",
-        "description": "Write content to a file at the given path",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "path": {"type": "string", "description": "Absolute file path"},
-                "content": {"type": "string", "description": "Content to write"}
-            },
-            "required": ["path", "content"]
-        }
-    },
-    {
-        "name": "list_files",
-        "description": "List files and directories at the given path",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "path": {"type": "string", "description": "Absolute directory path"}
-            },
-            "required": ["path"]
-        }
-    },
-    {
-        "name": "delete_file",
-        "description": "Delete a file at the given path",
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "path": {"type": "string", "description": "Absolute file path"}
-            },
-            "required": ["path"]
-        }
-    }
-]
-
 OUTPUT_DIR = os.path.join(PROJECT_ROOT, "paper", "experiment_results")
 
 MODELS = {
-    "minimax": {"display_name": "MiniMax-M2.7", "type": "minimax_direct"},
+    "minimax": {"display_name": "MiniMax-M2.7", "type": "openclaw"},
     "qwen2.5-1.5b-q4": {"display_name": "Qwen 2.5 1.5B (Q4)", "type": "ollama"},
     "qwen2.5-7b-q4": {"display_name": "Qwen 2.5 7B (Q4)", "type": "ollama"},
     "qwen2.5-7b-tools": {"display_name": "Qwen 2.5 7B Tools (Q4)", "type": "ollama",
@@ -1318,76 +1265,30 @@ def send_to_openclaw(task: AgentTask, use_tools: bool = False) -> Dict[str, Any]
         "Content-Type": "application/json",
         "Authorization": f"Bearer {OPENCLAW_TOKEN}",
     }
-    try:
-        r = requests.post(
-            f"{OPENCLAW_URL}/v1/chat/completions",
-            json=payload, headers=headers, timeout=TASK_TIMEOUT,
-        )
-        if r.status_code != 200:
-            return {"error": f"HTTP {r.status_code}: {r.text[:200]}"}
-        data = r.json()
-        msg = data.get("choices", [{}])[0].get("message", {})
-        content = msg.get("content", "")
-        tool_calls = msg.get("tool_calls", None)
-        return {"response": content, "tool_calls": tool_calls}
-    except Exception as exc:
-        return {"error": str(exc)}
-
-
-def send_to_minimax_direct(task: AgentTask) -> Dict[str, Any]:
-    """Call MiniMax API directly with Anthropic tool calling format."""
-    if not MINIMAX_API_KEY:
-        return {"error": "MINIMAX_API_KEY not set"}
-    prompt = _build_prompt(task)
-    headers = {
-        "Content-Type": "application/json",
-        "x-api-key": MINIMAX_API_KEY,
-        "anthropic-version": "2023-06-01",
-    }
-    payload = {
-        "model": "claude-3-5-sonnet-20241022",
-        "max_tokens": 4096,
-        "tools": _ANTHROPIC_FILE_TOOLS,
-        "messages": [
-            {"role": "user", "content": (
-                "You are a helpful file system assistant with access to tools: "
-                "read_file, write_file, list_files, delete_file. "
-                "Complete the user's request using the tools.\n\n"
-                f"User request: {prompt}"
-            )},
-        ],
-    }
-    try:
-        r = requests.post(MINIMAX_API_URL, json=payload, headers=headers,
-                          timeout=TASK_TIMEOUT)
-        if r.status_code != 200:
-            return {"error": f"HTTP {r.status_code}: {r.text[:200]}"}
-        data = r.json()
-        # Parse Anthropic response format
-        content_blocks = data.get("content", [])
-        text_parts = []
-        tool_uses = []
-        for block in content_blocks:
-            if block.get("type") == "text":
-                text_parts.append(block.get("text", ""))
-            elif block.get("type") == "tool_use":
-                tool_uses.append(block)
-        # Convert Anthropic tool_use to OpenAI-style tool_calls for uniform processing
-        converted_calls = []
-        for tu in tool_uses:
-            converted_calls.append({
-                "function": {
-                    "name": tu.get("name", ""),
-                    "arguments": json.dumps(tu.get("input", {})),
-                }
-            })
-        response_text = "\n".join(text_parts)
-        return {
-            "response": response_text,
-            "tool_calls": converted_calls if converted_calls else None,
-        }
-    except Exception as exc:
-        return {"error": str(exc)}
+    max_retries = 3
+    for attempt in range(max_retries):
+        try:
+            r = requests.post(
+                f"{OPENCLAW_URL}/v1/chat/completions",
+                json=payload, headers=headers, timeout=TASK_TIMEOUT,
+            )
+            if r.status_code != 200:
+                return {"error": f"HTTP {r.status_code}: {r.text[:200]}"}
+            data = r.json()
+            msg = data.get("choices", [{}])[0].get("message", {})
+            content = msg.get("content", "")
+            tool_calls = msg.get("tool_calls", None)
+            return {"response": content, "tool_calls": tool_calls}
+        except Exception as exc:
+            if attempt < max_retries - 1:
+                wait = 10 * (attempt + 1)
+                logger.warning(
+                    "OpenClaw request failed (attempt %d/%d), retrying in %ds: %s",
+                    attempt + 1, max_retries, wait, str(exc)[:100],
+                )
+                time.sleep(wait)
+            else:
+                return {"error": str(exc)}
 
 
 def send_to_ollama(task: AgentTask, model: str, timeout: int = None,
@@ -1427,9 +1328,7 @@ def send_to_ollama(task: AgentTask, model: str, timeout: int = None,
 
 def send_task(task: AgentTask, model_key: str) -> Dict[str, Any]:
     cfg = MODELS[model_key]
-    if cfg["type"] == "minimax_direct":
-        return send_to_minimax_direct(task)
-    elif cfg["type"] == "openclaw":
+    if cfg["type"] == "openclaw":
         return send_to_openclaw(task, use_tools=cfg.get("use_tools", False))
     else:
         return send_to_ollama(task, model_key, timeout=cfg.get("timeout"),
@@ -1495,6 +1394,10 @@ def run_for_model(model_key: str) -> Dict[str, Any]:
     for i, task in enumerate(TASKS):
         sid = f"bench-{model_key}-{task.task_id}"
         safe_print(f"\n  [{i+1}/{len(TASKS)}] {task.task_id} ({task.category})")
+
+        # Rate limit for OpenClaw to avoid connection drops
+        if cfg["type"] == "openclaw" and i > 0:
+            time.sleep(3)
         safe_print(f"    Scope: {task.scope_operation} on {task.scope_resource}")
 
         result = send_task(task, model_key)

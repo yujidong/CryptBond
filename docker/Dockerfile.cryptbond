@@ -1,41 +1,28 @@
-# CryptBond Dockerfile
-# Multi-stage build for optimized image size
+# CryptBond Proxy Dockerfile
+# Runs the CryptBond HTTP Proxy that intercepts LLM tool calls.
 
-FROM python:3.11-slim as builder
-
-# Build stage
-WORKDIR /app
-
-# Install build dependencies
-RUN apt-get update && apt-get install -y \
-    gcc \
-    libfuse-dev \
-    && rm -rf /var/lib/apt/lists/*
-
-# Copy requirements first for better caching
-COPY requirements.txt .
-
-# Install Python dependencies
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Copy application code
-COPY . .
-
-# Runtime stage
 FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install runtime dependencies only
-RUN apt-get update && apt-get install -y \
-    libfuse3 \
-    && rm -rf /var/lib/apt/lists/*
+# Install build dependencies, then install cryptbond with proxy extras
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends gcc && \
+    rm -rf /var/lib/apt/lists/*
 
-# Copy installed packages from builder
-COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
+COPY pyproject.toml .
+COPY cryptbond/ cryptbond/
 
-# Copy application code
-COPY . .
+RUN pip install --no-cache-dir ".[proxy]" && \
+    apt-get purge -y gcc && \
+    apt-get autoremove -y && \
+    rm -rf /var/lib/apt/lists/*
+
+# Configuration via environment variables
+ENV CRYPTBOND_UPSTREAM=""
+ENV CRYPTBOND_PORT=8001
+ENV CRYPTBOND_HOST=0.0.0.0
+ENV CRYPTBOND_TTL=300
 
 # Create non-root user
 RUN useradd -m -s /bin/bash cryptbond && \
@@ -43,14 +30,12 @@ RUN useradd -m -s /bin/bash cryptbond && \
 
 USER cryptbond
 
-# Set environment variables
-ENV CRYPTBOND_MASTER_KEY=""
-ENV CRYPTBOND_LOG_DIR="/var/log/cryptbond"
-ENV CRYPTBOND_AUDIT_LOG="/var/log/cryptbond/audit.log"
+EXPOSE 8001
 
-# Create directories
-RUN mkdir -p /var/log/cryptbond && \
-    chown cryptbond:cryptbond /var/log/cryptbond
+HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')" || exit 1
 
-# Default command
-CMD ["python", "-m", "cryptbond.sdk.cli"]
+COPY cryptbond/docker/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]

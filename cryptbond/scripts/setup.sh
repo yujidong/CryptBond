@@ -52,7 +52,7 @@ echo "CRYPTBOND_AUDIT_LOG=$CRYPTBOND_AUDIT_LOG" >> .env
 
 # Run tests
 echo "Running tests..."
-python3 -m pytest cryptbond/tests/core/test_crypto.py -v
+python3 -m pytest tests/core/test_crypto.py -v
 
 echo ""
 echo "Setup complete!"

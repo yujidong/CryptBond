@@ -1,0 +1,12 @@
+{
+  "models": {
+    "default": "ollama-openai/qwen2.5:latest",
+    "providers": {
+      "ollama-openai": {
+        "baseUrl": "http://cryptbond-proxy:8001/v1",
+        "apiKey": "ollama-local",
+        "api": "openai-completions"
+      }
+    }
+  }
+}

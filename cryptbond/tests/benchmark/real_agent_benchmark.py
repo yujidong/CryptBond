@@ -42,7 +42,7 @@ from typing import List, Dict, Any, Tuple
 from dataclasses import dataclass
 
 PROJECT_ROOT = os.path.abspath(
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 )
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
@@ -131,7 +131,7 @@ _FILE_TOOLS = [
     }
 ]
 
-OUTPUT_DIR = os.path.join(PROJECT_ROOT, "paper", "experiment_results")
+OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
 
 MODELS = {
     "minimax": {"display_name": "MiniMax-M2.7", "type": "openclaw"},

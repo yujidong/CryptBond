@@ -12,7 +12,7 @@ this benchmark simulates the real enforcement paths that CryptBond uses:
 
 All latency measurements are reported as mean +/- 95% CI over 5 independent runs.
 
-Results are saved to paper/experiment_results/e2e_results.json.
+Results are saved to results/e2e_results.json.
 
 Usage:
     python cryptbond/tests/benchmark/paper_e2e_benchmark.py
@@ -33,7 +33,7 @@ from urllib.parse import urlparse, parse_qs
 # ---------------------------------------------------------------------------
 # Path setup
 # ---------------------------------------------------------------------------
-PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
@@ -46,7 +46,7 @@ N_ITERATIONS = 10_000
 WARMUP_ITERATIONS = 500
 CI_RUNS = 5  # Number of independent runs for confidence intervals
 
-OUTPUT_DIR = os.path.join(PROJECT_ROOT, "paper", "experiment_results")
+OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, "e2e_results.json")
 
 # ---------------------------------------------------------------------------

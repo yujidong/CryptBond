@@ -31,10 +31,10 @@ from typing import Tuple, Dict, List, Optional
 # ---------------------------------------------------------------------------
 # Path setup so we can import the cryptbond.core package regardless of cwd
 # ---------------------------------------------------------------------------
-# We go up 3 levels: benchmark/ -> tests/ -> cryptbond/ -> AccessControl/
+# We go up 2 levels: benchmark/ -> tests/ -> repo root
 # so that 'from cryptbond.core import ...' works correctly.
 _PROJECT_ROOT = os.path.normpath(
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 )
 sys.path.insert(0, _PROJECT_ROOT)
 
@@ -615,7 +615,7 @@ def main():
     output_dir = os.path.normpath(
         os.path.join(
             os.path.dirname(os.path.abspath(__file__)),
-            "..", "..", "..", "paper", "experiment_results",
+            "results",
         )
     )
     os.makedirs(output_dir, exist_ok=True)

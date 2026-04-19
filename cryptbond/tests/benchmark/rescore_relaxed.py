@@ -19,7 +19,7 @@ import os
 import sys
 
 PROJECT_ROOT = os.path.abspath(
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 )
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
@@ -28,7 +28,7 @@ from cryptbond.core import Intent, IntentBoundCrypto
 from cryptbond.tests.benchmark.independent_scope_checker import check_scope
 
 MASTER_KEY = "benchmark-test-key-for-real-agent-paper-2026"
-RESULTS_DIR = os.path.join(PROJECT_ROOT, "paper", "experiment_results")
+RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
 
 # Models used in the multi-model tool-calling evaluation (Table 5)
 MODEL_FILES = {

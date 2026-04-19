@@ -62,8 +62,5 @@ Thumbs.db
 # Project specific
 cryptbond_prototype/
 openclaw_cryptbond_integration/
-*.json
-*.txt
-!README.md
-!LICENSE
-!CHANGELOG.md
+policy.json
+openclaw-config/

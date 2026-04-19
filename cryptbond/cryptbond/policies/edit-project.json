@@ -1,0 +1,6 @@
+{
+    "description": "Agent can read and write files in a project directory",
+    "resource": "/home/user/projects/myapp/**",
+    "operations": ["read", "write", "create"],
+    "ttl": 1800
+}

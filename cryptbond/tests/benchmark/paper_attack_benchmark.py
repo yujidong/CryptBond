@@ -21,7 +21,7 @@ Usage:
 Output:
     - Console summary table
     - LaTeX table code for the paper
-    - JSON results saved to paper/experiment_results/attack_resistance.json
+    - JSON results saved to results/attack_resistance.json
 """
 
 import sys
@@ -37,7 +37,7 @@ from dataclasses import dataclass, replace
 from typing import List, Dict, Tuple
 
 # Ensure project root is on sys.path so we can import cryptbond
-_project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+_project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 if _project_root not in sys.path:
     sys.path.insert(0, _project_root)
 
@@ -673,7 +673,7 @@ def main():
     print()
 
     # ---- Save JSON ----
-    output_dir = os.path.join(_project_root, "paper", "experiment_results")
+    output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
     os.makedirs(output_dir, exist_ok=True)
     output_path = os.path.join(output_dir, "attack_resistance.json")
 

@@ -1,0 +1,6 @@
+{
+    "description": "Agent can organize (read, list, move) files in Downloads folder",
+    "resource": "/home/user/Downloads/**",
+    "operations": ["read", "list", "move"],
+    "ttl": 600
+}

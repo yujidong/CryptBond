@@ -1,0 +1,14 @@
+# CryptBond Core Dependencies
+# Only Python standard library needed for core layer
+
+# Optional dependencies for engine layer
+fuse-python>=1.0.0; platform_system == "Linux"
+
+# Optional dependencies for SDK layer
+click>=8.0.0
+
+# Development dependencies
+pytest>=7.0.0
+pytest-cov>=4.0.0
+black>=23.0.0
+mypy>=1.0.0

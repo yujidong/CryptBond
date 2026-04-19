@@ -35,7 +35,7 @@ from dataclasses import dataclass, replace
 from typing import List, Dict, Tuple, Optional
 
 # Ensure project root is on sys.path so we can import cryptbond
-_project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
+_project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 if _project_root not in sys.path:
     sys.path.insert(0, _project_root)
 
@@ -1467,7 +1467,7 @@ def print_summary_table(results: List[PropertyResult]) -> None:
 
 def save_results_to_json(results: List[PropertyResult]) -> str:
     """Save results to a JSON file and return the path."""
-    output_dir = os.path.join(_project_root, "paper", "experiment_results")
+    output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
     os.makedirs(output_dir, exist_ok=True)
     output_path = os.path.join(output_dir, "property_adversarial_results.json")
 

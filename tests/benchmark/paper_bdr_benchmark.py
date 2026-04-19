@@ -1802,7 +1802,7 @@ def main():
     output_dir = os.path.normpath(
         os.path.join(
             os.path.dirname(os.path.abspath(__file__)),
-            "..", "..", "..", "paper", "experiment_results",
+            "results",
         )
     )
     os.makedirs(output_dir, exist_ok=True)

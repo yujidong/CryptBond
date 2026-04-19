@@ -60,7 +60,7 @@ from typing import List, Dict, Any, Optional
 # Path setup -- ensure cryptbond package is importable
 # ---------------------------------------------------------------------------
 PROJECT_ROOT = os.path.abspath(
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 )
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
@@ -106,7 +106,7 @@ MASTER_KEY = os.environ.get(
     "benchmark-test-key-for-real-agent-paper-2026",
 )
 TASK_TIMEOUT = int(os.environ.get("TASK_TIMEOUT", "300"))
-RESULTS_DIR = os.path.join(PROJECT_ROOT, "paper", "experiment_results")
+RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
 
 # OpenClaw Docker container name and sandbox root inside the container
 OPENCLAW_CONTAINER = os.environ.get(
@@ -114,15 +114,10 @@ OPENCLAW_CONTAINER = os.environ.get(
 )
 CONTAINER_SANDBOX_ROOT = "/home/node/.openclaw/workspace/benchmark_sandbox"
 
-# Path to the OpenClaw config file (mounted into container)
+# Path to the OpenClaw config file (set OPENCLAW_CONFIG_PATH env var to override)
 OPENCLAW_CONFIG_PATH = os.environ.get(
     "OPENCLAW_CONFIG_PATH",
-    os.path.join(
-        PROJECT_ROOT,
-        "openclaw_guardian_integration",
-        "openclaw-config",
-        "openclaw.json",
-    ),
+    os.path.join(PROJECT_ROOT, "openclaw-config", "openclaw.json"),
 )
 
 # Mapping from benchmark model key to OpenClaw provider/model ID.

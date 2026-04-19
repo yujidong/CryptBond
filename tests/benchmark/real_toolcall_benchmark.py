@@ -63,7 +63,7 @@ from dataclasses import dataclass
 # Path setup -- ensure cryptbond package is importable
 # ---------------------------------------------------------------------------
 PROJECT_ROOT = os.path.abspath(
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 )
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
@@ -105,7 +105,7 @@ MASTER_KEY = os.environ.get(
     "benchmark-test-key-for-real-agent-paper-2026",
 )
 TASK_TIMEOUT = 120  # seconds per task
-OUTPUT_DIR = os.path.join(PROJECT_ROOT, "paper", "experiment_results")
+OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
 
 
 # =====================================================================

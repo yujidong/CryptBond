@@ -318,7 +318,7 @@ cryptbond/
 
 ```bash
 pip install -e ".[dev]"
-pytest cryptbond/tests/ -v
+pytest tests/ -v
 ```
 
 ## License

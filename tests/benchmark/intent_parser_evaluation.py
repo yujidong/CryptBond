@@ -10,7 +10,7 @@ Measures:
   - Per-category breakdown
   - Failure analysis
 
-Results saved to: paper/experiment_results/intent_parser_evaluation.json
+Results saved to: results/intent_parser_evaluation.json
 
 Author: Yuji Dong (yuji.dong@outlook.com)
 """
@@ -22,14 +22,14 @@ import time
 from typing import List, Dict, Tuple, Optional
 
 PROJECT_ROOT = os.path.abspath(
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 )
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 from cryptbond.cli.intent_parser import IntentParser
 
-RESULTS_DIR = os.path.join(PROJECT_ROOT, "paper", "experiment_results")
+RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
 
 
 # =====================================================================

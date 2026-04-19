@@ -1,0 +1,52 @@
+# CryptBond + OpenClaw - Full Deployment
+#
+# Use this for a fresh deployment that includes both OpenClaw and CryptBond.
+# CryptBond Proxy sits between OpenClaw and the LLM API.
+#
+# Architecture:
+#   User → OpenClaw (port 18789) → CryptBond Proxy (port 8001) → LLM API
+#
+# Usage:
+#   1. Copy policy.example.json to policy.json and edit it
+#   2. Copy openclaw-config.example/ to openclaw-config/ and edit it
+#   3. Set CRYPTBOND_UPSTREAM to your real LLM API URL
+#   4. In openclaw-config/openclaw.json, set the provider baseUrl to
+#      http://cryptbond-proxy:8001/v1
+#   5. docker compose -f docker-compose.with-openclaw.yml up -d
+
+services:
+  cryptbond-proxy:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile.cryptbond
+    container_name: cryptbond-proxy
+    environment:
+      # REQUIRED: Set this to the real LLM API URL.
+      #   Ollama (local):     http://host.docker.internal:11434/v1
+      #   OpenAI-compatible:  https://api.example.com/v1
+      #   MiniMax:            https://api.minimaxi.com/anthropic
+      - CRYPTBOND_UPSTREAM=http://host.docker.internal:11434/v1
+    volumes:
+      - ./policy.json:/app/policy.json:ro
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+    networks:
+      - cryptbond-net
+
+  openclaw:
+    image: ghcr.io/openclaw/openclaw:latest
+    container_name: openclaw
+    volumes:
+      - ./openclaw-config:/root/.openclaw
+    ports:
+      - "18789:18789"
+    depends_on:
+      - cryptbond-proxy
+    restart: unless-stopped
+    networks:
+      - cryptbond-net
+
+networks:
+  cryptbond-net:
+    driver: bridge

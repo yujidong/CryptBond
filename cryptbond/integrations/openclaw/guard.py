@@ -138,6 +138,29 @@ class OpenClawGuard:
             self.current_intent
         )
 
+    def block_unauthorized(self, resource: str, operation: str) -> None:
+        """
+        Verify an operation and raise AccessDeniedError if unauthorized.
+
+        This is the primary integration method — wrap agent tool calls
+        with this to enforce access control.
+
+        Args:
+            resource: The resource being accessed
+            operation: The operation being performed
+
+        Raises:
+            AccessDeniedError: If the operation is not authorized
+        """
+        from cryptbond.core.exceptions import AccessDeniedError
+
+        if not self.verify(resource, operation):
+            raise AccessDeniedError(
+                resource=resource,
+                operation=operation,
+                reason=f"Operation '{operation}' on '{resource}' not authorized by current token"
+            )
+
     def stop(self):
         """Stop protection and revoke tokens."""
         if self.current_token:

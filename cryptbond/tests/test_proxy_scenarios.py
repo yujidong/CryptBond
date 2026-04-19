@@ -1,14 +1,14 @@
 """
 CryptBond Proxy Helper Function Tests
 
-Tests the helper functions extracted from the CryptBond Proxy service that
+Tests the helper functions from the CryptBond Proxy that
 handle SSE parsing, file operation detection, and denial event generation.
 These are pure functions that do not require Flask to be running.
 
 Functions under test:
-    - _extract_tool_calls(chunk_str)
-    - _parse_file_operation(tool_name, arguments)
-    - _create_denial_sse(tool_call_id, resource, operation)
+    - extract_tool_calls(chunk_str)
+    - parse_file_operation(tool_name, arguments)
+    - create_denial_sse(tool_call_id, resource, operation)
 """
 
 import json
@@ -17,23 +17,11 @@ import sys
 
 import pytest
 
-# ---------------------------------------------------------------------------
-# Path setup so that cryptbond_proxy can be imported.
-# ---------------------------------------------------------------------------
-sys.path.insert(
-    0,
-    os.path.abspath(
-        os.path.join(
-            os.path.dirname(__file__),
-            "..",
-            "..",
-            "openclaw_cryptbond_integration",
-            "cryptbond_proxy",
-        )
-    ),
+from cryptbond.proxy.helpers import (
+    extract_tool_calls as _extract_tool_calls,
+    parse_file_operation as _parse_file_operation,
+    create_denial_sse as _create_denial_sse,
 )
-
-from cryptbond_proxy import _extract_tool_calls, _parse_file_operation, _create_denial_sse  # noqa: E402
 
 
 # ===================================================================
@@ -226,21 +214,19 @@ class TestParseFileOperation:
         result = _parse_file_operation("stat", '{"path": "/etc/hosts"}')
         assert result == {"path": "/etc/hosts", "operation": "read"}
 
-    # -- Documenting the 'file' keyword ambiguity --
+    # -- Documenting the 'file' keyword ambiguity (now fixed) --
 
-    def test_write_file_matches_read_due_to_file_substring(self):
-        """Because 'file' is a read keyword and is a substring of
-        'write_file', the operation resolves to 'read' rather than
-        'write'.  This test documents the known ambiguity."""
+    def test_write_file_correctly_resolved(self):
+        """'write_file' is a known tool name and resolves to 'write',
+        not 'read' (the old keyword-based matching had this bug)."""
         result = _parse_file_operation("write_file", '{"path": "/tmp/output"}')
-        # 'file' matches in the read pass before 'write' is checked
-        assert result["operation"] == "read"
+        assert result["operation"] == "write"
 
-    def test_delete_file_matches_read_due_to_file_substring(self):
-        """Because 'file' is a read keyword and is a substring of
-        'delete_file', the operation resolves to 'read'."""
+    def test_delete_file_correctly_resolved(self):
+        """'delete_file' is a known tool name and resolves to 'delete',
+        not 'read' (the old keyword-based matching had this bug)."""
         result = _parse_file_operation("delete_file", '{"path": "/tmp/old"}')
-        assert result["operation"] == "read"
+        assert result["operation"] == "delete"
 
     # -- Additional keyword/argument combinations --
 

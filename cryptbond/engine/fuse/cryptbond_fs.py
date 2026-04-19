@@ -19,7 +19,7 @@ from pathlib import Path
 try:
     from fuse import FUSE, FuseOSError, Operations
     FUSE_AVAILABLE = True
-except ImportError:
+except (ImportError, OSError):
     FUSE_AVAILABLE = False
     Operations = object
     FuseOSError = OSError

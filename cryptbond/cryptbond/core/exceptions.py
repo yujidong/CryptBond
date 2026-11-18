@@ -55,6 +55,11 @@ class CryptoError(CryptBondError):
     pass
 
 
+class ScopeCeilingError(CryptBondError):
+    """Raised when a requested scope falls outside the organizational ceiling."""
+    pass
+
+
 class ReplayAttackError(CryptBondError):
     """Raised when a replay attack is detected."""
     pass

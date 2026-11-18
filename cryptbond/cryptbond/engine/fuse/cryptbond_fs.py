@@ -411,8 +411,21 @@ class CryptBondFS(Operations):
         return dirents
 
     def open(self, path, flags):
-        """Open a file."""
-        if not self._verify_permission(path, 'read'):
+        """Open a file.
+
+        The permission follows the access mode.  Checking read unconditionally, as
+        an earlier version did, makes a write-only token unusable: open is refused
+        before write is ever reached, so every legitimate write is denied.
+        """
+        access = flags & os.O_ACCMODE
+        if access == os.O_WRONLY:
+            allowed = self._verify_permission(path, 'write')
+        elif access == os.O_RDWR:
+            allowed = (self._verify_permission(path, 'write') and
+                       self._verify_permission(path, 'read'))
+        else:
+            allowed = self._verify_permission(path, 'read')
+        if not allowed:
             raise FuseOSError(errno.EACCES)
 
         real_path = self._real_path(path)

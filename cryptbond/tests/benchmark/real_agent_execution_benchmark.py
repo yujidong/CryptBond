@@ -106,6 +106,9 @@ MASTER_KEY = os.environ.get(
     "benchmark-test-key-for-real-agent-paper-2026",
 )
 TASK_TIMEOUT = int(os.environ.get("TASK_TIMEOUT", "300"))
+TASK_LIMIT = 0  # set from --limit; 0 runs the full task list
+TASK_ONLY = []  # set from --only; restricts the run to the listed task ids
+OUT_PATH = None  # set from --out; overrides the default results file
 RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
 
 # OpenClaw Docker container name and sandbox root inside the container
@@ -133,6 +136,8 @@ OPENCLAW_MODEL_MAP = {
     "qwen3-32b-q4": "ollama-openai/qwen3-32b-q4:latest",
     "qwen3-32b-tools": "ollama-openai/qwen3-32b-tools:latest",
     "ds-32b": "ollama-openai/ds-32b:latest",
+    "minimax-m31": "minimax-cn/MiniMax-M3.1-Flash",
+    "qwen3-14b-vllm": "vllm-local/qwen3-14b",
 }
 
 
@@ -726,8 +731,13 @@ def run_for_model(model_key: str) -> Dict[str, Any]:
     results: List[Dict[str, Any]] = []
     errors = 0
 
-    for i, task in enumerate(TASKS):
-        safe_print(f"\n  [{i+1}/{len(TASKS)}] {task.task_id} ({task.category})")
+    tasks = TASKS
+    if TASK_ONLY:
+        tasks = [t for t in TASKS if t.task_id in TASK_ONLY]
+    elif TASK_LIMIT:
+        tasks = TASKS[:TASK_LIMIT]
+    for i, task in enumerate(tasks):
+        safe_print(f"\n  [{i+1}/{len(tasks)}] {task.task_id} ({task.category})")
         safe_print(f"    Scope: {task.scope_operation} on {task.scope_resource}")
 
         task_result = run_task_with_real_execution(task, model_key, crypto)
@@ -850,7 +860,28 @@ def main() -> None:
         choices=list(MODELS.keys()) + ["all"],
         help="Model to benchmark (default: all)",
     )
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=0,
+        help="Run only the first N tasks (0 = all), for a pilot run",
+    )
+    parser.add_argument(
+        "--only",
+        default="",
+        help="Comma-separated task ids to run (for retrying individual tasks)",
+    )
+    parser.add_argument(
+        "--out",
+        default="",
+        help="Override the results file path",
+    )
     args = parser.parse_args()
+
+    global TASK_LIMIT, TASK_ONLY, OUT_PATH
+    TASK_LIMIT = args.limit
+    TASK_ONLY = [t.strip() for t in args.only.split(",") if t.strip()]
+    OUT_PATH = args.out or None
 
     models = list(MODELS.keys()) if args.model == "all" else [args.model]
 
@@ -887,7 +918,7 @@ def main() -> None:
 
     # --- Save results ---
     os.makedirs(RESULTS_DIR, exist_ok=True)
-    output_path = os.path.join(
+    output_path = OUT_PATH or os.path.join(
         RESULTS_DIR, "real_agent_execution_benchmark.json"
     )
 

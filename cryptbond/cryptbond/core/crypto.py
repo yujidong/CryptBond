@@ -13,6 +13,7 @@ Security Guarantees:
 
 import hmac
 import hashlib
+import fnmatch
 import os
 import re
 import time
@@ -26,7 +27,8 @@ from .exceptions import (
     TokenInvalidError,
     AccessDeniedError,
     SignatureVerificationError,
-    CryptoError
+    CryptoError,
+    ScopeCeilingError
 )
 
 
@@ -38,6 +40,7 @@ class IntentBoundCrypto:
         - Credentials are cryptographically bound to intents, not simple permission lists
         - Users can self-issue credentials without administrator intervention
         - Tamper-proof, session-bound, and prevents privilege escalation
+        - An optional organizational ceiling bounds what any user may be issued
     """
 
     def __init__(self, master_key: bytes):
@@ -53,6 +56,32 @@ class IntentBoundCrypto:
         if len(master_key) < 32:
             raise CryptoError("Master key must be at least 32 bytes")
         self.master_key = master_key
+        self._ceiling = None  # None: no organizational ceiling configured
+
+    def set_ceiling(self, rules):
+        """Install an organizational ceiling as a list of (pattern, operation) rules.
+
+        Issuance is refused when the requested scope falls outside every rule, so the
+        effective authority of any user is the intersection of the stated intent and
+        the administrator's policy.  Pass None to remove the ceiling.
+        """
+        if rules is not None:
+            rules = [(str(pattern), str(op)) for pattern, op in rules]
+        self._ceiling = rules
+
+    def clear_ceiling(self):
+        self._ceiling = None
+
+    def ceiling_allows(self, intent) -> bool:
+        """True when the intent is inside the configured ceiling (or none is set)."""
+        if self._ceiling is None:
+            return True
+        for pattern, operation in self._ceiling:
+            if operation not in ("*", intent.operation):
+                continue
+            if self._resource_matches(intent.resource, pattern):
+                return True
+        return False
 
     @staticmethod
     def _build_message(resource: str, operation: str, intent_hash: str,
@@ -124,6 +153,11 @@ class IntentBoundCrypto:
                 ttl: validity_period
             }
         """
+        if not self.ceiling_allows(intent):
+            raise ScopeCeilingError(
+                f"Scope {intent.operation} on {intent.resource} is outside the organizational ceiling"
+            )
+
         # Use provided session_id, fall back to intent.session_id, or generate new one
         if session_id is None:
             session_id = intent.session_id if intent.session_id else secrets.token_hex(16)
@@ -282,6 +316,10 @@ class IntentBoundCrypto:
         - '**' matches any characters including path separators (recursive)
         - '/path/**' matches both /path and /path/subtree (parent + descendants)
         - Path traversal (..) is resolved via normpath before matching
+        - Hidden entries are part of the subtree: '/dir/**' covers '/dir/.git/config'
+          and '/dir/.gitignore'.  The scope names a directory tree, and everything
+          inside that tree is authorised; this keeps git and other tools usable
+          inside an authorised workspace.
 
         Args:
             resource: Actual resource path

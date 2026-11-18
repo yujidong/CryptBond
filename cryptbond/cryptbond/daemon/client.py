@@ -125,6 +125,25 @@ class CryptBondDaemonClient:
 
         return response.allowed, response.reason or ""
 
+    def revoke(self, token: Token) -> bool:
+        """Revoke a token at the daemon before its expiry.
+
+        Args:
+            token: The token to revoke.
+
+        Returns:
+            True when the daemon records the revocation.
+
+        Raises:
+            RuntimeError: If the daemon returns an error.
+        """
+        request = DaemonRequest(op="revoke", token=token.to_dict(),
+                                session_id=token.session_id)
+        response = self._request(request)
+        if not response.success:
+            raise RuntimeError(f"Daemon revoke failed: {response.error}")
+        return True
+
     def health(self) -> bool:
         """
         Check if the daemon is running.

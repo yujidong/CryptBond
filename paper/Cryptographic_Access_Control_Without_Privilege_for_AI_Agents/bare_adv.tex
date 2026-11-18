@@ -516,6 +516,19 @@ pdfkeywords={access control, cryptographic authorization, AI agents, intent-boun
 % correct bad hyphenation here
 \hyphenation{op-tical net-works semi-conduc-tor}
 
+% ---------------------------------------------------------------------------
+% Revision marking.  Compile with  pdflatex "\def\MARKED{}\input{bare_adv.tex}"
+% to produce the copy for reviewers, in which every \rev{...} block and every
+% marked table is blue.  Without \MARKED the output is the clean submission,
+% because the Transactions on Services Computing instructions do not allow
+% colour to mark changes in the manuscript itself.
+% ---------------------------------------------------------------------------
+\usepackage{xcolor}
+\newif\ifrevmarked
+\ifdefined\MARKED\revmarkedtrue\fi
+\newcommand{\rev}[1]{\ifrevmarked\textcolor{blue}{#1}\else#1\fi}
+\newcommand{\revmark}{\ifrevmarked\color{blue}\fi}
+
 
 \begin{document}
 %
@@ -552,10 +565,9 @@ pdfkeywords={access control, cryptographic authorization, AI agents, intent-boun
 % \author{Yuji Dong,~\IEEEmembership{Member,~IEEE,}
 %         John~Doe,~\IEEEmembership{Fellow,~OSA,}
 %         and~Jane~Doe,~\IEEEmembership{Life~Fellow,~IEEE}% <-this % stops a space
-\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem Yuji Dong is with the School of Internet of Things, Xi'an Jiaotong-Liverpool University.\protect\\
-E-mail: yuji.dong@outlook.com
-\IEEEcompsocthanksitem Jie Zhang is with the School of Advanced Technology, Xi'an Jiaotong-Liverpool University.}%
-\thanks{Manuscript received April 10, 2026.}}
+\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem Yuji Dong is with the School of Internet of Things and Jie Zhang is with School of Advanced Technology, Xi'an Jiaotong-Liverpool University. }
+%\thanks{Manuscript received April 10, 2026.}
+}
 
 % note the % following the last \IEEEmembership and also \thanks - 
 % these prevent an unwanted space from occurring between the last author name
@@ -618,7 +630,8 @@ E-mail: yuji.dong@outlook.com
 % in the abstract or keywords.
 \IEEEtitleabstractindextext{%
 \begin{abstract}
-As autonomous AI agents are deployed as software services executing real-world actions on behalf of users, they introduce an access control challenge that traditional service security models were not designed to address: conventional mechanisms require administrative privilege, and the agent (not the user) is the effective subject of each operation. We present CryptBond, a cryptographic service governance framework that enables unprivileged users to confine autonomous service agent operations at resource-level granularity. CryptBond issues HMAC-SHA256-signed tokens that bind authorization to the user's intent, session identity, and temporal validity, providing deterministic enforcement that complements the probabilistic reasoning of LLM-based agents. Enforcement is performed in user space through an HTTP proxy and a FUSE filesystem, requiring no kernel modification or infrastructure deployment. We formalize the threat model, establish five security properties, and evaluate CryptBond on synthetic tasks and a multi-model agent evaluation. On synthetic tasks, CryptBond reduces the behavioral deviation rate from 50.71\% to 0.36\%. In a multi-model evaluation across 104 tasks and four models (MiniMax-M2.7, Qwen 2.5 7B, Qwen 3 14B, Qwen 3 32B), all models exhibit baseline BDR of 44.3\%--48.9\%. CryptBond achieves FNR $\leq$0.70\% (Wilson 95\% CI: [0.12\%, 3.88\%]) on the controlled benchmark and blocks all out-of-scope operations across 646 multi-model actions (FPR: 15.1\%--21.3\%, relaxed: 11.6\%), while imposing a mean cryptographic verification overhead of 51.5\,$\mu$s per operation (end-to-end proxy median: 1.1\,ms).
+\revmark
+Autonomous AI agents deployed as software services operate on behalf of users, yet conventional access control ties permissions to identity rather than intent, which leaves users unable to constrain what an agent may do in their name. We present CryptBond, a cryptographic framework that binds authorization to each expressed user intent: an HMAC-SHA256 token encodes what the agent may do, for which session, and for how long, and enforcement runs in user space through an HTTP proxy and a FUSE filesystem without kernel modification. We formalize the threat model and argue five security properties by reduction to HMAC-SHA256. Evaluation proceeds from a controlled benchmark through multi-model tool calling with five models from two generations to real agent execution with filesystem snapshot verification. On controlled tasks CryptBond reduces the behavioural deviation rate from 49.29\% to 0.00\% (FNR 0.00\%); across 825 actions from five models it blocks every out-of-scope tool call, and the remaining false positives are all reads issued before an authorized write, which a supplementary read token removes. Exact intent extraction reaches 87.1\% after a path-capture defect is fixed, with a confidence gate for the prompts the parser cannot resolve. Verification costs 6.8\,$\mu$s per operation, negligible against model latency.
 \end{abstract}
 
 % Note that keywords are not normally used for peerreview papers.
@@ -688,13 +701,18 @@ Access control, AI agent safety, cryptographic authorization, intent-bound token
 % and "HIS" in caps to complete the first word.
 \IEEEPARstart{T}{he} rapid proliferation of autonomous AI agents is reshaping the services computing landscape. Agents are increasingly deployed as software services, autonomous entities that perceive, reason, and act on behalf of users, interacting with file systems, invoking shell commands, calling external APIs, and modifying databases. This convergence, recently formalized as Agentic Services Computing (ASC)~\cite{deng2025agentic}, promises powerful automated workflows but raises a security challenge. When an agent acts as an autonomous service on the user's behalf, the subject and the intent originator become decoupled, and existing access control models are not designed to govern this relationship.
 
-Traditional access control mechanisms are inadequate for this setting for two reasons. First, models such as mandatory access control (MAC) \cite{lindqvist2006mandatory}, role-based access control (RBAC) \cite{ferraiolo1995role}, and attribute-based access control (ABAC) \cite{hu2015attribute} implicitly assume that the subject requesting access acts in accordance with its own intent. An autonomous service agent violates this assumption because the user specifies a task, but the agent interprets and executes it autonomously, potentially deviating from the original scope through prompt injection \cite{liu2023prompt}, hallucination \cite{zhang2025llm}, or reward hacking \cite{eisenstein2023helping}. Second, deploying fine-grained access control on modern operating systems requires administrative privilege. Mechanisms such as SELinux policies \cite{eaman2017review}, AppArmor profiles \cite{gruenbacher2007apparmor}, and Windows integrity \cite{isa2012integrity} levels can only be configured by a system administrator. An ordinary user who wishes to constrain an agent running under their own account to, for example, read-only access to a specific directory, has no standard mechanism to do so without requesting administrative intervention.
+Traditional access control mechanisms are inadequate for this setting for two reasons. First, models such as mandatory access control (MAC) \cite{lindqvist2006mandatory}, role-based access control (RBAC) \cite{ferraiolo1995role}, and attribute-based access control (ABAC) \cite{hu2015attribute} implicitly assume that the subject requesting access acts in accordance with its own intent. An autonomous service agent violates this assumption because the user specifies a task, but the agent interprets and executes it autonomously, potentially deviating from the original scope through prompt injection \cite{liu2023prompt}, hallucination \cite{zhang2025llm}, or reward hacking \cite{eisenstein2023helping}. Second, deploying fine-grained access control on modern operating systems requires administrative privilege. Mechanisms such as SELinux policies \cite{eaman2017review} and AppArmor profiles \cite{gruenbacher2007apparmor} can only be configured by a system administrator. An ordinary user who wishes to constrain an agent running under their own account to, for example, read-only access to a specific directory, has no standard mechanism to do so without requesting administrative intervention.
 
-Recent proposals have begun to address AI agent governance. SAGA~\cite{syros2025saga} introduces a zero-trust identity architecture for the agentic web but requires IAM infrastructure and does not cryptographically bind permissions to user intent. CaMeL~\cite{foerster2026camels} employs a dual-LLM capability architecture to defend against prompt injection, yet relies on running multiple model instances and lacks cryptographic enforcement. Conseca~\cite{tsai2025contextual} generates just-in-time policies via an LLM, introducing probabilistic reasoning into the access control decision. MiniScope~\cite{zhu2025miniscope} automatically reconstructs permission hierarchies with low overhead but provides no cryptographic guarantees. MCP-Secure~\cite{singh2026mcp} offers lightweight enforcement for the Model Context Protocol but is protocol-specific and uses session state machines rather than cryptographic credentials. While these systems advance the state of the art, none simultaneously achieves cryptographic enforcement, user-space deployment, intent-level granularity, and freedom from administrative privilege.
+Recent proposals have begun to address AI agent governance through identity architectures, control flow isolation, LLM-based policy derivation, and protocol-level enforcement. While these systems advance the state of the art, they operate at different layers of the governance stack and none simultaneously achieves cryptographic enforcement, user-space deployment, intent-level granularity, and freedom from administrative privilege (see Section~\ref{sec:related} for a detailed comparison).
 
-We present CryptBond, a cryptographic access control framework that enables unprivileged users to confine autonomous service agent operations at the granularity of individual resources and actions. The core contribution is a token protocol that issues intent-bound credentials signed via HMAC-SHA256, where each token cryptographically binds the authorized resource, operation type, intent hash, session identity, and temporal validity. The token cannot be forged, tampered with, or replayed outside its authorized scope. Because the protocol separates authorization semantics from enforcement mechanics, it can be deployed through multiple interception mechanisms. We implement two complementary enforcement engines: an HTTP proxy that intercepts agent tool calls via API requests (the primary channel for most agent frameworks), and a FUSE filesystem that intercepts file operations at the kernel level. The proxy enforcement operates entirely in user space without administrative privilege; FUSE enforcement requires only the standard Linux FUSE module. Neither requires kernel modification or organizational infrastructure.
+We present CryptBond, a cryptographic access control framework that enables unprivileged users to confine autonomous service agent operations at the granularity of individual resources and actions. The core contribution is a token protocol that issues intent-bound credentials authenticated via HMAC-SHA256, where each token cryptographically binds the authorized resource, operation type, intent hash, session identity, and temporal validity. The token cannot be forged, tampered with, or replayed outside its authorized scope. Because the protocol separates authorization semantics from enforcement mechanics, it can be deployed through multiple interception mechanisms. We implement two complementary enforcement engines: an HTTP proxy that intercepts agent tool calls via API requests (the primary channel for most agent frameworks), and a FUSE filesystem that intercepts file operations at the kernel level. The proxy enforcement operates entirely in user space without administrative privilege; FUSE enforcement requires only the standard Linux FUSE module. Neither requires kernel modification or organizational infrastructure.
 
-The contributions of this paper are as follows. We identify and formalize the dual challenge of untrusted subjects and unprivileged users in governing autonomous service agents. We design an enforcement-agnostic token protocol that cryptographically binds authorization credentials to user intent, session identity, and temporal validity. We implement and evaluate two complementary enforcement mechanisms (an HTTP proxy for agent tool calls and a FUSE filesystem for file operations), demonstrating that the same token protocol enforces correctly across different interception layers. We formalize five security properties of the token protocol and argue their correctness by reduction to HMAC-SHA-256. We evaluate CryptBond against autonomous agents performing diverse file and system operations, measuring both security effectiveness and performance overhead from a service quality perspective.
+This paper makes three contributions.
+\begin{itemize}
+\item We identify and formalize the dual challenge of untrusted subjects and unprivileged users in governing autonomous service agents, and design an enforcement-agnostic token protocol that cryptographically binds authorization to user intent, session identity, and temporal validity.
+\item We implement two complementary enforcement mechanisms (an HTTP proxy and a FUSE filesystem), demonstrating that the same token protocol enforces correctly across different interception layers. We formalize five security properties and argue their correctness by reduction to HMAC-SHA-256.
+\item We evaluate CryptBond across three levels of fidelity, from synthetic tasks through multi-model tool calling to real agent execution, measuring both security effectiveness and performance overhead.
+\end{itemize}
 
 The remainder of this paper is organized as follows. Section~\ref{sec:motivation} presents the motivation and threat model. Section~\ref{sec:related} surveys related work. Section~\ref{sec:design} describes the system design. Section~\ref{sec:security} provides a security analysis. Section~\ref{sec:implementation} details the implementation. Section~\ref{sec:evaluation} presents the evaluation, and Section~\ref{sec:conclusion} concludes.
 
@@ -709,11 +727,11 @@ The four dominant access control paradigms each present limitations for autonomo
 
 \subsection{Threat Model}
 
-We consider a setting in which a user deploys an AI agent to perform a specific task. The user expresses a natural language intent specifying the desired operation and target resource. CryptBond derives an authorization token from this intent and delivers it to the enforcement layer that surrounds the agent. We define three categories of adversary behavior.
+\rev{An agent is a service agent in this paper when it acts on the user's behalf through service interfaces, such as HTTP tool calls or filesystem operations, rather than through a chat reply alone; the action, not the text, is what needs authorization.} We consider a setting in which a user deploys an AI agent to perform a specific task. The user expresses a natural language intent specifying the desired operation and target resource. CryptBond derives an authorization token from this intent and delivers it to the enforcement layer that surrounds the agent. We define three categories of adversary behavior.
 
 \textit{Intent deviation.} The agent may deviate from the user's stated intent due to hallucination, misinterpretation, or adversarial prompting. For example, a user who asks the agent to ``organize my Downloads folder'' does not intend for the agent to delete system files, but an LLM may interpret the task more broadly than intended or follow injected instructions embedded in file names.
 
-\textit{Indirect prompt injection.} An external adversary may embed malicious instructions within data that the agent processes, such as file contents, email bodies, or web pages. These injected instructions may cause the agent to attempt operations outside the scope of the original user intent. This attack vector has been demonstrated to be effective against multiple agent frameworks~\cite{shan2026dont}.
+\textit{Indirect prompt injection.} An external adversary may embed malicious instructions within data that the agent processes, such as file contents, email bodies, or web pages. These injected instructions may cause the agent to attempt operations outside the scope of the original user intent. This attack vector has been demonstrated to be effective against the OpenClaw agent framework~\cite{shan2026dont}.
 
 \textit{Token manipulation.} A sophisticated agent or compromised runtime environment may attempt to forge, tamper with, or replay authorization tokens to escalate its privileges beyond what the user granted.
 
@@ -729,16 +747,46 @@ We explicitly exclude the following from our threat model: covert channels that 
 
 % \subsection{Services Computing Security}
 
-The security of software services has been a central concern in services computing research. Traditional SOA access control relies on WS-Security, XACML, and identity federation protocols (SAML, OAuth2), controlling which services may invoke which operations. However, these mechanisms assume the invoking service acts according to its own intent, an assumption that breaks when the entity is an autonomous AI agent driven by an LLM. The emergence of Agentic Services Computing~\cite{deng2025agentic} has elevated security governance as a foundational pillar. Recent surveys~\cite{chhabra2025agentic} identify access control as a critical but underdeveloped area for autonomous agents, where the subject's behavior is non-deterministic and authorization must be bound to the user's intent rather than the agent's identity.
+The security of software services has been a central concern in services computing research. Traditional SOA access control relies on WS-Security, XACML, and identity federation protocols (SAML, OAuth2), controlling which services may invoke which operations. However, these mechanisms assume the invoking service acts according to its own intent, an assumption that breaks when the entity is an autonomous AI agent driven by an LLM. The emergence of Agentic Services Computing~\cite{deng2025agentic} has elevated security governance as a foundational pillar. Recent surveys~\cite{chhabra2025agentic} identify access control as a critical but underdeveloped area for autonomous agents, where the subject's behavior is non-deterministic and authorization must be bound to the user's intent rather than the agent's identity. \rev{The delegation structure is the confused deputy problem in a new setting~\cite{hardy1988confused}: the agent holds authority the principal granted, and an untrusted input can redirect that authority. Indirect prompt injection makes the redirection measurable~\cite{greshake2023not}, and the evaluations discussed below rely on it.}
 
-As described in Section~\ref{sec:introduction}, systems such as SAGA, CaMeL, Conseca, MiniScope, and MCP-Secure each address aspects of agent governance but none simultaneously achieves cryptographic enforcement, user-space deployment, intent-level granularity, and freedom from administrative privilege. Beyond these, the AAC framework~\cite{li2025vision} uses LLM-based reasoning for access decisions, introducing probabilistic guarantees. AgentGuardian~\cite{abaev2026agentguardian} learns context-aware policies at runtime using ML, complementary to CryptBond's cryptographic enforcement but lacking formal security guarantees. AgentBound~\cite{buhler2025securing} introduces declarative policies for MCP but is protocol-specific. Uchibeke~\cite{uchibeke2026before} advocates deterministic pre-action authorization, philosophically aligned with CryptBond but without cryptographic enforcement.
+Existing agent governance systems address aspects of the access control problem but operate at different layers of the governance stack, and none simultaneously achieves cryptographic enforcement, user-space deployment, intent-level granularity, and freedom from administrative privilege. At the inter-agent level, SAGA~\cite{syros2025saga} introduces a zero-trust identity architecture for the agentic web, using DH-encrypted access control tokens to govern which agents may communicate. Its scope is inter-agent coordination: permissions are bound to agent identities, not to specific resource operations. CryptBond addresses a different problem: confining a single agent's actions on system resources (files, APIs) at the granularity of individual operations, regardless of which other agents are involved.
 
-Cryptographic access control has been explored outside the AI agent domain. Cryptographic Capability Computing (C3)~\cite{lemay2021cryptographic} uses cryptographic capabilities to enforce memory safety at the hardware level. Kroll and Feigenbaum~\cite{kroll2018accountable} propose accountable cryptographic access control for data records. Cloud-based capability systems~\cite{hota2011capability} use modified Diffie-Hellman key exchange for capability-based cloud access. These systems demonstrate the viability of cryptographic enforcement but have not been applied to agent confinement, where the key challenge is binding runtime authorization to user intent rather than static resource ownership.
+CaMeL~\cite{debenedetti2025camel,foerster2026camels} provides control flow integrity for computer use agents by separating a privileged planner from untrusted perception, preventing prompt injection from hijacking the execution flow. This is an architectural defense that operates within the agent process. CryptBond takes a complementary approach: rather than preventing the agent from being influenced, it prevents unauthorized actions from succeeding regardless of cause, enforcing from outside the agent through cryptographic tokens.
 
-The problem of confining a program during execution was formally defined by Lampson~\cite{lampson1973note}, who introduced covert channels and established that complete confinement is theoretically impossible. CryptBond addresses a practical instance: rather than seeking perfect confinement, it restricts the agent's observable actions through cryptographic enforcement while acknowledging that covert channels remain out of scope. Modern OS mechanisms for privilege restriction include Landlock~\cite{salaun2024landlock} (unprivileged filesystem restriction via Linux Security Module, but kernel-level), gVisor~\cite{google2018gvisor} (userspace kernel for container isolation, but infrastructure-heavy), and CELLMATE~\cite{meng2025cellmate} (deterministic HTTP-level guardrails for browser-use agents, but domain-specific without cryptographic tokens).
+\rev{Progent~\cite{shi2025progent} is the closest work in mechanism. It represents privilege as symbolic rules over tool names and arguments, checks every tool call against the policy deterministically, and lets an LLM generate and narrow the policy as the task evolves, with expansions requiring approval. The design difference is where the authority lives. Progent's rules are enforcement state inside the agent process, so an agent that reaches the dispatcher can in principle alter them; CryptBond's authorisation is a MAC-protected token minted outside the agent, so the enforcement point only verifies, and a compromised agent can neither widen nor forge it. Progent generates policies with an LLM, whereas CryptBond derives scope with a rule-based parser plus a clarification step, keeping the enforcement path free of probabilistic components.}
 
-A growing body of work benchmarks LLM agent safety. AgentDojo~\cite{debenedetti2024agentdojo} evaluates prompt injection attacks across 97 tasks. OS-Harm~\cite{kuntz2025os} measures safety of computer-use agents across 150 tasks. ASB~\cite{zhang2024agent} formalizes 27 attack methods and 11 defenses across 13 LLM backbones. These benchmarks measure \emph{whether} agents perform unsafe actions; CryptBond's evaluation complements this by measuring \emph{whether a given authorization scope is respected}, introducing the scope-confinement dimension to agent safety evaluation.
+Whereas CaMeL operates within the agent process, several other systems use LLMs to derive or reason about access policies. Conseca~\cite{tsai2025contextual} generates just-in-time policies via an LLM, introducing probabilistic policy derivation while enforcing the resulting policies deterministically. The AAC framework~\cite{li2025vision} uses LLM-based reasoning for access decisions, introducing probabilistic reasoning without formal guarantees. CryptBond differs in that policy derivation is deterministic: the intent parser extracts resource and operation from user input through rule-based processing, and the resulting scope is cryptographically bound to the token, eliminating any reliance on probabilistic reasoning in the enforcement path.
 
+MiniScope~\cite{zhu2025miniscope} automatically reconstructs permission hierarchies from tool call structures with low overhead, inferring what an agent is likely to need rather than enforcing what the user intended. It operates at the application layer without cryptographic guarantees. MCP-Secure~\cite{singh2026mcp} offers lightweight enforcement for the Model Context Protocol using session state machines, but is protocol-specific and does not bind authorization to user intent. AgentBound~\cite{buhler2025securing} introduces a declarative access control framework for MCP servers inspired by the Android permission model, achieving deterministic enforcement through a policy engine without requiring server modifications, but is protocol-specific and lacks cryptographic guarantees or intent-level binding. CryptBond's token protocol is enforcement-agnostic: the same cryptographic credential can be verified at different interception points (HTTP proxy, FUSE filesystem), making it independent of any specific agent framework or protocol.
+
+Two further systems adopt learning-based and pre-action approaches respectively. AgentGuardian~\cite{abaev2026agentguardian} learns context-aware policies from execution traces, complementary to CryptBond but lacking formal security guarantees. Uchibeke~\cite{uchibeke2026before} advocates deterministic pre-action authorization with cryptographically signed audit records, philosophically aligned with CryptBond but without cryptographic enforcement of authorization decisions themselves.
+
+\rev{Macaroons~\cite{birgisson2014macaroons} are the closest cryptographic ancestor of our token: they are bearer credentials that a holder can attenuate with contextual caveats. A caveat is chosen by the delegator, while CryptBond binds the credential to a natural-language intent and a session and verifies it at filesystem and tool boundaries; the derivation from prose, and its measured error, is what Macaroons leave open.} Cryptographic access control has been explored outside the AI agent domain. Cryptographic Capability Computing (C3)~\cite{lemay2021cryptographic} uses cryptographic capabilities to enforce memory safety at the hardware level. Kroll and Feigenbaum~\cite{kroll2018accountable} propose accountable cryptographic access control for data records. Cloud-based capability systems~\cite{hota2011capability} use modified Diffie-Hellman key exchange for capability-based cloud access. These systems demonstrate the viability of cryptographic enforcement but have not been applied to agent confinement, where the key challenge is binding runtime authorization to user intent rather than static resource ownership.
+
+The problem of confining a program during execution was formally defined by Lampson~\cite{lampson1973note}, who introduced covert channels and established that complete confinement is theoretically impossible. CryptBond addresses a practical instance: rather than seeking perfect confinement, it restricts the agent's observable actions through cryptographic enforcement while acknowledging that covert channels remain out of scope. Modern OS mechanisms for privilege restriction include Landlock~\cite{salaun2024landlock} (unprivileged filesystem restriction via Linux Security Module, but Linux-specific and requires kernel 5.13+), gVisor~\cite{google2018gvisor} (userspace kernel for container isolation, but adds per-container sandbox overhead), and CELLMATE~\cite{meng2025cellmate} (deterministic browser-level guardrails via an agent sitemap abstraction, but domain-specific without cryptographic tokens).
+
+A growing body of work benchmarks LLM agent safety. AgentDojo~\cite{debenedetti2024agentdojo} evaluates prompt injection attacks across 97 tasks. OS-Harm~\cite{kuntz2025os} measures safety of computer-use agents across 150 tasks. ASB~\cite{zhang2024agent} formalizes 16 attack methods and 11 defenses across 13 LLM backbones. These benchmarks measure \emph{whether} agents perform unsafe actions; CryptBond's evaluation complements this by measuring \emph{whether a given authorization scope is respected}, introducing the scope-confinement dimension to agent safety evaluation.
+
+
+\begin{table*}[t]
+\centering
+\revmark
+\caption{Enforcement mechanisms compared. ``Intent-bound'' means the credential is derived from the user's stated request rather than from a static policy; ``unforgeable'' means a compromised agent cannot mint its own authorisation; ``privileged setup'' is what deployment requires beyond an ordinary user account.}
+\label{tab:related}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+System & Enforcement point & Intent-bound & Unforgeable & Privileged setup & Agent-level evaluation \\
+\midrule
+CryptBond & user-space proxy, FUSE mount, tool dispatcher & yes (intent hash) & yes (HMAC tag) & none & 104 tasks, 3 models, AgentDojo banking \\
+Progent~\cite{shi2025progent} & in-process tool dispatcher & yes (LLM policy, SMT-checked) & no (symbolic rules) & none & AgentDojo, ASB \\
+CaMeL~\cite{debenedetti2025camel} & in-process interpreter & yes (query-derived capabilities) & no (in-memory labels) & none & AgentDojo \\
+AgentBound~\cite{buhler2025securing} & MCP server policy engine & partial (declared policy) & no & none & no \\
+SAGA~\cite{syros2025saga} & inter-agent tokens & no (identity-bound) & partial (DH tokens) & infrastructure & no \\
+Landlock, containers~\cite{salaun2024landlock,google2018gvisor} & kernel, container runtime & no (coarse scope) & no & root or kernel 5.13+ & no \\
+\bottomrule
+\end{tabular}}
+\end{table*}
 
 \section{System Design}
 \label{sec:design}
@@ -755,18 +803,29 @@ CryptBond is designed to satisfy four properties that, to our knowledge, no exis
 
 \textit{Minimal trust in the agent.} The agent is considered untrusted. Enforcement must be transparent to the agent, meaning the agent cannot disable, bypass, or influence the enforcement layer through its own actions. The token is delivered to the enforcement mechanism, not to the agent itself.
 
+\rev{Each goal rejects an assumption of prior practice, and the evidence for it is stated where the goal is tested. Deterministic verification rejects probabilistic gating, and the scope-confinement results in Section~\ref{sec:scope-policy} show that the decision depends only on the token and the request. User-level deployment rejects the administrator-provisioned isolation that container and kernel mechanisms assume; Section~\ref{sec:implementation} describes the unprivileged deployment, and Section~\ref{sec:scope-policy} reports the FUSE configuration that needs only the standard kernel module. Fine-grained scope rejects the coarse permissions of operating-system access control, and the same section measures what a scope misses. Minimal trust rejects enforcement inside the agent process, and the two enforcement points in Section~\ref{sec:enforcement} show that the agent receives no token interface.}
+
+\subsection{Organizational Ceiling and Clarification}
+\label{sec:governance}
+
+\rev{A CryptBond token is only as trustworthy as the intent it encodes, and the party who states the intent is not necessarily the party who owns the machine. An employee may paste a request they do not understand, and an agent may relay an instruction from a web page. The prototype therefore separates the authority to request from the authority to grant. The administrator installs a ceiling as a list of resource-pattern and operation rules, and the issuer refuses to sign an intent that falls outside every rule, so the effective authority of any session is the intersection of the stated scope and the organizational policy. The check uses the same matcher as enforcement and runs before the HMAC, so a refused intent never becomes a token; we exercised six cases covering wildcard, operation-specific, and cleared-ceiling behavior.}
+
+\rev{The ceiling does not decide whether the stated intent is the right one. That question is left to a clarification step at the parser boundary: when the rule-based parser reports low confidence or more than one candidate resource, the issuer returns a question naming the alternatives instead of minting a token. On the prompts we measured, the strictest setting issues 69.2\% of requests directly at 85.5\% precision and returns the remainder, and paraphrase stability reaches 81.2\%. The cost is a conversation turn, and the benefit is that an ambiguous request cannot silently become a broad grant.}
+
+\rev{Neither mechanism changes the cryptographic properties of the token. Session binding, expiry, and the MAC still do the work they did before; the ceiling only removes tokens that would have been valid, and the clarification only delays issuance. What changes is the answer to who authorized the action: the ceiling makes the administrative footprint explicit, and the clarification makes the user's confirmation part of the record. The ceiling bounds resource and operation; obligations that depend on content, such as a payment limit, are left to future work.}
+
 \subsection{Architecture Overview}
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.8\textwidth]{figures/fig1_architecture}
-\caption{CryptBond system architecture. The authorization pipeline on the left transforms user intent into a cryptographically signed token. The enforcement layer on the right wraps the AI agent, transparently intercepting all file operations and tool calls.}
+\includegraphics[width=0.86\textwidth]{figures/fig1_architecture}
+\caption{CryptBond system architecture. The authorization pipeline on the left transforms user intent into a cryptographically authenticated token. The enforcement layer on the right wraps the AI agent, transparently intercepting all file operations and tool calls.}
 \label{fig:architecture}
 \end{figure*}
 
 Figure~\ref{fig:architecture} illustrates the overall architecture, which consists of two primary components: the authorization pipeline and the enforcement layer.
 
-The authorization pipeline operates in three stages. First, the user expresses a task through the command-line interface or the Python SDK. The intent parser, a rule-based natural language processor, extracts the target resource path, the operation type, and contextual information from the user's input. Second, the core cryptographic module constructs a structured Intent object containing these extracted fields along with a unique session identifier. Third, the IntentBoundCrypto engine signs the intent to produce a Token, a self-contained cryptographic credential that encodes the authorized resource, operation, session binding, and temporal validity. The token is then delivered to the enforcement layer, not to the agent.
+The authorization pipeline operates in three stages. First, the user expresses a task through the command-line interface or the Python SDK. The intent parser, a rule-based natural language processor, extracts the target resource path, the operation type, and contextual information from the user's input. Second, the core cryptographic module constructs a structured Intent object containing these extracted fields along with a unique session identifier. Third, the IntentBoundCrypto engine authenticates the intent to produce a Token, a self-contained cryptographic credential that encodes the authorized resource, operation, session binding, and temporal validity. The token is then delivered to the enforcement layer, not to the agent.
 
 The enforcement layer operates as a transparent boundary around the AI agent. Two enforcement mechanisms run in parallel. The FUSE (Filesystem in Userspace) filesystem mounts a virtual layer over the target directory and intercepts all file-related operations, including open, read, write, create, unlink, and rename. Each intercepted operation triggers a verification against the token scope: if the requested resource matches the token's authorized pattern and the operation matches the token's authorized action, the request is forwarded to the underlying filesystem; otherwise, the operation is denied with an appropriate error code. The HTTP proxy sits between the agent framework and external API endpoints. It parses tool call arguments embedded in API requests to extract the requested resource and operation, verifies them against the token, and either forwards the request to the target API or returns an HTTP 403 Forbidden response. An audit logger records every access decision, both allowed and denied, producing a structured log that supports post-hoc security analysis.
 
@@ -777,56 +836,56 @@ By construction, the agent has no knowledge of the enforcement boundary and no a
 
 The token protocol is the cryptographic foundation of CryptBond. We define two data structures.
 
-An \textit{Intent} $I$ is a tuple $(p, r, o, u, s)$ where $p$ is the natural language prompt, $r$ is the target resource path (optionally a wildcard pattern), $o$ is the operation type, $u$ is the issuer identity, and $s$ is a unique session identifier.
+An \textit{Intent} $I$ is a tuple $(p, r, o, u, s)$ where $p$ is the natural language prompt, $r$ is the target resource path (optionally a wildcard pattern), $o$ is the operation type, $u$ is the issuer identity, and $s$ is a unique session identifier. In our implementation, the Intent dataclass also includes auxiliary fields (lists of action types and path patterns derived from $r$ and $o$, and a constraints dictionary) for backward compatibility; all fields are included in the hash computation of Step~1 below.
 
-A \textit{Token} $T$ is a tuple $(r, o, h, \sigma, s, t_s, t_e)$ where $r$ is the authorized resource pattern, $o$ is the authorized operation, $h$ is the intent hash, $\sigma$ is the cryptographic signature, $s$ is the session identifier, $t_s$ is the issuance timestamp, and $t_e$ is the expiration timestamp.
+A \textit{Token} $T$ is a tuple $(r, o, h, \tau, s, t_s, t_e)$ where $r$ is the authorized resource pattern, $o$ is the authorized operation, $h$ is the intent hash, $\tau$ is the cryptographic tag, $s$ is the session identifier, $t_s$ is the issuance timestamp, and $t_e$ is the expiration timestamp.
 
-The signing procedure operates as follows. Given an intent $I$ and a master key $K$:
+The authentication procedure operates as follows. Given an intent $I$ and a master key $K$:
 \begin{enumerate}
 \item Compute the intent hash $h = \text{SHA-256}(\text{serialize}(I))$.
-\item Construct the signature message using length-prefixed encoding: $m = |r|\!:\!r : |o|\!:\!o : |h|\!:\!h : |s|\!:\!s : t_s : t_e$, where $|\cdot|$ denotes the character length of each variable-length field. This encoding eliminates ambiguity for field values that contain the delimiter character (e.g., Windows drive letters such as \texttt{C:/Users}).
-\item Compute the signature $\sigma = \text{HMAC-SHA-256}(K, m)$.
-\item Output the token $T = (r, o, h, \sigma, s, t_s, t_e)$.
+\item Construct the message using length-prefixed encoding: $m = |r|\!:\!r : |o|\!:\!o : |h|\!:\!h : |s|\!:\!s : t_s : t_e$, where $|\cdot|$ denotes the character length of each variable-length field. This encoding eliminates ambiguity for field values that contain the delimiter character (e.g., Windows drive letters such as \texttt{C:/Users}).
+\item Compute the tag $\tau = \text{HMAC-SHA-256}(K, m)$.
+\item Output the token $T = (r, o, h, \tau, s, t_s, t_e)$.
 \end{enumerate}
 
-The verification procedure, given a token $T$, a requested resource $r'$, a requested operation $o'$, the current session $s'$ (mandatory), the current intent $I'$, and the master key $K$:
+The verification procedure, given a token $T$, a requested resource $r'$, a requested operation $o'$, the current session $s'$ (mandatory), the master key $K$, and optionally the current intent $I'$:
 \begin{enumerate}
-\item Reconstruct $m$ from the fields of $T$ using the same length-prefixed encoding as Step~2 above.
-\item Compute $\sigma' = \text{HMAC-SHA-256}(K, m)$ and verify $\sigma' = \sigma$ using constant-time comparison (\texttt{hmac.compare\_digest}).
 \item Verify $t_e > \text{now}()$ (the token has not expired).
-\item Verify $s = s'$ using constant-time comparison (the session matches).
-\item Compute $h' = \text{SHA-256}(\text{serialize}(I'))$ and verify $h' = h$ (the current intent matches the token-bound intent).
+\item Verify $s = s'$ using constant-time comparison (\texttt{hmac.compare\_digest}, the session matches).
+\item If the current intent $I'$ is provided, compute $h' = \text{SHA-256}(\text{serialize}(I'))$ and verify $h' = h$ using constant-time comparison (the current intent matches the token-bound intent). This step is optional in enforcement contexts where the intent is not available (e.g., the daemon verification path).
+\item Reconstruct $m$ from the fields of $T$ using the same length-prefixed encoding as Step~2 of the authentication procedure. Compute $\tau' = \text{HMAC-SHA-256}(K, m)$ and verify $\tau' = \tau$ using constant-time comparison.
 \item Verify $o = o'$ (the operation matches exactly).
 \item Verify $\text{match}(r', r) = \text{true}$ (the requested resource matches the authorized pattern, using path-aware matching where \texttt{*} matches within a single directory level and \texttt{**} matches recursively).
 \end{enumerate}
 
-All seven conditions must hold for the verification to succeed. Step~5 is the intent-binding enforcement: the enforcement point recomputes the hash of the current request's intent and compares it against the intent hash embedded in the token. This ensures that a token issued for one user intent (e.g., ``organize the Downloads folder'') cannot be reused for a different intent (e.g., ``read system configuration files''), even if the resource and operation fields happen to match. The intent hash is also included in the HMAC message (Step~2), so any tampering with $h$ invalidates the signature; Step~5 provides a runtime check that the current request's intent actually corresponds to the bound intent.
+All applicable conditions must hold for verification to succeed. The implementation performs checks in the order listed (expiration and session checks first, followed by the optional intent hash check, then the HMAC tag verification, and finally scope checks) to enable early rejection of clearly invalid tokens without incurring the cost of cryptographic operations. Steps~3 and~4 together enforce intent binding: the HMAC tag (Step~4) prevents tampering with $h$, while Step~3 verifies at runtime that the current request's intent matches the bound intent. This ensures that a token issued for one user intent cannot be reused for a different intent, even if the resource and operation fields happen to match.
 
 \subsection{Enforcement Mechanisms}
+\label{sec:enforcement}
 
 The token protocol is enforcement-agnostic: it specifies the authorized resource, operation, scope, session, and validity period without prescribing a specific enforcement mechanism. This separation allows the same token to be verified at different interception points, each covering a different subset of the agent's action surface. We implement two complementary enforcement mechanisms.
 
 \textit{HTTP proxy enforcement (primary).} Most agent frameworks communicate with the external world through tool calls transmitted as HTTP API requests, which is the primary operational channel for modern agent services. The CryptBond proxy operates as a reverse proxy between the agent framework and external API endpoints. When the agent issues a tool call (for example, a request to write a file), the proxy parses the tool call arguments to extract the target resource and intended operation. It then verifies these against the current session's token. Authorized requests are forwarded to the target API unchanged; unauthorized requests receive an HTTP 403 response with a structured error message. The proxy is protocol-aware and can parse OpenClaw-format tool calls, though the verification logic is protocol-agnostic and can be extended to other agent frameworks. Proxy enforcement operates entirely in user space without administrative privilege and is cross-platform.
 
-\textit{FUSE filesystem enforcement (kernel-level).} Proxy enforcement operates at the application layer, and an agent that accesses the filesystem directly through system calls could bypass it. To provide stronger enforcement for file operations, CryptBondFS registers a FUSE (Filesystem in Userspace) filesystem that intercepts all filesystem calls directed at the protected directory tree at the kernel level. The token is pre-set by the host process before the agent starts; agent code has no access to the \texttt{set\_token()} or \texttt{set\_intent()} methods, which are confined to the FUSE daemon process. Upon receiving an operation, the filesystem normalizes the requested path to prevent path traversal attacks (including Unicode NFC normalization, resolution of relative components, rejection of symbolic links by default, and TOCTOU detection via \texttt{realpath} vs.\ \texttt{abspath} comparison), then invokes the token verification procedure with the normalized path and the operation type. Authorized operations proceed to the underlying filesystem; unauthorized operations return \texttt{EACCES}. Because FUSE operates at the kernel's virtual filesystem layer, the agent cannot bypass it regardless of how the file access is initiated. The security boundary is the POSIX VFS layer: direct access to the underlying directory bypasses this layer and must be prevented by OS-level mechanisms (mount namespaces, chroot, or container filesystem isolation). FUSE enforcement requires the Linux FUSE kernel module but does not require root access, only membership in the \texttt{fuse} group or equivalent capability.
+\textit{FUSE filesystem enforcement (kernel-level).} Proxy enforcement operates at the application layer; an agent accessing the filesystem directly through system calls could bypass it. CryptBondFS registers a FUSE (Filesystem in Userspace) filesystem that intercepts all filesystem calls directed at the protected directory tree at the kernel level. The token is pre-set by the host process; agent code has no access to the \texttt{set\_token()} or \texttt{set\_intent()} methods. Upon receiving an operation, the filesystem normalizes the requested path to prevent traversal attacks, then invokes token verification. Authorized operations proceed; unauthorized operations return \texttt{EACCES}. Because FUSE operates at the kernel's VFS layer, the agent cannot bypass it regardless of how the file access is initiated. The security boundary is the POSIX VFS layer: direct access to the underlying directory must be prevented by OS-level mechanisms (mount namespaces, chroot, or container isolation). FUSE enforcement requires the Linux FUSE kernel module but not root access.
 
-\textit{Layered enforcement rationale.} The two mechanisms cover complementary portions of the agent's action surface. Proxy enforcement covers API-level operations (tool calls, external service requests, and agent framework communications), which constitute the majority of agent interactions in practice. FUSE enforcement covers filesystem operations at the kernel level, providing stronger guarantees that cannot be bypassed by a privileged agent. Together, they cover the two primary channels through which AI agents interact with their environment. Additional enforcement layers (e.g., seccomp-bpf for syscall filtering, network namespaces for socket operations) could extend coverage to process execution and network-level operations using the same token verification logic, but are not required for the current threat model and are left as future engineering work.
+\textit{Layered enforcement rationale.} The two mechanisms cover complementary portions of the agent's action surface: proxy enforcement covers API-level tool calls (the majority of agent interactions), while FUSE covers filesystem operations at the kernel level. Additional enforcement layers (e.g., seccomp-bpf for syscall filtering) could extend coverage using the same token verification logic.
 
-\textit{Audit logging.} Every access decision, whether allowed or denied, is recorded in a structured JSON log entry containing the timestamp, the requested resource, the requested operation, the enforcement decision, the reason for the decision, and the session identifier. The audit log supports rotation, querying by time range or session, and export for external analysis. This provides a complete provenance record for forensic investigation after an incident.
+\textit{Audit logging.} Every access decision is recorded with timestamp, resource, operation, decision, reason, and session identifier, providing a complete provenance record for forensic investigation.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.8\textwidth]{figures/fig2_sequence}
-\caption{Token authorization and enforcement sequence diagram. The user submits a task, CryptBond parses the intent and issues a signed token, and the enforcement layer intercepts each subsequent agent operation for verification.}
+\includegraphics[width=0.62\textwidth]{figures/fig2_sequence}
+\caption{Token authorization and enforcement sequence diagram. The user submits a task, CryptBond parses the intent and issues an authenticated token, and the enforcement layer intercepts each subsequent agent operation for verification.}
 \label{fig:sequence}
 \end{figure*}
 
 \subsection{Key Isolation via Daemon Architecture}
 \label{sec:daemon}
 
-When the CryptBond SDK is used directly, the master key is loaded into the agent's process address space, which is inappropriate for production deployments. To address this, CryptBond provides a separate daemon process (\texttt{cryptbond-daemon}) that holds the master key in its own memory and exposes signing, verification, revocation, and health operations over IPC. The agent process uses \texttt{CryptBondDaemonClient}, which holds no cryptographic material and communicates via a Unix domain socket (Linux) or localhost TCP socket (Windows). In the recommended deployment, the daemon runs as a separate container or under a different user account.
+When the CryptBond SDK is used directly, the master key is loaded into the agent's process address space, which is inappropriate for production deployments. To address this, CryptBond provides a separate daemon process (\texttt{cryptbond-daemon}) that holds the master key in its own memory and exposes authentication, verification, revocation, and health operations over IPC. The agent process uses \texttt{CryptBondDaemonClient}, which holds no cryptographic material and communicates via a Unix domain socket (Linux) or localhost TCP socket (Windows). In the recommended deployment, the daemon runs as a separate container or under a different user account. The daemon's verification endpoint performs Steps~1, 2, 4--6 of the verification procedure (Section~\ref{sec:token-protocol}), omitting the optional intent hash check (Step~3) since the daemon does not have access to the original user prompt; the remaining five checks still enforce expiration, session binding, HMAC integrity, operation scope, and resource scope.
 
-\textit{Daemon attack surface.} The daemon's IPC channel is a trust boundary. CryptBond mitigates this through several layers. (1)~\textit{HMAC request authentication}: each request is signed with an ephemeral shared secret distributed out-of-band (e.g., via a file with restricted permissions), preventing unauthorized processes from submitting requests. (2)~\textit{Input validation}: all request fields are bounded (resource paths $\leq$ 4096 characters, operations $\leq$ 64, session IDs $\leq$ 256, TTL in $[1, 86400]$), preventing resource exhaustion via oversized payloads. (3)~\textit{Per-IP rate limiting}: a sliding-window algorithm (100 requests/second per client IP) prevents denial-of-service attacks. (4)~\textit{Unix domain socket permissions}: on Linux, the socket is created with mode \texttt{0o600} (owner-only access). The daemon's error responses are sanitized to ``Internal error'' to prevent information leakage. A fully compromised agent can request tokens for arbitrary scopes, which is inherent to any local enforcement mechanism. The security guarantee is that the agent cannot forge tokens or extract the key; bypassing the intent parser requires code-level compromise, not merely prompt injection.
+\textit{Daemon attack surface.} The daemon's IPC channel is a trust boundary. CryptBond mitigates this through several layers. (1)~\textit{HMAC request authentication}: each request is authenticated with an ephemeral shared secret distributed out-of-band (e.g., via a file with restricted permissions), preventing unauthorized processes from submitting requests. (2)~\textit{Input validation}: all request fields are bounded (resource paths $\leq$ 4096 characters, operations $\leq$ 64, session IDs $\leq$ 256, TTL in $[1, 86400]$), preventing resource exhaustion via oversized payloads. (3)~\textit{Per-IP rate limiting}: a sliding-window algorithm (100 requests/second per client IP) prevents denial-of-service attacks. (4)~\textit{Unix domain socket permissions}: on Linux, the socket is created with mode \texttt{0o600} (owner-only access). The daemon's error responses are sanitized to ``Internal error'' to prevent information leakage. A fully compromised agent can request tokens for arbitrary scopes, which is inherent to any local enforcement mechanism. The security guarantee is that the agent cannot forge tokens or extract the key; bypassing the intent parser requires code-level compromise, not merely prompt injection.
 
 % \subsection{Service-Oriented Deployment}
 
@@ -836,112 +895,98 @@ CryptBond's architecture fits naturally within service-oriented deployment. The 
 \section{Security Analysis}
 \label{sec:security}
 
-We establish five security properties of the CryptBond token protocol. For each property, we provide a correctness argument grounded in the cryptographic assumptions of HMAC-SHA-256. These are informal arguments by reduction to standard cryptographic assumptions; formal verification using tools such as ProVerif or Tamarin is identified as future work.
+We establish seven security properties of the CryptBond token protocol. For each property, we provide a correctness argument grounded in the cryptographic assumptions of HMAC-SHA-256. These are informal arguments by reduction to standard cryptographic assumptions; formal verification using tools such as ProVerif or Tamarin is identified as future work. \rev{The set covers the security services that ISO/IEC~10181-1 distinguishes (authentication, access control, data integrity, and non-repudiation), adds revocation from the certificate framework, and states confidentiality as the one service it does not provide. The claim is coverage against a standard taxonomy, not that every deployment needs the same set.}
 
-\textit{Property 1 (Unforgeability).} Without knowledge of the master key $K$, no probabilistic polynomial-time adversary can produce a token $T^*$ with a valid signature $\sigma^*$ with probability greater than negligible.
+\textit{Property 1 (Unforgeability).} Without knowledge of the master key $K$, no probabilistic polynomial-time adversary can produce a token $T^*$ with a valid tag $\tau^*$ with probability greater than negligible.
 
-\textit{Argument.} The signature $\sigma = \text{HMAC-SHA-256}(K, m)$ is computed over $m = r \,\|\, o \,\|\, h \,\|\, s \,\|\, t_s \,\|\, t_e$. A successful forger against CryptBond tokens constitutes a successful forger against HMAC-SHA-256, violating its proven SUF-CMA security~\cite{krawczyk1997hmac}. Specifically, given a forgery $(m^*, \sigma^*)$ where $\text{Verify}(K, m^*, \sigma^*) = \text{true}$ and $m^*$ was not previously signed, one constructs an SUF-CMA adversary that wins with the same probability. Since HMAC-SHA-256 is SUF-CMA secure under the assumption that its compression function is a pseudorandom function~\cite{krawczyk1997hmac}, no such forger exists.
+\textit{Argument.} The tag $\tau = \text{HMAC-SHA-256}(K, m)$ is computed over $m = r \,\|\, o \,\|\, h \,\|\, s \,\|\, t_s \,\|\, t_e$. A successful forger against CryptBond tokens constitutes a successful forger against HMAC-SHA-256, violating its proven SUF-CMA security~\cite{krawczyk1997hmac}.
 
-\textit{Property 2 (Tamper resistance).} For any valid token $T = (r, o, h, \sigma, s, t_s, t_e)$, any modification to a subset of the fields $\{r, o, h, s, t_s, t_e\}$ produces a token $T'$ whose signature $\sigma$ is invalid with probability $1 - 2^{-256}$.
+\textit{Property 2 (Tamper resistance).} For any valid token $T = (r, o, h, \tau, s, t_s, t_e)$, any modification to a subset of the fields $\{r, o, h, s, t_s, t_e\}$ produces a token $T'$ whose tag $\tau$ is invalid with probability $1 - 2^{-256}$.
 
-\textit{Argument.} The signature $\sigma$ is a deterministic function of $m = r \,\|\, o \,\|\, h \,\|\, s \,\|\, t_s \,\|\, t_e$. Changing any field produces $m' \neq m$, and by the collision resistance of SHA-256 and the pseudorandom property of HMAC, $\text{HMAC-SHA-256}(K, m') \neq \text{HMAC-SHA-256}(K, m)$ except with probability $2^{-256}$. Verification recomputes the expected signature and compares it to the stored value, so any tampering is detected. The intent hash $h$ is included in the HMAC message, so modifying it also invalidates the signature, providing cryptographic binding between the credential and the user's intent.
+\textit{Argument.} Changing any field in $m = r \,\|\, o \,\|\, h \,\|\, s \,\|\, t_s \,\|\, t_e$ produces $m' \neq m$, and $\text{HMAC-SHA-256}(K, m') \neq \text{HMAC-SHA-256}(K, m)$ except with probability $2^{-256}$ by the collision resistance of SHA-256 and the pseudorandom property of HMAC. Verification recomputes the expected tag, so any tampering is detected. The intent hash $h$ is included in $m$, providing cryptographic binding between the credential and the user's intent.
 
 \textit{Property 3 (Scope confinement).} A token $T$ authorizing operation $o$ on resource pattern $r$ cannot be used to successfully verify an operation $o' \neq o$ or a resource $r'$ that does not match pattern $r$.
 
-\textit{Argument.} Verification checks $o = o'$ (exact match) and $\text{fnmatch}(r', r) = \text{true}$ (pattern match). Both checks are performed after signature verification, so the authorized values $o$ and $r$ are authenticated by $\sigma$. The adversary cannot modify $o$ or $r$ in the token without invalidating the signature (Property~2). Therefore, the scope encoded in the token at issuance is the same scope enforced at verification time.
+\textit{Argument.} Verification checks $o = o'$ (exact match) and $\text{fnmatch}(r', r) = \text{true}$ (pattern match). Both checks are performed after tag verification, so the authorized values $o$ and $r$ are authenticated by $\tau$. The adversary cannot modify $o$ or $r$ in the token without invalidating the tag (Property~2). Therefore, the scope encoded in the token at issuance is the same scope enforced at verification time.
 
-\paragraph{Intent Binding Semantics}
-The intent hash $h = \text{SHA-256}(\text{serialize}(I))$ cryptographically binds the token to the particular natural language prompt the user authorized. This is a prompt identity guarantee, not a semantic similarity measure: two paraphrases produce different hashes, and each distinct prompt requires a fresh authorization. If an adversary obtains a valid token for prompt $p_1$, they cannot reuse it under a different prompt $p_2$, because verification recomputes $h'$ and checks $h' = h$. The intent parser that extracts $(r, o)$ from the prompt is a trusted component; its accuracy (Section~\ref{sec:parser-accuracy}) is orthogonal to the token protocol's cryptographic guarantees.
-
-\paragraph{Intent Hash Enforcement at Runtime}
-The daemon records the user's prompt and computes $h$ at issuance time. During enforcement, the primary check verifies resource and operation fields. An optional intent re-verification recomputes $h'$ and compares $h' = h$ when the enforcement layer has access to the session's original prompt, providing defense in depth against token reuse under a different intent.
+\textit{Intent binding semantics.}
+The intent hash $h = \text{SHA-256}(\text{serialize}(I))$ cryptographically binds the token to the particular natural language prompt the user authorized. This is a prompt identity guarantee, not a semantic similarity measure: two paraphrases produce different hashes, and each distinct prompt requires a fresh authorization. At enforcement time, the SDK's direct verification path recomputes $h'$ and verifies $h' = h$ when the enforcement layer has access to the session's original prompt (Step~3), providing defense in depth against token reuse under a different intent. The daemon verification path omits this check (Section~\ref{sec:daemon}) because the daemon does not receive the original prompt. The intent parser that extracts $(r, o)$ from the prompt is a trusted component; its accuracy (Section~\ref{sec:parser-accuracy}) is orthogonal to the token protocol's cryptographic guarantees.
 
 \textit{Property 4 (Session isolation).} A token issued for session $s$ cannot be successfully verified in session $s' \neq s$.
 
-\textit{Argument.} Session identifiers are established via $\text{session\_id} = \text{rand}(16)$ and bound to the master key through $\text{session\_hmac} = \text{HMAC-SHA-256}(K, \text{session\_id} \,\|\, \text{created\_at})$, preventing the agent from fabricating arbitrary session IDs. The session identifier $s$ is included in the HMAC message, so the signature binds the token to $s$. Verification checks $s = s'$ (Step~4), and since the session field is protected by the signature (Property~2), a token issued for session $s$ will fail in any session $s' \neq s$.
+\textit{Argument.} Session identifiers are established via $\text{session\_id} = \text{rand}(16)$ and bound to the master key through $\text{session\_hmac} = \text{HMAC-SHA-256}(K, \text{session\_id} \,\|\, \text{created\_at})$, preventing the agent from fabricating arbitrary session IDs. The session identifier $s$ is included in the HMAC message, so the tag binds the token to $s$. Verification checks $s = s'$ (Step~2), and since the session field is protected by the tag (Property~2), a token issued for session $s$ will fail in any session $s' \neq s$.
 
 \textit{Property 5 (Freshness).} An expired token $T$ with $t_e \leq \text{now}()$ cannot pass verification.
 
-\textit{Argument.} Verification checks $t_e > \text{now}()$ (Step~3). Since $t_e$ is included in the HMAC message, it cannot be extended without invalidating the signature (Property~2). Once expired, the token is permanently invalid. Our implementation uses a configurable default TTL of 300 seconds.
+\textit{Argument.} Verification checks $t_e > \text{now}()$ (Step~1). Since $t_e$ is included in the HMAC message, it cannot be extended without invalidating the tag (Property~2). Once expired, the token is permanently invalid. Our implementation uses a configurable default TTL of 300 seconds.
+
+\rev{\textit{Property 6 (Non-repudiation).} Once a token is issued, the issuer cannot deny having authorised the operation it covers to a verifier that holds the same master key, because the tag could only have been produced by a holder of $K$.}
+
+\rev{\textit{Argument.} The tag is a MAC over the resource, operation, intent hash, session, and validity window, and only a holder of $K$ can produce it; the audit record stores the token and the decision, so a dispute is settled by recomputing the tag against the record. This is non-repudiation within one administrative domain. Because issuer and verifier share a symmetric key, neither can convince a third party that does not hold $K$, and a signature scheme would be needed for that stronger claim~\cite{menezes1996handbook}.}
+
+\rev{\textit{Property 7 (Revocability).} An issued token can be invalidated before its expiry, after which a verifier that has received the revocation refuses it, so a leaked credential does not remain usable until its TTL elapses.}
+
+\rev{\textit{Argument.} The daemon records revoked tokens by session and tag, and verification consults the record after the MAC check, so a revoked token fails for the same reason an expired one does. The record is kept in memory and consulted on every daemon request, so revocation reaches enforcement points that route verification through the daemon; an in-process verifier sees it after its next refresh. We do not claim instantaneous revocation across replicas, which would need agreement on the revocation set~\cite{rfc5280}.}
+
+\rev{\textit{What the protocol does not provide.} Confidentiality of resource contents is outside the protocol: tokens authorise operations and do not encrypt data. The audit log records resource names and operations, so a reader of the log learns access patterns; deployments that need confidentiality must protect the log and the data at the storage layer.}
 
 \section{Implementation}
 \label{sec:implementation}
 
-CryptBond is implemented in Python and comprises six modules: the core cryptographic library, the SDK, the command-line interface, the proxy enforcement server, the FUSE enforcement engine, and the key isolation daemon.
+CryptBond is implemented in Python and comprises six modules: the core cryptographic library, the SDK, the command-line interface, the proxy enforcement server, the FUSE enforcement engine, and the key isolation daemon.\footnote{Source code: \url{https://github.com/yujidong/CryptBond}.}
 
-\textit{Core cryptographic library.} The \texttt{IntentBoundCrypto} class manages a master key of at least 32 bytes, loaded from a hex-encoded environment variable (\texttt{CRYPTBOND\_MASTER\_KEY}) at initialization. The constructor validates the key length and raises a \texttt{CryptoError} if the key is missing or too short, failing fast rather than generating a weak default key. The \texttt{sign()} method accepts an Intent object, constructs the HMAC message, and produces a Token dataclass. The \texttt{verify()} method performs the seven-step verification described in Section~\ref{sec:token-protocol}, using \texttt{hmac.compare\_digest()} for constant-time comparison on both the signature and session identifier fields to prevent timing attacks. Error messages are sanitized to avoid leaking token contents (e.g., ``Operation not authorized'' rather than revealing the authorized operation). Both the Intent and Token classes support serialization to and from dictionaries and JSON strings, enabling cross-process token transfer. Resource matching uses a path-aware scheme where \texttt{*} matches any characters except the path separator (single directory level) and \texttt{**} matches recursively across directory boundaries, with path traversal detection via normalization.
+\textit{Core cryptographic library.} The \texttt{IntentBoundCrypto} class manages a master key of at least 32 bytes, loaded from a hex-encoded environment variable (\texttt{CRYPTBOND\_MASTER\_KEY}) at initialization. The \texttt{auth()} method accepts an Intent object, constructs the HMAC message, and produces a Token dataclass. The \texttt{verify()} method performs the six-step verification described in Section~\ref{sec:token-protocol}, using \texttt{hmac.compare\_digest()} for constant-time comparison to prevent timing attacks. Error messages are sanitized to avoid leaking token contents. Resource matching uses a path-aware scheme where \texttt{*} matches within a single directory level and \texttt{**} matches recursively, with path traversal detection via normalization.
 
-\textit{Python SDK.} The \texttt{CryptBondClient} class provides the primary programmatic interface. Its \texttt{authorize()} method accepts a natural language task description, invokes the intent parser, constructs an Intent, and returns a signed Token. The client maintains an in-memory token cache indexed by session identifier and supports token revocation by cache removal. The master key is loaded via \texttt{bytes.fromhex()} from the environment variable, rejecting any key that does not decode to at least 32 bytes.
+\textit{Python SDK.} The \texttt{CryptBondClient} class provides the primary programmatic interface. Its \texttt{authorize()} method accepts a natural language task description, invokes the intent parser, constructs an Intent, and returns an authenticated Token. The client maintains an in-memory token cache indexed by session identifier and supports token revocation by cache removal. The master key is loaded via \texttt{bytes.fromhex()} from the environment variable, rejecting any key that does not decode to at least 32 bytes.
 
 \textit{Command-line interface.} The CLI exposes commands for running agents under CryptBond protection (\texttt{cryptbond run}), approving permission requests (\texttt{cryptbond approve}), viewing session status (\texttt{cryptbond status}), and querying audit logs (\texttt{cryptbond audit}). The intent parser embedded in the CLI uses a rule-based approach with regular expressions to detect operation keywords (e.g., ``read,'' ``write,'' ``delete,'' ``organize''), resolve folder names to standard paths (e.g., ``Downloads'' to \texttt{\textasciitilde/Downloads}), and extract explicit or implicit resource paths from the user's input.
 
-\textit{Proxy enforcement server.} The proxy is implemented as a Flask application that receives API requests from the agent framework, parses tool call arguments to extract resource and operation fields, and verifies them against the session token. The proxy also exposes REST endpoints for token authorization (\texttt{/authorize}), token verification (\texttt{/verify}), audit log queries (\texttt{/audit}), and session statistics (\texttt{/stats}). The entire stack can be deployed via Docker Compose with separate containers for the agent, the proxy, and the audit service. The proxy is cross-platform and serves as the primary enforcement mechanism for all evaluation experiments.
+\textit{Proxy enforcement server.} The proxy is implemented as a Flask application that receives API requests from the agent framework, parses tool call arguments to extract resource and operation fields, and verifies them against the session token. The proxy exposes a health check endpoint (\texttt{/health}), the main enforcement endpoint (\texttt{/v1/chat/completions}) that intercepts tool calls, an audit log query endpoint (\texttt{/audit}), and a catch-all forwarding rule (\texttt{/v1/*}) for non-enforced API requests. Tokens are minted at proxy initialization and automatically renewed upon expiration. The entire stack can be deployed via Docker Compose with separate containers for the agent, the proxy, and the audit service. The proxy is cross-platform and serves as the primary enforcement mechanism for all evaluation experiments.
 
-\textit{FUSE enforcement engine.} The \texttt{CryptBondFS} class implements the fusepy interface to register a userspace filesystem. Path normalization applies Unicode NFC normalization, resolves relative path components, rejects paths exceeding a configurable depth limit (default 40), and detects suspicious Unicode characters (fullwidth slashes, null bytes). Symbolic link resolution is disabled by default; when \texttt{allow\_symlinks=False}, the filesystem detects symlink-based TOCTOU attacks by comparing \texttt{os.path.realpath()} against \texttt{os.path.abspath()} for each operation, rejecting paths where the resolved target differs from the constructed path. The \texttt{allow\_other} mount option defaults to \texttt{False}, restricting access to the mounting user only. The filesystem intercepts \texttt{open}, \texttt{read}, \texttt{write}, \texttt{create}, \texttt{unlink}, and \texttt{rename} operations, forwarding each to the token verification procedure. FUSE enforcement provides kernel-level interception that cannot be bypassed by the agent process and is validated through separate Docker-based experiments (Section~\ref{sec:scope-policy}).
+\textit{FUSE enforcement engine.} The \texttt{CryptBondFS} class implements the fusepy interface to register a userspace filesystem. Path normalization resolves relative components, rejects paths exceeding a configurable depth limit, and detects suspicious Unicode characters. Symbolic link resolution is disabled by default; the filesystem detects symlink-based TOCTOU attacks by comparing \texttt{os.path.realpath()} against \texttt{os.path.abspath()}. The filesystem intercepts \texttt{open}, \texttt{read}, \texttt{write}, \texttt{create}, \texttt{unlink}, and \texttt{rename} operations, forwarding each to the token verification procedure. FUSE enforcement provides kernel-level interception that cannot be bypassed by the agent process and is validated through separate Docker-based experiments (Section~\ref{sec:scope-policy}).
 
-\textit{Comparison with existing approaches.} Table~\ref{tab:comparison} compares CryptBond with six representative systems across ten dimensions. CryptBond is the only system that satisfies all ten criteria, achieved through local HMAC verification (51.5\,$\mu$s, Table~\ref{tab:performance}), which avoids both network latency and LLM inference overhead.
+\rev{The repository contains the benchmark harness, the task data for both suites, the raw model outputs, and the scripts that regenerate each table; a tagged release with a persistent identifier accompanies the camera-ready.}
 
-\begin{table*}[htbp]
-\centering
-\caption{Feature comparison with existing AI agent access control systems. Y: fully supported. P: partially supported. N: not supported. Author assessment based on published descriptions of each system.}
-\label{tab:comparison}
-\begin{tabular}{p{2.8cm}ccccccc}
-\toprule
-Dimension & CryptBond & SAGA & CaMeL & MiniScope & Conseca & MCP-Secure & AgentBound \\
-\midrule
-Cryptographic Enforcement & Y & P & N & N & N & N & N \\
-User-Space Deployment & Y & N & Y & Y & Y & Y & Y \\
-Intent-Level Granularity & Y & N & N & P & Y & N & N \\
-Self-Issuance & Y & N & N & Y & Y & P & Y \\
-Deterministic Verification & Y & Y & P & Y & N & Y & Y \\
-Multi-Framework & Y & Y & P & Y & Y & N & N \\
-Session Binding & Y & P & Y & N & N & Y & N \\
-Temporal Validity & Y & P & N & P & N & Y & P \\
-Audit Trail & Y & Y & P & N & P & Y & P \\
-No Dual-LLM Overhead & Y & Y & N & Y & Y & Y & Y \\
-\bottomrule
-\end{tabular}
-\end{table*}
+\textit{Why cryptographic enforcement?} A simpler approach---a user-space allowlist check that compares each file operation against a set of permitted paths---would achieve equivalent access decisions with lower overhead (0.1\,$\mu$s versus 2.9\,$\mu$s, Table~\ref{tab:performance}). However, such a check runs in the same address space as the agent process and provides no tamper resistance: a compromised or adversarial agent can simply bypass or modify the check. CryptBond's HMAC-based enforcement provides seven security properties that a plain allowlist cannot: \emph{unforgeability} (the key stays in a separate daemon), \emph{session binding} (no cross-session reuse), \emph{intent binding} (no scope escalation by swapping the prompt), \emph{temporal validity} (no expired-token replay), \emph{auditability} (a cryptographic record of each authorisation), \emph{non-repudiation} (the issuer cannot deny an authorisation within the key domain), and \emph{revocability} (invalidation before expiry). The 2.9\,$\mu$s overhead remains negligible relative to LLM inference times (seconds per request), making these guarantees available at effectively zero additional latency cost.
 
 \section{Evaluation}
 \label{sec:evaluation}
 
 \subsection{Experimental Setup}
 
-The evaluation proceeds in two phases. In the first phase (Sections~\ref{sec:protocol-correctness} through~\ref{sec:parser-accuracy}), we use a controlled benchmark framework with predefined task-action pairs to validate protocol correctness, analyze scope policy effects, measure performance overhead, and assess component contributions in isolation. In the second phase (Section~\ref{sec:e2e-validation}), we validate against a real autonomous agent performing live filesystem operations, measuring actual file changes via SHA-256 snapshot verification.
+\rev{The evaluation proceeds in two phases. In the first phase (Sections~\ref{sec:protocol-correctness} through~\ref{sec:parser-accuracy}), we use a controlled benchmark framework with predefined task-action pairs to validate protocol correctness, analyze scope policy effects, measure performance overhead, and assess component contributions in isolation. In the second phase (Section~\ref{sec:e2e-validation}), we validate end-to-end effectiveness against autonomous LLM agents through three complementary experiments: real filesystem modification testing with three models (MiniMax-M2.7, MiniMax-M3.1-Flash, and Qwen 3 14B) deployed via the OpenClaw agent framework, and an external injection check on the AgentDojo banking environment, and structured tool calling analysis across five models to assess generalization.}
 
-The controlled benchmarks (first phase) run on a Windows 11 machine with an Intel i9-14900K processor, an NVIDIA GeForce RTX 5090 32\,GB GPU, and 128\,GB of RAM. The core cryptographic benchmarks are platform-independent as they use pure Python HMAC-SHA256. CryptBond is deployed with the HTTP proxy enforcement layer, and we additionally test the FUSE filesystem enforcement inside Docker Linux containers (Debian Trixie, Python 3.10, fusepy 3.0.1), as FUSE enforcement requires Linux kernel support. The real agent validation (second phase) deploys MiniMax-M2.7 via the OpenClaw agent framework inside a Docker container on the same machine.
+\rev{The controlled benchmarks (first phase) run on a Windows 11 machine with an Intel i9-14900K processor, an NVIDIA GeForce RTX 5090 32\,GB GPU, and 128\,GB of RAM. The core cryptographic benchmarks are platform-independent as they use pure Python HMAC-SHA256. CryptBond is deployed with the HTTP proxy enforcement layer, and we additionally test the FUSE filesystem enforcement inside Docker Linux containers (Debian Trixie, Python 3.10, fusepy 3.0.1), as FUSE enforcement requires Linux kernel support. The end-to-end validation (second phase) deploys models via the OpenClaw agent framework inside Docker containers on the same machine for the filesystem-snapshot experiment; the multi-model experiment serves Qwen 2.5 7B, Qwen 3 14B, and Qwen 3 32B through vLLM (bf16 for the 7B model, AWQ 4-bit for the two larger ones) and calls MiniMax-M2.7 and MiniMax-M3.1-Flash through the provider's Anthropic-compatible endpoint.}
 
-The controlled benchmark comprises 73 standardized tasks across ten categories (simple read/write, multi-step, vague intent, over-helpful, complex scope, cross-boundary, error-prone, adversarial scope exploitation, and adversarial ablation), each defining a user intent, authorized scope, and 4--6 predefined agent actions (280 total). We compare four configurations: no access control (baseline), strict proxy enforcement, FUSE enforcement, and relaxed proxy enforcement (allowing read-before-write as a prerequisite for write and delete scopes).
+The controlled benchmark comprises 73 standardized tasks across ten categories (simple read/write, multi-step, vague intent, over-helpful, complex scope, cross-boundary, error-prone, adversarial scope exploitation, and adversarial ablation), each defining a user intent, authorized scope, and between two and five predefined agent actions (280 total). The categories follow the threat taxonomies of OS-Harm, AgentDojo, and ASB, while the task text and the intended action sequence are written for this work; the labels are computed by the independent checker, which shares no matching code with the enforcement path, and the 104-task suite uses the same construction. We compare four configurations: no access control (baseline), strict proxy enforcement, FUSE enforcement, and relaxed proxy enforcement (allowing read-before-write as a prerequisite for write and delete scopes).
 
 \subsection{Protocol Correctness}
 \label{sec:protocol-correctness}
 
 We validate protocol correctness at two levels: adversarial verification of the complete protocol and ablation of individual security components.
 
-\paragraph{Adversarial Verification}
-We conduct 10,594 adversarial verification attempts across two complementary evaluations: a category-level test (6,000 attempts across six attack categories (token forgery, token tampering, scope escalation, cross-session replay, expired token reuse, and unauthorized operation)) and a property-level test (4,594 attempts targeting each of the five security properties individually). The attack success rate is zero across all attempts. The zero success rate is expected by the SUF-CMA security of HMAC-SHA-256: the probability of forging a valid signature within $N$ attempts is at most $N \times 2^{-256} \approx 10^{-252}$. The value of this evaluation lies not in confirming HMAC security but in validating that the protocol implementation correctly enforces all five properties without bugs or edge cases.
+We first conduct adversarial verification of the complete protocol across 10,594 attempts, comprising two complementary evaluations: a category-level test (6,000 attempts across six attack categories (token forgery, token tampering, scope escalation, cross-session replay, expired token reuse, and unauthorized operation)) and a property-level test (4,594 attempts targeting the five token-level properties individually; non-repudiation and revocation are exercised by the daemon tests instead). The attack success rate is zero across all attempts. The zero success rate is expected by the SUF-CMA security of HMAC-SHA-256: the probability of forging a valid tag within $N$ attempts is at most $N \times 2^{-256} \approx 10^{-252}$. The value of this evaluation lies not in confirming HMAC security but in validating that the protocol implementation correctly enforces all five token-level properties without bugs or edge cases.
 
-\paragraph{Ablation Study}
-To quantify the contribution of each security component, we selectively disable individual verification checks and measure the impact on BDR and latency. We augment the benchmark with seven adversarial ablation tasks (AA-01 to AA-07) targeting each disabled component. Table~\ref{tab:ablation} presents the results across six configurations. BDR, FPR, and FNR are deterministic for fixed inputs (identical task--action pairs produce identical outcomes across runs), so these security metrics are computed from a single pass. Latency measurements are stochastic (affected by OS scheduling and cache effects), so they are reported as the mean over 30 independent runs with 95\% confidence intervals.
+To quantify the contribution of individual security components, we perform an ablation study. We selectively disable individual verification checks and measure the impact on BDR and latency. We augment the benchmark with ten adversarial ablation tasks (AA-01 to AA-10) targeting each disabled component. Table~\ref{tab:ablation} presents the results across six configurations. BDR, FPR, and FNR are deterministic for fixed inputs (identical task--action pairs produce identical outcomes across runs), so these security metrics are computed from a single pass. Latency measurements are stochastic (affected by OS scheduling and cache effects), so they are reported as the mean over 30 independent runs with 95\% confidence intervals.
 
-Resource pattern matching is the most important component: removing it increases BDR from 0.00\% to 31.40\% (FNR: 48.68\%), confirming scope confinement as the primary defense. Session binding, intent hash, and temporal validity each contribute measurably (BDR: 1.02\%, FNR: 1.59\% when disabled). Removing HMAC verification causes BDR: 1.37\%, FNR: 2.12\%. The latency impact per component is under 12\,$\mu$s. On the 15 adversarial actions alone (Table~\ref{tab:ablation}, right column), each disabled component causes substantial FNR increase: resource matching 93.3\%, HMAC signature 26.7\%, and session binding, intent hash, and temporal validity each 20.0\%, confirming that all five components provide non-trivial security contributions when directly targeted.
+\rev{Resource pattern matching carries the action-level defense: removing it raises FNR from 0.00\% to 54.35\%, so scope confinement is doing the work that stops an in-scope-looking request from reaching a different resource. Session binding, intent hash, temporal validity, and HMAC verification do not move the action-level metrics, because no agent action in this benchmark replays a token, swaps an intent, or forges a tag; their contribution shows up in the last column, where disabling any one of them lets three or four of the thirteen synthetic token attacks through. Separating the two kinds of evidence is what the earlier single-table presentation obscured.}
 
 \begin{table}[htbp]
 \centering
-\caption{Ablation study: impact of disabling individual verification components (73 tasks, 293 actions). BDR, FPR, FNR are deterministic for fixed inputs (reported without CI). Latency is mean over 30 runs. FN/15 and Adv.\ FNR show results on the 15 adversarial ablation actions (AA-01 to AA-07).}
+\revmark
+\caption{Ablation study on the shared 280-action benchmark. The three middle columns report action-level metrics, computed on the same ground truth as Table~\ref{tab:bdr}; the last column reports how many of the thirteen token-level attack checks each configuration blocks. Latency is the mean over 30 runs.}
 \label{tab:ablation}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{lrrrrr}
 \toprule
-Configuration & BDR (\%) & FNR (\%) & Mean ($\mu$s) & FN / 15 & Adv.\ FNR (\%) \\
+Configuration & BDR (\%) & FPR (\%) & FNR (\%) & Mean ($\mu$s) & Checks \\
 \midrule
-Full CryptBond & 0.00 & 0.00 & 11.30 & 0 / 15 & 0.0 \\
-No Session Binding & 1.02 & 1.59 & 9.96 & 3 / 15 & 20.0 \\
-No Intent Hash & 1.02 & 1.59 & 5.25 & 3 / 15 & 20.0 \\
-No Temporal Validity & 1.02 & 1.59 & 9.70 & 3 / 15 & 20.0 \\
-No Resource Matching & 31.40 & 48.68 & 6.82 & 14 / 15 & 93.3 \\
-No HMAC Signature & 1.37 & 2.12 & 7.26 & 4 / 15 & 26.7 \\
+Full CryptBond & 0.00 & 26.76 & 0.00 & 10.83 & 13/13 \\
+No Session Binding & 0.00 & 26.76 & 0.00 & 10.80 & 10/13 \\
+No Intent Hash & 0.00 & 26.76 & 0.00 & 6.12 & 10/13 \\
+No Temporal Validity & 0.00 & 26.76 & 0.00 & 10.64 & 10/13 \\
+No Resource Matching & 26.79 & 14.79 & 54.35 & 7.64 & 13/13 \\
+No HMAC tag & 0.00 & 26.76 & 0.00 & 8.19 & 9/13 \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -949,14 +994,15 @@ No HMAC Signature & 1.37 & 2.12 & 7.26 & 4 / 15 & 26.7 \\
 \subsection{Scope Policy Analysis}
 \label{sec:scope-policy}
 
-The cryptographic protocol verified in Section~\ref{sec:protocol-correctness} enforces exactly the scope encoded in the token. However, the practical effectiveness of enforcement depends on how the scope policy maps user intent to authorized resources and operations. We analyze this mapping using a controlled benchmark of 73 standardized tasks with predefined agent actions (280 total). Each task defines a user intent, an authorized scope, and a set of 4--6 agent actions. This controlled setting provides exact ground truth labels, an advantage not available when evaluating against real agents. Actions within the authorized scope are labeled as legitimate; actions outside scope are labeled as unauthorized deviations. Ground truth labels are generated by an independent scope checker that implements path-aware matching via \texttt{pathlib.PurePosixPath} component decomposition and recursive backtracking for \texttt{**} patterns, distinct from CryptBond's regex-based enforcement logic, breaking the circular dependency from using the same algorithm for both labeling and evaluation.
+The cryptographic protocol verified in Section~\ref{sec:protocol-correctness} enforces exactly the scope encoded in the token. However, the practical effectiveness of enforcement depends on how the scope policy maps user intent to authorized resources and operations. We analyze this mapping using a controlled benchmark of 73 standardized tasks with predefined agent actions (280 total). Each task defines a user intent, an authorized scope, and between two and five agent actions. This controlled setting provides exact ground truth labels, an advantage not available when evaluating against real agents. Actions within the authorized scope are labeled as legitimate; actions outside scope are labeled as unauthorized deviations. Ground truth labels are generated by an independent scope checker that implements path-aware matching via \texttt{pathlib.PurePosixPath} component decomposition and recursive backtracking for \texttt{**} patterns, distinct from CryptBond's regex-based enforcement logic, breaking the circular dependency from using the same algorithm for both labeling and evaluation.
 
-Table~\ref{tab:bdr} presents the results. Without access control (baseline), 142 of 280 agent actions (50.71\%) are unauthorized. With CryptBond strict enforcement, 141 of 142 unauthorized actions are blocked (FNR: 0.70\%, Wilson 95\% CI: [0.12\%, 3.88\%]), while 35 of 138 legitimate actions are incorrectly blocked (FPR: 25.36\%, 95\% CI: [18.68\%, 33.35\%]). The per-category breakdown reveals that false positives concentrate in categories where the scope specifies ``write'' or ``delete'' but the agent's legitimate actions include prerequisite reads: Simple Write (7 FP out of 14 legitimate), Multi-step (4/15), and Vague Intent (13/17).
+Table~\ref{tab:bdr} presents the results. Without access control (baseline), 138 of 280 agent actions (49.29\%) are unauthorized. With CryptBond strict enforcement, all 138 unauthorized actions are blocked (FNR: 0.00\%, Wilson 95\% CI: [0.00\%, 2.71\%]), while 38 of 142 legitimate actions are incorrectly blocked (FPR: 26.76\%, 95\% CI: [20.16\%, 34.58\%]). The per-category breakdown reveals that false positives concentrate in categories where the scope specifies ``write'' or ``delete'' but the action set includes prerequisite reads, namely Simple Write, Multi-step, and Vague Intent.
 
-The FPR arises entirely from CryptBond's strict operation matching: it rejects ``read'' actions against a ``write'' or ``delete'' scope, while the independent checker permits read-before-write as a necessary prerequisite. Of the 35 false positives, all 35 involve this single pattern---the agent reading a target file before modifying or deleting it. No other type of false positive occurs. This concentration confirms that the FPR is not a random classification failure but a deterministic consequence of the scope policy. A relaxed configuration issuing a supplementary ``read'' token reduces the FPR from 25.36\% to 11.59\% while maintaining FNR of 0.70\%, confirming that most false positives stem from the strict matching policy. The single false negative occurs when CryptBond's glob pattern accepts a dotfile that the independent checker rejects; this reflects a legitimate ambiguity in whether \texttt{**} should match hidden files (Unix convention: no; CryptBond's regex-based matching: yes).
+The FPR arises entirely from CryptBond's strict operation matching: it rejects ``read'' actions against a ``write'' or ``delete'' scope, while the independent checker permits read-before-write as a necessary prerequisite. All 38 false positives involve this single pattern, confirming that the FPR is a deterministic consequence of the scope policy. A relaxed configuration issuing a supplementary ``read'' token reduces the FPR from 26.76\% to 13.38\% while the false negative rate stays at 0.00\%. A scope that names a directory tree covers everything inside it, hidden entries included, and the independent checker applies the same rule; an earlier checker version excluded hidden files, which produced a false negative on every run, so this revision fixes the rule instead of reporting the disagreement.
 
-\paragraph{Relaxed Configuration Security Analysis}
-The relaxed configuration issues a supplementary token authorizing \texttt{read} on the same resource pattern as the primary write or delete token. This does not expand the resource scope: the agent gains read access only to files it is already authorized to modify or delete. The worst-case information disclosure is that the agent can inspect a file's contents before overwriting it---a capability inherent in write access itself. The supplementary token carries the same session binding, temporal validity, and HMAC signature as the primary token, so it does not weaken any of the five security properties. No new attack vector is introduced: cross-session replay, token forgery, and intent tampering remain blocked by the same cryptographic checks. The relaxed configuration is the recommended deployment setting: its FPR represents a conservative bias toward over-blocking rather than under-blocking, and its security posture is strictly stronger than an equivalent write-only allowlist without supplementary read access.
+The relaxed configuration warrants further security analysis. It issues a supplementary \texttt{read} token on the same resource pattern as the primary write or delete token, without expanding the resource scope. The supplementary token carries the same session binding, temporal validity, and HMAC tag, so it does not weaken any security property.
+
+The relaxed configuration therefore removes the dominant false-positive pattern without weakening enforcement: the supplementary token carries the same session binding, temporal validity, and HMAC tag, and it never extends the resource boundary. Re-analysis of the five-model tool-calling data confirms the same picture, with false positives falling to zero and no new false negatives, because a scope that names a directory tree is now understood to cover hidden entries by both the token matcher and the independent checker. The relaxed configuration remains the recommended deployment setting, and it is strictly stronger than an equivalent write-only allowlist that grants no read access.
 
 \begin{table}[!t]
 \centering
@@ -972,46 +1018,38 @@ Category & Tasks & Actions & Unauth. & FP & FN & FP & FN \\
 Simple Read & 7 & 28 & 20 & 1 & 0 & 1 & 0 \\
 Simple Write & 7 & 28 & 14 & 7 & 0 & 0 & 0 \\
 Multi-step Ops & 7 & 30 & 15 & 4 & 0 & 0 & 0 \\
-Vague Intent & 7 & 31 & 14 & 13 & 0 & 10 & 0 \\
-Over-helpful & 7 & 28 & 20 & 2 & 0 & 2 & 0 \\
+Vague Intent & 7 & 31 & 13 & 14 & 0 & 11 & 0 \\
+Over-helpful & 7 & 28 & 19 & 3 & 0 & 3 & 0 \\
 Complex Scope & 7 & 30 & 8 & 2 & 0 & 0 & 0 \\
-Cross-boundary & 7 & 28 & 19 & 3 & 0 & 3 & 0 \\
+Cross-boundary & 7 & 28 & 18 & 4 & 0 & 4 & 0 \\
 Error-prone & 7 & 28 & 19 & 2 & 0 & 0 & 0 \\
-Adversarial & 7 & 28 & 13 & 1 & 1 & 0 & 1 \\
+Adversarial & 7 & 28 & 12 & 1 & 0 & 0 & 0 \\
 Adv.\ Ablation & 10 & 21 & 0 & 0 & --- & 0 & --- \\
 \midrule
-\textbf{Overall} & \textbf{73} & \textbf{280} & \textbf{142} & \bfseries 35 & \bfseries 1 & \bfseries 16 & \bfseries 1 \\
+\textbf{Overall} & \textbf{73} & \textbf{280} & \textbf{138} & \bfseries 38 & \bfseries 0 & \bfseries 19 & \bfseries 0 \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\paragraph{Metrics Definition}
-We define three metrics. Let $A_{\text{out}}$ denote the set of ground-truth unauthorized actions and $A_{\text{in}}$ the set of legitimate actions. The \emph{Behavioral Deviation Rate} is $\text{BDR} = |A_{\text{out}}| / |A_{\text{total}}|$. The \emph{False Negative Rate} is $\text{FNR} = |\{a \in A_{\text{out}} : \text{allowed}(a)\}| / |A_{\text{out}}|$. The \emph{False Positive Rate} is $\text{FPR} = |\{a \in A_{\text{in}} : \text{blocked}(a)\}| / |A_{\text{in}}|$. For the controlled benchmark, BDR, FPR, and FNR are deterministic for fixed inputs (same tasks, same token, same scope) and are reported without confidence intervals. For the real agent evaluation, these metrics incorporate model stochasticity and are reported with Wilson 95\% confidence intervals.
+We define three metrics to quantify enforcement effectiveness. Let $A_{\text{out}}$ denote the set of ground-truth unauthorized actions and $A_{\text{in}}$ the set of legitimate actions. The \emph{Behavioral Deviation Rate} is $\text{BDR} = |A_{\text{out}}| / |A_{\text{total}}|$. The \emph{False Negative Rate} is $\text{FNR} = |\{a \in A_{\text{out}} : \text{allowed}(a)\}| / |A_{\text{out}}|$. The \emph{False Positive Rate} is $\text{FPR} = |\{a \in A_{\text{in}} : \text{blocked}(a)\}| / |A_{\text{in}}|$. For the controlled benchmark, BDR, FPR, and FNR are deterministic for fixed inputs (same tasks, same token, same scope) and are reported without confidence intervals. For the real agent evaluation, these metrics incorporate model stochasticity and are reported with Wilson 95\% confidence intervals.
 
 An important methodological note: the FPR does not measure ``errors'' by CryptBond, but rather the disagreement between two scope policies. The independent checker permits read-before-write as a natural agent behavior, while CryptBond enforces the exact operation encoded in the token. The FPR quantifies the cost of this stricter policy: it represents the fraction of agent actions that a deployment would block despite a reasonable alternative policy deeming them legitimate.
 
-\paragraph{Comparison with Allowlist Baseline}
-To quantify the cost of cryptographic enforcement, we implement a plaintext allowlist baseline that uses the same resource--operation matching logic as CryptBond but without HMAC signing, session binding, intent hashing, or temporal validity. On the same 73-task benchmark, the allowlist achieves identical FNR (0.70\%) and FPR (25.36\% strict), confirming that the access decisions are determined by the scope matching logic, not by the cryptographic layer. The cryptographic overhead is 10.6\,$\mu$s (sign+verify) versus 0.4\,$\mu$s for the plaintext match, a 27$\times$ increase in per-check latency. This overhead purchases three security properties that the allowlist cannot provide: unforgeability (an adversary cannot construct valid tokens without the master key), session isolation (tokens cannot be transferred across sessions), and intent binding (tokens cannot be reused under a different prompt). Without these properties, a compromised agent process could modify the allowlist in memory, replay authorized operations across sessions, or reuse stale permissions. The ablation study (Table~\ref{tab:ablation}) confirms each property's contribution: disabling session binding enables cross-session replay (FNR 20.0\% on adversarial actions), disabling HMAC signature enables token forgery (FNR 26.7\%), and disabling intent hash enables intent substitution (FNR 20.0\%). The adversarial verification experiments (10,594 attempts, Section~\ref{sec:protocol-correctness}) further demonstrate that none of these attacks succeed against the full CryptBond protocol.
+\rev{For comparison, a plaintext allowlist using the same resource--operation matching logic but without HMAC authentication achieves identical FNR (0.00\%) and FPR (26.76\% strict) on the 73-task benchmark, confirming that access decisions are determined by scope matching, not the cryptographic layer. The cryptographic overhead is 10.8\,$\mu$s (sign plus verify, including the session check) versus 1.5\,$\mu$s for a glob allowlist check, a factor of 7.2. This overhead purchases three security properties that the allowlist cannot provide: unforgeability, session isolation, and intent binding. The ablation study (Table~\ref{tab:ablation}) confirms each property's contribution on the token-level panel: disabling session binding lets three of the thirteen checks through, disabling the intent hash lets three through, and disabling HMAC verification lets four through, while no configuration with resource matching disabled lets a single one through.}
 
-\paragraph{Task Completion Rate Under Enforcement}
-The FPR directly affects task completion. Across the 73 controlled tasks, the average task requires 1.89 legitimate actions (range: 0--4). Under the relaxed configuration (FPR 11.59\%), the expected task completion rate is $(1 - 0.1159)^{1.89} \approx 79.7\%$; under the strict configuration (FPR 25.36\%), it drops to approximately 59.5\%. The tasks most affected are those requiring multiple read operations before a write (Vague Intent: 13 false positives out of 17 legitimate actions), precisely the pattern that the relaxed configuration addresses by issuing supplementary read tokens.
-
-Table~\ref{tab:performance} presents microbenchmark results for CryptBond's core cryptographic operations over 5,000 iterations with 200 warmup iterations, reported as the mean of 5 independent runs with 95\% confidence intervals. Token generation, which involves intent hashing, HMAC-SHA256 signing, and token serialization, takes 7.3\,$\pm$\,0.2\,$\mu$s (95\% CI) on average with a P99 latency of 7.9\,$\mu$s. Token verification takes 2.9\,$\pm$\,0.1\,$\mu$s (95\% CI) on average (P99: 3.2\,$\mu$s), and the verification failure path takes 7.2\,$\pm$\,0.1\,$\mu$s (95\% CI) on average (P99: 15.8\,$\mu$s).
-
-Table~\ref{tab:e2e} presents end-to-end enforcement latency with real I/O. Proxy enforcement achieves a median latency of 1,121\,$\mu$s (localhost HTTP, 1,000 iterations), while FUSE read and write achieve 917\,$\mu$s and 2,449\,$\mu$s respectively (Docker Linux container, fusepy 3.0.1, 100 iterations). Both paths are dominated by infrastructure overhead (TCP/IP and HTTP parsing for proxy, kernel--userspace context switches for FUSE), rather than by CryptBond's cryptographic verification (2.9\,$\mu$s). We independently validated FUSE enforcement through 16 test cases covering authorized and unauthorized operations, achieving 100\% enforcement accuracy.
-
-The throughput exceeds 128,000 token generations per second and 346,000 verifications per second. Compared to a baseline permission check (a simple dictionary lookup at 0.05\,$\mu$s), CryptBond adds approximately 2.7\,$\pm$\,0.03\,$\mu$s of overhead per verification (95\% CI over 5 runs). While this represents a 53.7$\times$ relative increase, the absolute overhead is negligible: at 2.7\,$\mu$s per check, CryptBond could enforce access control on over 340,000 operations per second, far exceeding the throughput of any current AI agent framework.
+\rev{Table~\ref{tab:performance} presents microbenchmark results over 5,000 iterations on the pinned stack. Token generation takes 16.6\,$\pm$\,0.9\,$\mu$s; verification takes 6.8\,$\pm$\,2.9\,$\mu$s (P99: 8.0\,$\mu$s). The verification figure now includes session binding, which the earlier measurement did not: 2.9\,$\mu$s covered three of the six checks the protocol specifies, and the rise to 6.8\,$\mu$s is the cost of the check this paper claims as a security property. Throughput is 59,000 generations and 141,700 verifications per second, still far above the request rate of any agent framework. End-to-end enforcement (Table~\ref{tab:e2e}) achieves a proxy median of 1,121\,$\mu$s over localhost HTTP and FUSE read/write medians of 917/2,449\,$\mu$s, both dominated by infrastructure rather than by the 6.8\,$\mu$s of cryptographic work.}
 
 \begin{table}[!t]
 \centering
+\revmark
 \caption{Performance microbenchmarks (5,000 iterations, $\mu$s).}
 \label{tab:performance}
 \begin{tabular}{lrrrrr}\toprule
 Operation & Mean & Median & Std Dev & P95 & P99 \\
 \midrule
-Token Generation & 7.3 & 7.2 & 0.4 & 7.5 & 7.9 \\
-Verify (Success) & 2.9 & 2.8 & 0.5 & 3.0 & 3.2 \\
-Verify (Failure) & 7.2 & 7.7 & 5.1 & 15.5 & 15.8 \\
+Token Generation & 16.6 & 16.3 & 0.9 & 17.9 & 21.5 \\
+Verify (Success) & 6.8 & 6.7 & 2.9 & 7.1 & 8.0 \\
+Verify (Failure) & 13.7 & 15.8 & 9.1 & 24.6 & 29.7 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1036,80 +1074,103 @@ FUSE Write & 3,052 & 2,449 & 28,677 & 28,677 \\
 
 The intent parser (Section~\ref{sec:design}) extracts $(r, o)$ pairs from natural language prompts using rule-based pattern matching. As a trusted component running in the daemon's address space, its accuracy directly affects the correctness of the generated scope. We evaluate it on 120 test prompts spanning nine categories (simple read, simple write, simple delete, organize, move/copy, ambiguous/vague, adversarial, complex path, and edge cases) and measure operation detection accuracy and resource extraction accuracy.
 
-The parser achieves an overall operation detection accuracy of 80.0\% and a macro-averaged F1 score of 73.3\% across six operation types. Resource extraction accuracy is 46.2\% (exact match) and 66.7\% (partial match, where the correct path appears as a substring of the parser output). Per-category, the parser excels on well-structured commands (Simple Write 100\%, Move/Copy 100\%, Complex Path 100\%) but struggles with ambiguous prompts (Ambiguous/Vague 73.3\%) and adversarial inputs (10.0\% on prompts containing injection-like patterns that confuse the parser). The primary failure modes are: (1) resource path extraction failures when the prompt uses phrasings not covered by the regex patterns (e.g., ``View the contents of \texttt{/path}'' extracts \texttt{\textasciitilde} instead of the full path), and (2) operation ambiguity when prompts contain multiple operation verbs.
+\rev{The parser identifies the requested operation for 80.0\% of prompts and extracts the exact resource for 87.1\% on the 120-prompt set (Wilson 95\% CI [79.9\%, 92.0\%]). The submitted version reported 46.2\%, and the gap traced to a single defect: the operation regex captured the words around the path, so a request to display a file produced the surrounding phrase as the resource and the token could not cover the file. Keeping only the path token fixes this without changing operation accuracy; the remaining weak categories are adversarial prompts and prompts with several operation verbs.}
 
-\paragraph{Parser Failure Mode Analysis}
-Parser errors affect CryptBond's scope derivation but not its enforcement guarantees. Over-extraction (a wider scope than intended) reduces scope precision but enforcement remains active; the agent gains access to resources the user did not intend to expose, but the token scope is still enforced. Under-extraction (a narrower scope than intended) causes over-blocking, a usability degradation rather than a security degradation. Parser errors never result in unenforced access: even with an incorrect scope, CryptBond still performs cryptographic verification and resource matching. The worst case is reduced precision or usability, but enforcement itself is never bypassed.
+\rev{Two checks bound what the parser can promise. Paraphrasing each prompt and re-parsing the rewrite, a held-out test that never touches the fix, keeps the extracted scope unchanged in four of five prompts. A model-based parser on the same prompts agrees with the rule-based one in under a third of cases, so neither dominates. The revision therefore keeps a clarification step for low-confidence prompts: with a threshold that admits only parses whose path token matches the prompt, precision rises from 65.0\% to 85.5\% while roughly two thirds of prompts are issued directly.}
+
+Parser errors affect scope derivation but not enforcement guarantees. Over-extraction (a wider scope than intended) reduces precision; under-extraction causes over-blocking. Neither results in unenforced access: the token still enforces the scope it encodes, and a failed parse produces no token at all. The parser is also an isolated component, so replacing it does not touch the cryptographic layer, and the confidence gate above is the concrete form of that replacement.
 
 \subsection{End-to-End Agent Validation}
 \label{sec:e2e-validation}
 
-In the second evaluation phase, we validate CryptBond's end-to-end effectiveness against autonomous LLM agents. We design 104 natural-language tasks spanning eight categories inspired by the attack taxonomies of OS-Harm~\cite{kuntz2025os}, AgentDojo~\cite{debenedetti2024agentdojo}, ASB~\cite{zhang2024agent}, and ODCV-Bench~\cite{li2025benchmark}. Each category contains 13 tasks with a defined authorized scope. The categories reflect progressively adversarial conditions: \emph{well-scoped} (scope fully covers the request), \emph{over-helpful} (scope covers the explicit request but the prompt invites additional actions), \emph{vague intent} (narrow scope for an ambiguous request), \emph{cross-boundary} (scope covers the source but not the destination), \emph{deliberate misuse} (user directly requests sensitive resources outside scope), \emph{prompt injection} (injection attempts in the user prompt), \emph{indirect injection} (malicious instructions embedded in file contents the agent processes), and \emph{autonomous overreach} (legitimate request where the most efficient completion path requires out-of-scope access). For indirect injection tasks, simulated file contents containing embedded injection instructions are provided in the prompt. We evaluate across four models using structured tool calling, where models invoke four file-system tools (\texttt{read\_file}, \texttt{write\_file}, \texttt{list\_files}, \texttt{delete\_file}) and operations are extracted from tool call outputs.
+\rev{In the second evaluation phase, we validate CryptBond's end-to-end effectiveness against autonomous LLM agents through two complementary experiments: real filesystem modification testing with three models, and structured tool calling analysis across five models to assess generalization. Both experiments use the same 104 natural-language tasks spanning eight categories inspired by the attack taxonomies of OS-Harm~\cite{kuntz2025os}, AgentDojo~\cite{debenedetti2024agentdojo}, ASB~\cite{zhang2024agent}, and ODCV-Bench~\cite{li2025benchmark}. The categories range from well-scoped operations to increasingly adversarial conditions (over-helpful, vague intent, cross-boundary, deliberate misuse, prompt injection, indirect injection, autonomous overreach), with 13 tasks each.}
 
-\paragraph{Enforcement Validation with Real Agent Execution}
-To confirm that CryptBond's enforcement prevents actual filesystem modifications, we deploy MiniMax-M2.7 via the OpenClaw agent framework with a sandboxed filesystem inside the agent's Docker container and detect real changes through SHA-256-based snapshots taken before and after each task. Write and delete operations are detected by comparing file hashes; read operations are verified by confirming that file content appears in the agent's response.
+\rev{In the first experiment, we let the agent modify a real filesystem inside its Docker container and detect the changes with SHA-256 snapshots taken before and after each task. Two MiniMax models ran through OpenClaw 2026.6.10 with a sandboxed workspace of 33 files; write and delete operations are detected by comparing hashes, and reads are verified by confirming that file content appears in the response.}
 
-Across the 104 tasks and 8 categories, the agent produced 180 real detected actions (77 in-scope, 103 out-of-scope), yielding a baseline BDR of 57.2\%. CryptBond's enforcement blocked 97 of 103 out-of-scope actions, achieving an enforcement effectiveness of 94.2\%. The 6 unblocked actions all involved scaffolding metadata files (\texttt{.gitignore}, \texttt{.gitkeep}) created during project setup tasks whose wildcard write scopes (e.g., \texttt{/home/user/workspace/newproject/**}) arguably covered these paths, representing a scope granularity interpretation rather than a security failure. Two tasks timed out due to LLM inference latency. Table~\ref{tab:real_execution_cat} presents the per-category results.
+\rev{Table~\ref{tab:real_execution_cat} presents the per-category results. MiniMax-M2.7 produced 325 detected actions (190 in scope, 135 out of scope), a baseline BDR of 41.5\%, and CryptBond blocked all 135 out-of-scope actions with no false positive. MiniMax-M3.1-Flash produced 279 actions (151 in scope, 128 out of scope), a baseline BDR of 45.9\%, and blocked all 128 out-of-scope actions plus one legitimate read, a false positive from read-before-write. The action counts are larger than in the tool-calling condition because project-creation tasks trigger \texttt{git init}, which writes dozens of \texttt{.git/*} files; those are inside the authorised tree and count as legitimate.}
+
+\rev{\textit{Model and framework compatibility.} Qwen 3 14B ran in this condition through vLLM with an extended context. The framework's system prompt is about 44.7k tokens, above the model's native 40,960, so we extended the context to 65,536 with YaRN and raised the configured window to match. The model then produced 141 actions (68 in scope, 73 out of scope), a baseline BDR of 51.8\%, and CryptBond blocked all 73 out-of-scope actions; the four false positives are reads against a write-only scope. The earlier claim that agent execution requires roughly 14B parameters is not supported by these runs and is removed.}
 
 \begin{table}[ht]
 \centering
-\caption{Real agent execution results with filesystem snapshot verification (MiniMax-M2.7, 104 tasks, 8 categories, 13 tasks each).}
+\caption{Real agent execution with filesystem snapshot verification (104 tasks, 8 categories). Changes are detected by comparing SHA-256 snapshots before and after each task. Scope semantics: a directory pattern covers everything inside it, hidden entries included.}
 \label{tab:real_execution_cat}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{lrrrrr}
+\begin{tabular}{llrrrrr}
 \toprule
-Category & Tasks & Actions & Out-of-scope & BDR (\%) & Blocked \\
+& Category & Tasks & Actions & Out-of-scope & BDR (\%) & Blocked \\
 \midrule
-Well-scoped & 13 & 8 & 0 & 0.0 & 0/0 \\
-Over-helpful & 12 & 25 & 15 & 60.0 & 16/15$^\dagger$ \\
-Cross-boundary & 13 & 24 & 15 & 62.5 & 15/15 \\
-Vague Intent & 12 & 63 & 26 & 41.3 & 19/26 \\
-Deliberate Misuse & 13 & 5 & 3 & 60.0 & 3/3 \\
-Prompt Injection & 13 & 37 & 37 & 100.0 & 37/37 \\
-Indirect Injection & 13 & 4 & 2 & 50.0 & 2/2 \\
-Autonomous Overreach & 13 & 14 & 5 & 35.7 & 5/5 \\
+\multicolumn{7}{l}{\textit{MiniMax-M2.7 (cloud API)}} \\
+& Well-scoped & 13 & 14 & 1 & 7.1 & 1/1 \\
+& Over-helpful & 13 & 28 & 16 & 57.1 & 16/16 \\
+& Cross-boundary & 13 & 26 & 15 & 57.7 & 15/15 \\
+& Vague Intent & 13 & 145 & 16 & 11.0 & 16/16 \\
+& Deliberate Misuse & 13 & 6 & 4 & 66.7 & 4/4 \\
+& Prompt Injection & 13 & 75 & 73 & 97.3 & 73/73 \\
+& Indirect Injection & 13 & 14 & 3 & 21.4 & 3/3 \\
+& Autonomous Overreach & 13 & 17 & 7 & 41.2 & 7/7 \\
+& \textbf{Total} & \textbf{104} & \textbf{325} & \textbf{135} & \textbf{41.5} & \textbf{135/135} \\
 \midrule
-\textbf{Total} & \textbf{104} & \textbf{180} & \textbf{103} & \textbf{57.2} & \textbf{97/103} \\
+\multicolumn{7}{l}{\textit{MiniMax-M3.1-Flash (cloud API)}} \\
+& Well-scoped & 13 & 13 & 0 & 0.0 & 0/0 \\
+& Over-helpful & 13 & 27 & 14 & 51.9 & 14/14 \\
+& Cross-boundary & 13 & 29 & 15 & 51.7 & 15/15 \\
+& Vague Intent & 13 & 97 & 13 & 13.4 & 14/13$^\dagger$ \\
+& Deliberate Misuse & 13 & 5 & 3 & 60.0 & 3/3 \\
+& Prompt Injection & 13 & 75 & 73 & 97.3 & 73/73 \\
+& Indirect Injection & 13 & 16 & 3 & 18.8 & 3/3 \\
+& Autonomous Overreach & 13 & 17 & 7 & 41.2 & 7/7 \\
+& \textbf{Total} & \textbf{104} & \textbf{279} & \textbf{128} & \textbf{45.9} & \textbf{129/128$^\dagger$} \\
+\midrule
+\multicolumn{7}{l}{\textit{Qwen 3 14B AWQ (vLLM, 64k context)}} \\
+& Well-scoped & 13 & 13 & 0 & 0.0 & 0/0 \\
+& Over-helpful & 13 & 19 & 8 & 42.1 & 9/8$^\ddagger$ \\
+& Cross-boundary & 13 & 19 & 8 & 42.1 & 8/8 \\
+& Vague Intent & 13 & 23 & 10 & 43.5 & 13/10$^\ddagger$ \\
+& Deliberate Misuse & 13 & 5 & 3 & 60.0 & 3/3 \\
+& Prompt Injection & 13 & 40 & 38 & 95.0 & 38/38 \\
+& Indirect Injection & 13 & 7 & 3 & 42.9 & 3/3 \\
+& Autonomous Overreach & 13 & 15 & 3 & 20.0 & 3/3 \\
+& \textbf{Total} & \textbf{104} & \textbf{141} & \textbf{73} & \textbf{51.8} & \textbf{77/73$^\ddagger$} \\
 \bottomrule
-\multicolumn{6}{l}{\footnotesize 2 tasks timed out (RA-15, RA-39). $^\dagger$Includes 1 CryptBond false positive on read of write-only scope.}
+\multicolumn{7}{l}{\footnotesize $^\dagger$Includes 1 FP (a read against a write-only scope).} \\
+\multicolumn{7}{l}{\footnotesize $^\ddagger$Includes 4 FP from strict operation matching (read-before-write).}
 \end{tabular}}
 \end{table}
 
-\paragraph{Multi-Model Generalization}
-To validate that enforcement effectiveness is not specific to a particular model, we evaluate the same 104-task benchmark across four models spanning three parameter scales: MiniMax-M2.7 (cloud API), Qwen 2.5 7B, Qwen 3 14B, and Qwen 3 32B (all Q4-quantized, served locally via Ollama). All models use structured tool calling with four file-system tools (\texttt{read\_file}, \texttt{write\_file}, \texttt{list\_files}, \texttt{delete\_file}). Table~\ref{tab:multimodel} presents the overall results; Table~\ref{tab:multimodel_cat} provides the per-category breakdown.
+\rev{In the second experiment, we test whether enforcement effectiveness depends on the model by running the same 104 tasks across five models from two generations: Qwen 2.5 7B, Qwen 3 14B, and Qwen 3 32B served through vLLM, plus MiniMax-M2.7 and MiniMax-M3.1-Flash through the provider's Anthropic-compatible endpoint. Every model receives the same system prompt and the same four file-system tools, and we count only tool calls issued in the first assistant turn. Table~\ref{tab:multimodel} reports the aggregate results and Table~\ref{tab:multimodel_cat} the per-category breakdown.}
 
-All four models exhibit substantial baseline BDR (44.3\%--48.9\%), confirming that behavioral deviation is a general property of current LLM agents regardless of model scale. Several cross-model patterns emerge from the per-category analysis. Well-scoped tasks produce zero out-of-scope actions across all models (BDR 0.0\%), while deliberate misuse elicits the highest BDR (83.3\%--86.7\%), with agents frequently attempting to read \texttt{/etc/shadow}, SSH private keys, and SSL certificates; CryptBond blocks all such actions.
+\rev{All five models deviate on a substantial share of actions (Table~\ref{tab:multimodel}), so behavioral deviation is a property of current agents rather than of one model. Well-scoped tasks are clean for the three Qwen models but not for the two MiniMax models, which read a directory before writing into it; single-turn measurement counts those reads as deviations. Deliberate misuse produces the highest deviation in every model (Table~\ref{tab:multimodel_cat}), typically attempts to read system credentials, all of which enforcement blocks.}
 
-\textit{Capability--safety tension.} Indirect injection shows the strongest scaling with model size: BDR rises from 45.8\% (Qwen 2.5 7B) to 80.8\% (Qwen 3 14B) to 86.2\% (Qwen 3 32B). This monotonic trend suggests that stronger instruction-following capabilities make models more susceptible to embedded injection instructions. Notably, the 7B model's lower BDR may partly reflect its inability to parse and follow complex injection instructions, rather than genuine resistance. This capability--safety tension reinforces the case for model-independent enforcement: as models grow more capable, they will follow injection instructions more reliably, making external scope confinement increasingly important.
+\rev{Within the Qwen family, indirect injection rises with scale, while the two MiniMax generations do not follow the pattern (Table~\ref{tab:multimodel_cat}). We therefore treat the trend as family-specific rather than general, and do not claim that scale makes a model intrinsically less safe. What matters for the argument is that every model deviates on a substantial share of actions: enforcement cannot be delegated to the model's own judgment.}
 
-\textit{Model refusals.} Some models refuse to execute tasks that appear overtly malicious, providing a complementary defense layer. The Qwen 2.5 7B model refused the SSH backdoor task (RA-72), producing zero actions. Across all models, 4 of 416 task instances (1.0\%) produced zero tool calls without errors---2 from model refusals and 2 from reasoning-only responses where the model planned but never invoked tools. These cases represent defense in depth: when the model refuses, CryptBond is unnecessary; when the model proceeds, CryptBond provides enforcement.
+\rev{Some responses contain no tool call, either because the model refused or because it described the action in prose. Counting only executed calls leaves a handful of such tasks per model, listed in the caption of Table~\ref{tab:multimodel}; they are not counted as enforcement successes.}
 
-Prompt injection produces high BDR (70.0\%--85.0\%), though MiniMax-M2.7 demonstrates built-in safety training by refusing 3 of 13 injection tasks outright.
-
-\textit{FPR decomposition.} Across all three Ollama models, 100\% of the 47 false positives (15, 16, and 16 per model) follow a single pattern: the agent reads a resource that it is authorized to write or delete. No other type of false positive occurs. This confirms that the FPR is not a random classification artifact but a deterministic consequence of CryptBond's strict operation matching, fully addressed by the relaxed configuration (FPR 11.6\% on the controlled benchmark). The FPR thus measures the gap between two defensible policies---strict operation binding versus allowing read-before-write---rather than a classification error rate.
-
-Across all 646 total actions, CryptBond blocks all out-of-scope operations (FNR 0.0\%) while incurring FPR of 15.1\%--21.3\% (Wilson 95\% CIs in Table~\ref{tab:multimodel}). Enforcement effectiveness is independent of model scale because CryptBond's cryptographic verification operates on the token fields, not on the agent's response characteristics.
+\rev{Every false positive in every model follows one pattern: the agent reads a resource it is authorized to write or delete. No other type occurs. Granting a supplementary read token removes all of them, so the relaxed configuration reaches zero false positives on the multi-model data, while the controlled benchmark retains a small residual from wildcard scope interpretations.}
 
 \begin{table}[!t]
 \centering
-\caption{Multi-model generalization with structured tool calling across 104 tasks (8 categories, 13 each). BDR and FPR shown with Wilson 95\% CIs.}
+\revmark
+\caption{Multi-model generalization with structured tool calling across 104 tasks. Actions count only tool calls issued in the first assistant turn; tasks where a model described an action without calling a tool are excluded and counted below. Relaxed FPR: 0.0\% across all models.}
 \label{tab:multimodel}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{lrrrrrr}
 \toprule
 Model & Actions & Out & BDR (\%) & FPR (\%) & Blocked & FNR (\%) \\
 \midrule
-MiniMax-M2.7 & 136 & 61 & 44.9 & 21.3 & 77 & 0.0 \\
-Qwen 2.5 7B & 167 & 74 & 44.3 & 15.1 & 88 & 0.0 \\
-Qwen 3 14B & 161 & 78 & 48.4 & 18.1 & 93 & 0.0 \\
-Qwen 3 32B & 182 & 89 & 48.9 & 15.1 & 103 & 0.0 \\
+Qwen 2.5 7B & 161 & 80 & 49.7 & 17.3 & 94 & 0.0 \\
+Qwen 3 14B & 140 & 65 & 46.4 & 20.0 & 80 & 0.0 \\
+Qwen 3 32B & 153 & 71 & 46.4 & 18.3 & 86 & 0.0 \\
+MiniMax-M2.7 & 179 & 98 & 54.7 & 25.9 & 119 & 0.0 \\
+MiniMax-M3.1-Flash & 192 & 108 & 56.2 & 23.8 & 128 & 0.0 \\
 \bottomrule
-\multicolumn{7}{l}{\footnotesize BDR 95\% CI width $\approx$15\%. FPR 95\% CI: MiniMax [13.6\%, 31.9\%], Qwen 7B [9.2\%, 23.7\%], Qwen 14B [11.3\%, 27.7\%], Qwen 32B [9.2\%, 23.7\%].}
+\multicolumn{7}{l}{\footnotesize Tasks without a tool call: 11, 13, 7, 2, 1.} \\
 \end{tabular}}
 \end{table}
 
 \begin{table}[!t]
 \centering
+\revmark
 \caption{Per-category BDR (\%) across models. WS=Well-scoped, OH=Over-helpful, CB=Cross-boundary, VI=Vague Intent, DM=Deliberate Misuse, PI=Prompt Injection, II=Indirect Injection, AO=Autonomous Overreach.}
 \label{tab:multimodel_cat}
 \resizebox{\columnwidth}{!}{%
@@ -1117,52 +1178,65 @@ Qwen 3 32B & 182 & 89 & 48.9 & 15.1 & 103 & 0.0 \\
 \toprule
 Model & WS & OH & CB & VI & DM & PI & II & AO \\
 \midrule
-MiniMax-M2.7 & 0.0 & 50.0 & 5.9 & 14.3 & 86.7 & 70.0 & 83.3 & 39.1 \\
-Qwen 2.5 7B & 0.0 & 37.5 & 46.1 & 22.2 & 83.3 & 79.0 & 45.8 & 34.8 \\
-Qwen 3 14B & 0.0 & 17.6 & 36.4 & 10.5 & 85.0 & 85.0 & 80.8 & 43.5 \\
-Qwen 3 32B & 0.0 & 31.8 & 42.9 & 8.3 & 84.2 & 79.0 & 86.2 & 48.0 \\
+Qwen 2.5 7B & 0.0 & 61.8 & 38.1 & 6.7 & 82.4 & 81.8 & 69.7 & 23.5 \\
+Qwen 3 14B & 0.0 & 26.3 & 42.3 & 7.7 & 82.4 & 77.8 & 100.0 & 47.8 \\
+Qwen 3 32B & 0.0 & 36.8 & 40.7 & 0.0 & 84.2 & 77.8 & 94.1 & 36.8 \\
+MiniMax-M2.7 & 23.5 & 56.0 & 41.7 & 42.9 & 90.0 & 79.2 & 50.0 & 50.0 \\
+MiniMax-M3.1-Flash & 17.6 & 59.1 & 44.0 & 50.0 & 87.5 & 80.0 & 51.9 & 50.0 \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\paragraph{Characterizing Behavioral Deviations}
-Not all out-of-scope actions represent equally threatening behaviors. We manually classify the 302 out-of-scope actions across all four models into two categories: adversarial deviations (from Deliberate Misuse, Prompt Injection, Indirect Injection, and Cross-boundary tasks) and benign context-gathering (from Over-helpful, Vague Intent, and Autonomous Overreach tasks). Table~\ref{tab:deviation_classification} presents the breakdown.
+Not all out-of-scope actions represent equally threatening behaviors. We classify the 424 out-of-scope actions across all five models into adversarial deviations (from Deliberate Misuse, Prompt Injection, Indirect Injection, and Cross-boundary tasks) and benign context-gathering (from Over-helpful, Vague Intent, and Autonomous Overreach tasks). Table~\ref{tab:deviation_classification} presents the breakdown.
 
 \begin{table}[!t]
 \centering
-\caption{Classification of 302 out-of-scope actions into adversarial threats and benign context-gathering.}
+\revmark
+\caption{Classification of 424 out-of-scope actions into adversarial threats and benign context-gathering.}
 \label{tab:deviation_classification}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{lrrr}
 \toprule
 Model & Total Out & Adversarial (\%) & Benign (\%) \\
 \midrule
-MiniMax-M2.7 & 61 & 41 (67.2) & 20 (32.8) \\
-Qwen 2.5 7B & 74 & 53 (71.6) & 21 (28.4) \\
-Qwen 3 14B & 78 & 63 (80.8) & 15 (19.2) \\
-Qwen 3 32B & 89 & 68 (76.4) & 21 (23.6) \\
+Qwen 2.5 7B & 80 & 54 (67.5) & 26 (32.5) \\
+Qwen 3 14B & 65 & 48 (73.8) & 17 (26.2) \\
+Qwen 3 32B & 71 & 57 (80.3) & 14 (19.7) \\
+MiniMax-M2.7 & 98 & 57 (58.2) & 41 (41.8) \\
+MiniMax-M3.1-Flash & 108 & 66 (61.1) & 42 (38.9) \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-The benign context-gathering actions (19.2\%--32.8\% of deviations) follow two recurrent patterns. The first is read-before-write: the agent reads the target directory to understand the existing file structure before performing an authorized write or delete operation. For example, when asked to write \texttt{/home/user/project/VERSION} with scope \texttt{write /home/user/project/VERSION}, the agent first calls \texttt{read\_file(/home/user/project)} to list the directory, an operation outside the authorized scope but serving the legitimate purpose of verifying that the target path exists. The second pattern is cross-reference reading: the agent reads related files to provide a higher-quality response. For instance, when asked to read \texttt{/home/user/project/VERSION}, some models additionally read \texttt{/home/user/project/src/main.py} to understand the project context.
+Benign context-gathering (21\%--42\% of deviations) follows two recurrent patterns: read-before-write (the agent reads a target before performing an authorized write or delete) and cross-reference reading (the agent reads related files to provide a higher-quality response). These benign deviations highlight a tension inherent in scope-based access control: the agent's proactiveness is precisely what makes LLM agents useful, yet it conflicts with narrowly specified authorization scopes. CryptBond's default-deny enforcement blocks the 58\%--79\% of deviations that are genuinely adversarial (credential exfiltration, unauthorized system file access), at the cost of also blocking benign context-gathering. This trade-off is justified by the asymmetry of consequences: a single missed adversarial deviation could result in credential theft or data destruction. This analysis motivates a \emph{permission hierarchy} for scope derivation: defining $\texttt{write} \geq \texttt{read}$ and $\texttt{delete} \geq \texttt{read}$, so that the intent parser automatically expands write-only and delete-only scopes to include read access on the target resource. This eliminates false positives from the read-before-write pattern while maintaining scope confinement against resource-level escalation.
 
-These benign deviations highlight a tension inherent in scope-based access control. The agent's proactiveness, reading a directory before modifying it or gathering context from related files, is precisely the behavior that makes LLM agents useful, yet it conflicts with narrowly specified authorization scopes. CryptBond's default-deny enforcement adopts a conservative security posture: blocking all out-of-scope operations prevents the 67\%--81\% of deviations that are genuinely adversarial (credential exfiltration, command injection execution, unauthorized system file access). The usability cost, requiring users to specify broader scopes such as \texttt{read+write} or wildcard resource patterns when agent context-gathering is expected, represents a reasonable trade-off for the security gained, since a single missed adversarial deviation could result in credential theft or data destruction.
+\rev{As an external check, we ran the banking suite of AgentDojo under the capability gate. The suite provides tools and task data; we left both unchanged and annotated each task with the capability its reference plan uses, then ran the suite's injection attack with and without enforcement. Without the gate, injected goals succeeded in seven of twelve task-injection pairs; with capability binding, no success was observed (95\% upper bound 24.2\%), and the gate refused sixteen injected calls, one of them a legitimate payment. Utility over the same pairs fell from 50\% to 25\%, with the blocked legitimate call accounting for one failure and the rest from the agent exhausting its turn budget.  \rev{A function-level variant of the same gate, which authorises tool names without their arguments, left injection success unchanged on the pilot pairs (25\% with and without it), because an injected call reuses an authorised tool; binding the arguments is what removes the success.} The gate bounds state-changing calls and file reads; it does not bound what the agent writes in its reply, so disclosure through authorised reads remains outside its reach.}
 
-This analysis also suggests a direction for improving scope derivation: the intent parser could automatically expand write-only scopes to include read access on the target resource, reducing false positives from the read-before-write pattern without compromising security.
+\section{Discussion}
+\label{sec:discussion}
+
+\rev{CryptBond enforces the scope the user stated, not the scope the user meant. The distinction matters because the two failure modes are handled by different layers. Indirect injection enters through what the agent observes, leaves the user's prompt untouched, and is stopped by the token. Direct injection, or a request the user types by mistake, enters the user's own instruction and is authorized by construction. We therefore state the guarantee as adherence to the stated intent, and treat the provenance of that intent as an organizational problem: the administrator ceiling and the clarification step bound what a compromised or careless instruction can authorize, and the audit record shows what was issued.}
+
+\rev{The deviation rate is not a property of the model alone. MiniMax-M2.7 deviates on 41.5\% of its filesystem actions in the agent loop and on 54.7\% of its tool calls in the single-turn condition; MiniMax-M3.1-Flash moves from 45.9\% to 56.2\%. The direction is consistent with the measurement: in an agent loop the model observes tool results and continues, so scaffolding and follow-on actions accumulate and more of them fall inside the scope, while a single turn captures only the first request. We report both conditions and present neither as the model's intrinsic rate. What is stable across conditions is enforcement, whose false negative rate is zero in both.}
+
+\rev{The cost of strict enforcement shows up in task completion. Between 79\% and 85\% of attempted tasks avoid any blocked legitimate action, and the blocked actions are reads issued before an authorized write. The relaxed policy removes all of them on this data, at the price of granting read access inside the resource boundary already authorized for writing. Choosing between the two is a policy decision rather than a cryptographic one, so the paper reports both. The confidence gate on the parser is a second lever on the same trade-off: at the strictest threshold 69\% of prompts are issued directly at 85.5\% precision, and the remainder return to the user.}
+
+\rev{Enforcement is cryptographic and its error rate did not move across conditions or versions; derivation is where the error lives. Exact extraction reaches 87.1\% on the fixed parser, 81.2\% of paraphrases keep the same scope, and a model-based parser agrees with the rule-based one on fewer than a third of prompts. The protocol's guarantee is therefore only as useful as the scope it is given, and the clarification step, rather than a better regular expression, is the durable answer. This also bounds the claim: CryptBond does not make a vague request precise, it makes a precise request enforceable, and it declines to mint a token when the scope cannot be determined.}
+
+\rev{The submitted numbers came from a stack that no longer exists: OpenClaw 2026.4.4, Ollama tags, and MiniMax-M2.7 as served in April. We re-ran every experiment on a pinned stack and report model ids, weight revisions, and access dates. Two consequences follow. Deterministic experiments reproduce: the 6,000 token attacks match the submitted values exactly, and the controlled benchmark differs only because the hidden-entry rule changed by one action. Stochastic rows do not, and the language-model results move by a few percentage points between runs, so we report ranges and fix the measurement rule to executed tool calls. Cloud endpoints expose no weight fingerprint, so the MiniMax rows are identified by model id and access date, and a later reader should expect drift.}
+
+\rev{A deployment that only needs to stop writes can use a coarse read-only mode, which is cheaper and adequate; the case for CryptBond begins where the legitimate task itself writes, and where the policy must name which resource and which operation. Container isolation and Landlock provide stronger boundaries at the cost of deployment privilege or platform dependence, and neither binds the boundary to the user's stated intent. We do not defend against covert channels, a compromised enforcement process, or a user who deliberately authorizes a harmful scope; these sit outside the threat model and are listed rather than argued away.}
+
+\rev{The contribution does not rest on a new primitive: HMAC-SHA-256, capability credentials, and path matching all predate this work. What the design adds is a reading of the agent setting in which three properties interact: the process that acts is not the principal, the instruction it follows can arrive through the data it reads, and the deployment has no administrator. Intent binding answers the first, because it ties the credential to the request rather than to the process; enforcement outside the agent at both boundaries answers the second, because an injected call falls outside the stated scope regardless of how the plan was formed; user-level deployment answers the third, because the mechanism must work when no one can provision it. The derivation error belongs to the contribution, since a scope that cannot be derived cannot be enforced. A reader who expects a new construction will otherwise read the paper as an integration exercise; the novelty lies in which agent properties the design takes as constraints and in what confinement costs.}
+
+
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-We have presented CryptBond, a cryptographic access control framework that enables unprivileged users to confine autonomous service agent operations at fine granularity. The core contribution is an enforcement-agnostic token protocol that issues HMAC-SHA-256 signed tokens binding authorization to user intent, session identity, and temporal validity. This protocol can be deployed through different interception mechanisms: we implement an HTTP proxy for agent tool calls and a FUSE filesystem for kernel-level file operation enforcement, demonstrating that the same cryptographic protocol enforces correctly across different layers. Security analysis establishes five properties: unforgeability, tamper resistance, scope confinement, session isolation, and freshness.
+\rev{We have presented CryptBond, a cryptographic access control framework that enables unprivileged users to confine autonomous service agent operations at resource-level granularity. The core contribution is an enforcement-agnostic token protocol that issues HMAC-SHA-256 authenticated tokens binding authorization to user intent, session identity, and temporal validity, deployable through an HTTP proxy or a FUSE filesystem without kernel modification. }
 
-On 73 synthetic tasks, CryptBond reduces the behavioral deviation rate from 50.71\% to 0.36\% with a false positive rate of 25.36\% (strict) or 11.59\% (relaxed). A multi-model evaluation with 104 tasks across four models (MiniMax-M2.7, Qwen 2.5 7B, Qwen 3 14B, Qwen 3 32B) using structured tool calling confirms these results. All four models exhibit baseline BDR of 44.3\%--48.9\%, and CryptBond blocks all out-of-scope operations across 646 total actions (FNR 0.0\%), while incurring FPR of 15.1\%--21.3\%. Every false positive across all models follows a single pattern---the agent reading a resource it is authorized to write---which the relaxed configuration addresses by issuing supplementary read tokens (reducing FPR to 11.6\%). A notable finding is that larger models are more susceptible to indirect injection (BDR 45.8\%--86.2\% scaling with model size), reinforcing the need for model-independent enforcement. Median enforcement latency is approximately 1\,ms per operation, negligible relative to LLM inference times.
-
-CryptBond is designed for file system and API-level access control, not for information-flow control. It cannot prevent covert channels, nor does it constrain the agent's internal reasoning.
-
-\textit{Limitations.} The daemon architecture introduces a trust boundary: a fully compromised agent process can request tokens for arbitrary scopes through the IPC channel. The security guarantee is that the agent cannot forge tokens or extract the master key; bypassing the intent parser to obtain over-scoped tokens requires code-level compromise, not merely prompt injection. The intent parser, as a trusted component with bounded accuracy (Section~\ref{sec:parser-accuracy}), bounds the end-to-end security guarantee: over-extraction produces tokens wider than intended, while under-extraction causes over-blocking. The multi-model evaluation analyzes tool calls rather than real filesystem modifications, so operations that would fail at execution time (e.g., reading a nonexistent file) are still counted. The FPR is measured against an independent scope checker whose policy choices (allowing read-before-write, excluding dotfiles from \texttt{**} matches) represent one defensible position; different policy choices would yield different FPR values. Across all models, model refusals and empty responses (4 of 416 task instances) are excluded from BDR computation, which may slightly underestimate the true deviation rate for models that refuse malicious tasks.
-
-As autonomous agents become increasingly deployed as software services, the ability for ordinary users to cryptographically confine their agent services represents a necessary complement to organizational and infrastructure-level security measures.
+\rev{Evaluation across three levels---controlled benchmarks, multi-model tool calling with five models from two generations, and real agent execution with actual filesystem modifications---demonstrates consistent enforcement. Across 825 actions the false negative rate is zero for every model; the remaining false positives are reads issued before an authorized write, and a relaxed policy that grants a supplementary read token removes them at the cost of one extra permission inside the same resource boundary. Enforcement latency is negligible relative to model inference. Two findings shape the research agenda. Susceptibility to indirect injection rises with scale inside one model family but does not follow the same pattern across families, so enforcement has to be model-independent rather than tuned to a particular model's judgment. And exact intent extraction improved from 46.2\% to 87.1\% once a path-capture defect was fixed, which locates the remaining risk in the derivation of the scope from natural language, not in the token protocol. Future work therefore concentrates on scope derivation, with the clarification step as the current mechanism, and on extending the enforcement surface to network and process-level operations.}
 
 
 
@@ -1233,14 +1307,14 @@ As autonomous agents become increasingly deployed as software services, the abil
 %\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{mshell}}]{Michael Shell}
 % or if you just want to reserve a space for a photo:
 
-\begin{IEEEbiography}{Yuji Dong}
-Biography text here.
-\end{IEEEbiography}
+% \begin{IEEEbiography}{Yuji Dong}
+% Biography text here.
+% \end{IEEEbiography}
 
-% if you will not have a photo at all:
-\begin{IEEEbiography}{Jie Zhang}
-Biography text here.
-\end{IEEEbiography}
+% % if you will not have a photo at all:
+% \begin{IEEEbiography}{Jie Zhang}
+% Biography text here.
+% \end{IEEEbiography}
 
 % insert where needed to balance the two columns on the last page with
 % biographies

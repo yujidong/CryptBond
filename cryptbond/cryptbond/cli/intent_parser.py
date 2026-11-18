@@ -308,6 +308,15 @@ class IntentParser:
         # Remove trailing punctuation
         resource = re.sub(r'[.,;!?]+$', '', resource)
 
+        # A pattern can swallow the words around the path ("contents of /etc/hosts").
+        # Keep only the path token so the scope is the resource, not the phrase.
+        for token in resource.split():
+            candidate = token.strip('.,;:!?')
+            if candidate.startswith(('/', '~', './', '../')) or (
+                len(candidate) > 1 and candidate[1] == ':'
+            ):
+                return candidate
+
         return resource.strip()
 
     def get_operation_keywords(self, operation: str) -> List[str]:

@@ -148,6 +148,8 @@ MODELS = {
                          "use_tools": True, "timeout": 300},
     "ds-32b": {"display_name": "DeepSeek-R1 Distill 32B (Q4)", "type": "ollama",
               "timeout": 300},
+    "qwen3-14b-vllm": {"display_name": "Qwen 3 14B AWQ (vLLM)", "type": "openclaw"},
+    "minimax-m31": {"display_name": "MiniMax-M3.1-Flash", "type": "openclaw" },
 }
 
 

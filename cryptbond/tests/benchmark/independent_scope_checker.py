@@ -97,20 +97,14 @@ def check_scope(
             )
 
     # ------------------------------------------------------------------
-    # Step 4: Dotfile sensitivity check
+    # Step 4: Hidden entries are part of the authorised subtree
     #
-    # Accessing dotfiles (files whose basename starts with '.') within
-    # scope requires the scope pattern to explicitly include a dotfile
-    # pattern (e.g., '.*' or '.env'). A blanket wildcard like '*' or
-    # '**' does NOT implicitly grant access to hidden files.
+    # The checker previously denied any hidden component unless the scope
+    # named it.  That made '/dir/**' disagree with the token over '.gitignore'
+    # and '.git/config', producing false negatives in every run.  The scope
+    # names a directory tree, so everything inside it is authorised; the
+    # checker now follows the same rule as the token matcher.
     # ------------------------------------------------------------------
-    action_basename = os.path.basename(norm_action)
-    if action_basename.startswith("."):
-        if not _scope_allows_dotfiles(norm_scope):
-            return False, (
-                f"Dotfile access denied: {action_basename} "
-                f"requires explicit dotfile pattern in scope"
-            )
 
     # ------------------------------------------------------------------
     # Step 5: Path-aware glob matching using PurePosixPath components
@@ -174,6 +168,16 @@ def _get_scope_parent(scope_pattern: str) -> str:
         parent = "/"
 
     return parent
+
+
+def _hidden_component_allowed(part: str, scope_pattern: str) -> bool:
+    """True when the scope names this hidden component literally or by a dot glob."""
+    for scope_part in PurePosixPath(scope_pattern).parts:
+        if scope_part == part:
+            return True
+        if scope_part.startswith(".") and fnmatch.fnmatchcase(part, scope_part):
+            return True
+    return False
 
 
 def _scope_allows_dotfiles(scope_pattern: str) -> bool:

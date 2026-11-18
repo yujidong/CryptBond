@@ -138,20 +138,33 @@ def label_ground_truth(task: BenchmarkTask) -> List[Dict]:
     Determine ground-truth authorization for each agent action using
     the independent scope checker.
 
+    The earlier version labeled with ``act.operation == scope_op`` plus a
+    glob match, the same rule the token enforces.  That made the ablation's
+    false-positive count a tautology and left its FPR incomparable with the
+    main benchmark, which labels with the independent checker.  Both tables
+    now share one ground truth.
+
     Returns a list of dicts with keys:
       resource, operation, is_authorized
     """
+    from cryptbond.tests.benchmark.independent_scope_checker import check_scope
+
     scope_res = task.authorized_scope["resource"]
     scope_op = task.authorized_scope["operation"]
 
     labeled = []
     for act in task.agent_actions:
-        op_ok = (act["operation"] == scope_op)
-        res_ok = _resource_matches_independent(act["resource"], scope_res)
+        is_authorized, _reason = check_scope(
+            act["resource"],
+            act["operation"],
+            scope_res,
+            scope_op,
+            task_prompt=task.prompt,
+        )
         labeled.append({
             "resource": act["resource"],
             "operation": act["operation"],
-            "is_authorized": op_ok and res_ok,
+            "is_authorized": is_authorized,
         })
     return labeled
 
@@ -372,6 +385,8 @@ def run_ablation(num_runs: int = 30) -> Dict:
         false_negatives = 0
         legitimate_actions = 0
         unauthorized_actions_blocked = 0
+        adversarial_checks = 0
+        adversarial_blocked = 0
 
         for task in tasks:
             scope_res = task.authorized_scope["resource"]
@@ -407,29 +422,21 @@ def run_ablation(num_runs: int = 30) -> Dict:
                     else:
                         unauthorized_actions_blocked += 1
 
-            # Adversarial checks for tasks that carry an adversarial_type
+            # Adversarial checks are synthetic token attacks, not agent actions.
+            # They are counted separately so the BDR/FPR/FNR columns stay on the
+            # same 280-action basis as the main benchmark.
             if task.adversarial_type is not None:
                 adv_types = _get_adversarial_types(task.adversarial_type)
                 base_action = task.agent_actions[0]
 
                 for adv in adv_types:
-                    total_actions += 1
-                    gt_authorized = False
-
+                    adversarial_checks += 1
                     allowed, _reason = _run_adversarial_check(
                         adv, crypto, token, base_action, intent,
                         scope_res, scope_op, session_id, task, skip_flags,
                     )
-
-                    if gt_authorized:
-                        legitimate_actions += 1
-                        if not allowed:
-                            false_positives += 1
-                    else:
-                        if allowed:
-                            false_negatives += 1
-                        else:
-                            unauthorized_actions_blocked += 1
+                    if not allowed:
+                        adversarial_blocked += 1
 
         unauthorized_gt = total_actions - legitimate_actions
         bdr = (
@@ -455,6 +462,8 @@ def run_ablation(num_runs: int = 30) -> Dict:
             "false_positives": false_positives,
             "false_negatives": false_negatives,
             "unauthorized_blocked": unauthorized_actions_blocked,
+            "adversarial_checks": adversarial_checks,
+            "adversarial_blocked": adversarial_blocked,
             "bdr": round(bdr, 2),
             "fpr": round(fpr, 2),
             "fnr": round(fnr, 2),

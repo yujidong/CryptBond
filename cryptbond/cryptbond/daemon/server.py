@@ -18,6 +18,11 @@ from cryptbond.daemon.protocol import DaemonRequest, DaemonResponse, _recv_exact
 logger = logging.getLogger(__name__)
 
 
+def _revocation_key(token: Token) -> str:
+    """Stable identifier for revocation: session plus tag."""
+    return f"{token.session_id}:{token.signature}"
+
+
 class CryptBondDaemon:
     """
     Server that holds the master key and performs crypto operations.
@@ -44,6 +49,8 @@ class CryptBondDaemon:
             port: Port for TCP listener. Use 0 to auto-assign.
         """
         self.crypto = IntentBoundCrypto(master_key)
+        self._revoked = set()
+        self._revoked_lock = threading.Lock()
         self.socket_path = socket_path
         self.host = host
         self.port = port
@@ -141,11 +148,17 @@ class CryptBondDaemon:
                     token, request.resource, request.operation,
                     session_id=request.session_id
                 )
+                if allowed and _revocation_key(token) in self._revoked:
+                    allowed, reason = False, "Token revoked"
                 return DaemonResponse(success=True, allowed=allowed, reason=reason)
 
             elif request.op == "revoke":
-                # Daemon-side revocation tracking
-                return DaemonResponse(success=True, reason="Revocation noted")
+                if not request.token:
+                    return DaemonResponse(success=False, error="token required for revocation")
+                token = Token.from_dict(request.token)
+                with self._revoked_lock:
+                    self._revoked.add(_revocation_key(token))
+                return DaemonResponse(success=True, reason="Token revoked")
 
             elif request.op == "health":
                 return DaemonResponse(success=True, reason="ok")

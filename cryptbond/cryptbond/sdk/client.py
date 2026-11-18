@@ -173,18 +173,23 @@ class CryptBondClient:
         CryptBond tokens cannot be revoked after issuance — scope confinement
         is enforced by TTL expiration, not revocation.
 
-        In daemon mode, this does not affect the daemon's state.
+        In daemon mode the revocation is recorded by the daemon, so enforcement
+        points that consult it refuse the token before its expiry; the local
+        cache entry is removed as well.
 
         Args:
-            token: The token to remove from cache
+            token: The token to revoke
 
         Returns:
-            True if token was in cache and removed, False if not found
+            True when the token was revoked or removed from cache
         """
+        revoked = False
+        if self._use_daemon and self._daemon_client is not None:
+            revoked = self._daemon_client.revoke(token)
         if token.session_id in self._token_cache:
             del self._token_cache[token.session_id]
-            return True
-        return False
+            revoked = True
+        return revoked
 
     def get_cached_tokens(self) -> List[Token]:
         """Get all cached tokens."""

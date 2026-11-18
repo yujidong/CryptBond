@@ -65,6 +65,7 @@ from .exceptions import (
     AccessDeniedError,
     ConfigurationError,
     CryptoError,
+    ScopeCeilingError,
     ReplayAttackError,
     SignatureVerificationError
 )
@@ -89,6 +90,7 @@ __all__ = [
     "AccessDeniedError",
     "ConfigurationError",
     "CryptoError",
+    "ScopeCeilingError",
     "ReplayAttackError",
     "SignatureVerificationError",
 ]

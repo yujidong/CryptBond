@@ -31,6 +31,7 @@ import hashlib
 import secrets
 import unicodedata
 import statistics
+import pytest
 from dataclasses import dataclass, replace
 from typing import List, Dict, Tuple, Optional
 
@@ -85,6 +86,12 @@ class PropertyResult:
 def _make_crypto() -> IntentBoundCrypto:
     """Create a fresh crypto instance with a known master key."""
     return IntentBoundCrypto(secrets.token_bytes(32))
+
+
+@pytest.fixture
+def crypto() -> IntentBoundCrypto:
+    """Provide the crypto fixture for direct pytest collection."""
+    return _make_crypto()
 
 
 def _make_valid_token(crypto: IntentBoundCrypto,

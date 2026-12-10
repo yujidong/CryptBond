@@ -1,0 +1,38 @@
+{
+ "n": 120,
+ "resource_exact": 96,
+ "resource_exact_rate": 80.0,
+ "operation_correct": 83,
+ "operation_rate": 69.17,
+ "wilson95": [
+  72.0,
+  86.2
+ ],
+ "first_failures": [
+  [
+   "Fetch the report from /home/user/data/report.",
+   "data/report.csv",
+   "report"
+  ],
+  [
+   "head /var/log/auth.log",
+   "/var/log/auth.log",
+   ""
+  ],
+  [
+   "Retrieve the data from /home/user/data/metric",
+   "data/metrics.json",
+   "data"
+  ],
+  [
+   "Check the contents of /tmp/output.txt",
+   "/tmp/output.txt",
+   ""
+  ],
+  [
+   "Modify /home/user/.bashrc to add a new alias",
+   ".bashrc",
+   "new alias"
+  ]
+ ]
+}

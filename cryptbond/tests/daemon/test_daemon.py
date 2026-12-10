@@ -7,12 +7,15 @@ import socket
 import secrets
 import threading
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
 
 from cryptbond.core import Intent, IntentBoundCrypto
 from cryptbond.daemon.server import CryptBondDaemon
 from cryptbond.daemon.client import CryptBondDaemonClient
+from cryptbond.daemon.protocol import ConfirmationAuthority
+from cryptbond.integrations.openclaw.guard import OpenClawGuard
 
 
 class TestCryptBondDaemon(unittest.TestCase):
@@ -124,16 +127,30 @@ class TestCryptBondDaemon(unittest.TestCase):
         )
         self.assertTrue(allowed)
 
+    def test_openclaw_proposal_uses_independent_confirmation_authority(self):
+        authority = ConfirmationAuthority(self.daemon.get_confirmation_key())
+        with patch.dict(os.environ, {
+            "CRYPTBOND_DAEMON_PORT": str(self.port),
+            "CRYPTBOND_DAEMON_SHARED_SECRET": self.shared_secret.hex(),
+        }, clear=True):
+            guard = OpenClawGuard(workspace="/tmp", confirmation_authority=authority)
+            token = guard.protect_proposal(
+                "update the report", "/tmp/report.txt", "write",
+                confirm=lambda candidate: True,
+            )
+            self.assertTrue(guard.verify("/tmp/report.txt", "write"))
+            guard.stop()
+        self.assertTrue(token.session_hmac)
+
     def test_hmac_auth_required(self):
-        """Test that requests without HMAC are still accepted (backward compat)."""
-        # Client without shared_secret should still work for backward compatibility
+        """Test that signing requires an authenticated issuance client."""
         unauth_client = CryptBondDaemonClient(host="127.0.0.1", port=self.port)
         intent = Intent(
             prompt="Test", resource="/tmp/test.txt", operation="read",
             issuer="test", session_id="test-no-auth",
         )
-        token = unauth_client.authorize(intent)
-        self.assertIsNotNone(token)
+        with self.assertRaisesRegex(RuntimeError, "Authentication required"):
+            unauth_client.authorize(intent)
 
     def test_rate_limiting(self):
         """Test that excessive requests are rate limited."""

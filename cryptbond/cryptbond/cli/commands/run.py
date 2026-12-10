@@ -50,14 +50,23 @@ def execute(
 
     # 2. Parse intent from task
     from cryptbond.cli.intent_parser import IntentParser
-    parser = IntentParser()
-    parsed = parser.parse(task)
+    from cryptbond.core.exceptions import ClarificationRequired
 
-    if parsed:
-        resource, operation = parsed[0]
-    else:
-        resource = "."
-        operation = "read"
+    parser = IntentParser()
+    try:
+        resource, operation, confidence = parser.parse_for_issuance(task)
+    except ClarificationRequired as exc:
+        click.echo(f"Clarification required (confidence {exc.confidence:.1f}).")
+        click.echo(exc.question)
+        resource = click.prompt(
+            "Authorized resource",
+            default=scope or exc.resource or None,
+        )
+        operation = click.prompt(
+            "Authorized operation",
+            default=exc.operation or None,
+            type=click.Choice(["read", "write", "delete", "organize", "move", "list"]),
+        )
 
     # Override with explicit scope if provided
     if scope:

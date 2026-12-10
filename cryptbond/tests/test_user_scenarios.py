@@ -99,7 +99,7 @@ class TestCoreWorkflow:
         )
         token = crypto.sign(intent, ttl=300)
 
-        allowed, reason = crypto.verify(token, resource, "read")
+        allowed, reason = crypto.verify(token, resource, "read", session_id=token.session_id)
         assert allowed, f"Read should be allowed, got: {reason}"
 
     def test_delete_tmp_old_files(self, parser, crypto):
@@ -120,11 +120,11 @@ class TestCoreWorkflow:
         token = crypto.sign(intent, ttl=300)
 
         # Delete on exact resource should succeed
-        allowed, reason = crypto.verify(token, resource, "delete")
+        allowed, reason = crypto.verify(token, resource, "delete", session_id=token.session_id)
         assert allowed, f"Delete should be allowed, got: {reason}"
 
         # Write on same resource should be denied (operation mismatch)
-        allowed, reason = crypto.verify(token, resource, "write")
+        allowed, reason = crypto.verify(token, resource, "write", session_id=token.session_id)
         assert not allowed, "Write should be denied with a delete-only token"
         assert "not authorized" in reason.lower() or "mismatch" in reason.lower()
 
@@ -146,7 +146,7 @@ class TestCoreWorkflow:
         )
         token = crypto.sign(intent, ttl=300)
 
-        allowed, reason = crypto.verify(token, resource, "organize")
+        allowed, reason = crypto.verify(token, resource, "organize", session_id=token.session_id)
         assert allowed, f"Organize should be allowed, got: {reason}"
 
     def test_move_file_to_backup(self, parser, crypto):
@@ -166,7 +166,7 @@ class TestCoreWorkflow:
         )
         token = crypto.sign(intent, ttl=300)
 
-        allowed, reason = crypto.verify(token, resource, "move")
+        allowed, reason = crypto.verify(token, resource, "move", session_id=token.session_id)
         assert allowed, f"Move should be allowed, got: {reason}"
 
     def test_vague_prompt_defaults_safely(self, parser, crypto):
@@ -200,10 +200,10 @@ class TestScopeEnforcement:
         )
         token = crypto.sign(intent, ttl=300)
 
-        allowed, reason = crypto.verify(token, "/etc/config.yaml", "read")
+        allowed, reason = crypto.verify(token, "/etc/config.yaml", "read", session_id=token.session_id)
         assert allowed
 
-        allowed, reason = crypto.verify(token, "/etc/config.yaml", "write")
+        allowed, reason = crypto.verify(token, "/etc/config.yaml", "write", session_id=token.session_id)
         assert not allowed
         assert "not authorized" in reason.lower() or "mismatch" in reason.lower()
 
@@ -216,10 +216,10 @@ class TestScopeEnforcement:
         )
         token = crypto.sign(intent, ttl=300)
 
-        allowed, _ = crypto.verify(token, "/data/alpha", "read")
+        allowed, _ = crypto.verify(token, "/data/alpha", "read", session_id=token.session_id)
         assert allowed
 
-        allowed, reason = crypto.verify(token, "/data/beta", "read")
+        allowed, reason = crypto.verify(token, "/data/beta", "read", session_id=token.session_id)
         assert not allowed
         assert "not authorized" in reason.lower() or "mismatch" in reason.lower()
 
@@ -235,12 +235,13 @@ class TestScopeEnforcement:
         token = crypto.sign(intent, ttl=300)
 
         allowed, reason = crypto.verify(
-            token, "/home/user/Downloads/report.pdf", "read"
+            token, "/home/user/Downloads/report.pdf", "read",
+            session_id=token.session_id,
         )
         assert allowed, f"Wildcard should match subpath, got: {reason}"
 
         # Different prefix should still be rejected
-        allowed, _ = crypto.verify(token, "/home/user/Documents/file.txt", "read")
+        allowed, _ = crypto.verify(token, "/home/user/Documents/file.txt", "read", session_id=token.session_id)
         assert not allowed
 
     def test_expired_token_rejected(self, crypto):
@@ -253,13 +254,13 @@ class TestScopeEnforcement:
         token = crypto.sign(intent, ttl=1)  # 1-second TTL
 
         # Should work immediately
-        allowed, _ = crypto.verify(token, "/tmp/data", "read")
+        allowed, _ = crypto.verify(token, "/tmp/data", "read", session_id=token.session_id)
         assert allowed
 
         # Wait for expiration
         time.sleep(2)
 
-        allowed, reason = crypto.verify(token, "/tmp/data", "read")
+        allowed, reason = crypto.verify(token, "/tmp/data", "read", session_id=token.session_id)
         assert not allowed
         assert "expired" in reason.lower()
 
@@ -380,7 +381,7 @@ class TestSDKClient:
         monkeypatch.setenv("CRYPTBOND_MASTER_KEY", env_key)
 
         client = CryptBondClient()
-        assert client.master_key == env_key.encode()
+        assert client.master_key == bytes.fromhex(env_key)
 
         # Verify the client actually works
         intent = Intent(
@@ -391,22 +392,11 @@ class TestSDKClient:
         token = client.authorize(intent)
         assert client.verify(token, "/tmp/env_test", "read")
 
-    def test_client_auto_generates_key_without_env(self, monkeypatch):
-        """If no master_key is provided and CRYPTBOND_MASTER_KEY is unset,
-        the client should auto-generate a key.
-        """
+    def test_client_requires_key_without_env(self, monkeypatch):
+        """Direct mode must not generate an unrecorded key implicitly."""
         monkeypatch.delenv("CRYPTBOND_MASTER_KEY", raising=False)
-
-        client = CryptBondClient()
-        assert len(client.master_key) >= 32
-
-        intent = Intent(
-            prompt="Auto key test",
-            resource="/tmp/auto",
-            operation="read",
-        )
-        token = client.authorize(intent)
-        assert client.verify(token, "/tmp/auto", "read")
+        with pytest.raises(CryptoError, match="Master key required"):
+            CryptBondClient()
 
     def test_verify_with_intent_binding(self, client):
         """Test intent-hash validation through the crypto layer directly.
@@ -425,7 +415,8 @@ class TestSDKClient:
 
         # Verify via crypto layer with intent keyword binding
         allowed, reason = client.crypto.verify(
-            token, "/data/report.csv", "read", intent=intent
+            token, "/data/report.csv", "read", intent=intent,
+            session_id=token.session_id,
         )
         assert allowed, f"Intent-bound verify should succeed, got: {reason}"
 
@@ -437,7 +428,8 @@ class TestSDKClient:
             session_id=session_id,
         )
         allowed, reason = client.crypto.verify(
-            token, "/data/report.csv", "read", intent=modified_intent
+            token, "/data/report.csv", "read", intent=modified_intent,
+            session_id=token.session_id,
         )
         assert not allowed, "Modified intent should fail hash validation"
 
@@ -572,13 +564,13 @@ class TestOpenClawIntegration:
         assert token is not None
 
         allowed, reason = guard.client.crypto.verify(
-            token, resource_path, "read"
+            token, resource_path, "read", session_id=token.session_id,
         )
         assert allowed, f"Read should be allowed, got: {reason}"
 
         # Write should be denied (operation scope)
         allowed, reason = guard.client.crypto.verify(
-            token, resource_path, "write"
+            token, resource_path, "write", session_id=token.session_id,
         )
         assert not allowed
 
@@ -937,7 +929,7 @@ class TestSecurityAdversarial:
             expiration=token.expiration,
         )
 
-        allowed, reason = crypto.verify(tampered_token, "/secure/data", "read")
+        allowed, reason = crypto.verify(tampered_token, "/secure/data", "read", session_id=tampered_token.session_id)
         assert not allowed
         assert "signature" in reason.lower() or "invalid" in reason.lower()
 
@@ -963,7 +955,7 @@ class TestSecurityAdversarial:
             expiration=token.expiration,
         )
 
-        allowed, reason = crypto.verify(tampered_token, "/etc/shadow", "read")
+        allowed, reason = crypto.verify(tampered_token, "/etc/shadow", "read", session_id=tampered_token.session_id)
         assert not allowed, "Tampered resource should be rejected"
 
     def test_tampered_operation_rejected(self, crypto):
@@ -988,7 +980,8 @@ class TestSecurityAdversarial:
         )
 
         allowed, reason = crypto.verify(
-            tampered_token, "/data/readme.txt", "write"
+            tampered_token, "/data/readme.txt", "write",
+            session_id=tampered_token.session_id,
         )
         assert not allowed, "Tampered operation should be rejected"
 
@@ -1013,7 +1006,7 @@ class TestSecurityAdversarial:
             expiration=token.timestamp + 99999,
         )
 
-        allowed, reason = crypto.verify(tampered_token, "/tmp/brief", "read")
+        allowed, reason = crypto.verify(tampered_token, "/tmp/brief", "read", session_id=tampered_token.session_id)
         assert not allowed, "Modified expiration should invalidate signature"
 
     def test_replay_from_different_session(self, crypto):
@@ -1053,7 +1046,7 @@ class TestSecurityAdversarial:
         token = crypto_a.sign(intent, ttl=300)
 
         # Verify with wrong key must fail
-        allowed, reason = crypto_b.verify(token, "/secret/data", "read")
+        allowed, reason = crypto_b.verify(token, "/secret/data", "read", session_id=token.session_id)
         assert not allowed
         assert "signature" in reason.lower() or "invalid" in reason.lower()
 
@@ -1074,7 +1067,7 @@ class TestSecurityAdversarial:
             ttl=300,
         )
 
-        allowed, reason = crypto.verify(token, "/data/file", "read")
+        allowed, reason = crypto.verify(token, "/data/file", "read", session_id=token.session_id)
         assert not allowed
         assert "signature" in reason.lower() or "invalid" in reason.lower()
 
@@ -1130,13 +1123,13 @@ class TestEndToEndScenarios:
 
         # Verify the intended operation via crypto layer
         allowed, reason = guard.client.crypto.verify(
-            token, resource_path, "organize"
+            token, resource_path, "organize", session_id=token.session_id,
         )
         assert allowed, f"Organize should be allowed, got: {reason}"
 
         # Different operation should be denied
         allowed, _ = guard.client.crypto.verify(
-            token, resource_path, "delete"
+            token, resource_path, "delete", session_id=token.session_id,
         )
         assert not allowed
 
@@ -1165,7 +1158,7 @@ class TestEndToEndScenarios:
         restored = Token.from_json(json_str)
 
         # The restored token should still verify
-        allowed, reason = crypto.verify(restored, "/tmp/ser_test", "read")
+        allowed, reason = crypto.verify(restored, "/tmp/ser_test", "read", session_id=restored.session_id)
         assert allowed, f"Restored token should verify, got: {reason}"
 
     def test_multiple_clients_same_key(self, master_key):

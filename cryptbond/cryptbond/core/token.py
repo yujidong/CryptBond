@@ -8,8 +8,8 @@ Security Model:
     - Tokens can be used multiple times within the same session
 """
 
-from dataclasses import dataclass
-from typing import Optional
+from dataclasses import dataclass, field
+from typing import Dict, Optional
 import json
 import time
 
@@ -42,6 +42,9 @@ class Token:
     expiration: Optional[float] = None
     issuer: str = "user"
     nonce: str = ""  # Deprecated: kept for backward compatibility
+    constraints: Dict = field(default_factory=dict)
+    session_created_at: float = 0.0
+    session_hmac: str = ""
 
     def __post_init__(self):
         """Calculate expiration if not provided."""
@@ -65,7 +68,10 @@ class Token:
             "ttl": self.ttl,
             "expiration": self.expiration,
             "issuer": self.issuer,
-            "nonce": self.nonce  # Include for backward compatibility
+            "nonce": self.nonce,  # Include for backward compatibility
+            "constraints": self.constraints,
+            "session_created_at": self.session_created_at,
+            "session_hmac": self.session_hmac,
         }
 
     def to_json(self) -> str:
@@ -98,7 +104,10 @@ class Token:
             ttl=data.get("ttl", 300),
             expiration=data.get("expiration"),
             issuer=data.get("issuer", "user"),
-            nonce=data.get("nonce", "")
+            nonce=data.get("nonce", ""),
+            constraints=data.get("constraints", {}),
+            session_created_at=data.get("session_created_at", 0.0),
+            session_hmac=data.get("session_hmac", ""),
         )
 
     @classmethod
@@ -121,7 +130,8 @@ class Token:
         Returns:
             True if expired, False otherwise.
         """
-        return time.time() > (self.expiration or (self.timestamp + self.ttl))
+        expiration = self.expiration if self.expiration is not None else self.timestamp + self.ttl
+        return time.time() >= expiration
 
     @property
     def remaining_ttl(self) -> int:
@@ -131,5 +141,10 @@ class Token:
         Returns:
             Remaining TTL in seconds, or 0 if expired.
         """
-        remaining = (self.expiration or (self.timestamp + self.ttl)) - time.time()
+        expiration = (
+            self.expiration
+            if self.expiration is not None
+            else self.timestamp + self.ttl
+        )
+        remaining = expiration - time.time()
         return max(0, int(remaining))

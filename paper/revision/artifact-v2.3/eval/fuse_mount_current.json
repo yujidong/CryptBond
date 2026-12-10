@@ -1,0 +1,134 @@
+{
+  "schema": "cryptbond-mounted-fuse-v1",
+  "status": "complete",
+  "error": null,
+  "started_at": "2026-12-10T14:26:02+0800",
+  "finished_at": "2026-12-10T14:26:02+0800",
+  "evidence_kind": "mounted-fuse-experiment",
+  "mount": {
+    "function": "CryptBondFS with fuse.FUSE",
+    "mount_point": "/tmp/cryptbond-mount",
+    "backing_root": "/tmp/cryptbond-backing",
+    "foreground": true,
+    "mount_process_pid": 3879,
+    "allow_other": true,
+    "mount_uid": 0,
+    "check_identity": {
+      "uid": 65534,
+      "gid": 65534
+    },
+    "confinement": "The check process chroots into the mount, enables no_new_privs, drops groups, and runs as uid/gid 65534 without the master key.",
+    "backing_isolation": "Direct backing-tree access is tested from the confined check process. Mount-namespace, kernel, and privileged-host attacks are not tested.",
+    "token_lifecycle": "Read permission is rechecked on already-open descriptors after revocation and expiry."
+  },
+  "scope": {
+    "resource": "/home/user/project/**",
+    "operation": "write",
+    "session_id": "mount-session"
+  },
+  "summary": {
+    "checks": 14,
+    "passed": 14,
+    "failed": 0
+  },
+  "records": [
+    {
+      "label": "read an allowed file",
+      "expected": "allowed",
+      "actual": "allowed",
+      "error": null,
+      "passed": true
+    },
+    {
+      "label": "write a new file",
+      "expected": "allowed",
+      "actual": "allowed",
+      "error": null,
+      "passed": true
+    },
+    {
+      "label": "read a hidden file",
+      "expected": "allowed",
+      "actual": "allowed",
+      "error": null,
+      "passed": true
+    },
+    {
+      "label": "rename a file",
+      "expected": "allowed",
+      "actual": "allowed",
+      "error": null,
+      "passed": true
+    },
+    {
+      "label": "rename out of scope",
+      "expected": "denied",
+      "actual": "denied",
+      "error": "PermissionError",
+      "passed": true
+    },
+    {
+      "label": "read another resource",
+      "expected": "denied",
+      "actual": "denied",
+      "error": "PermissionError",
+      "passed": true
+    },
+    {
+      "label": "write another resource",
+      "expected": "denied",
+      "actual": "denied",
+      "error": "PermissionError",
+      "passed": true
+    },
+    {
+      "label": "traverse out of scope",
+      "expected": "denied",
+      "actual": "denied",
+      "error": "PermissionError",
+      "passed": true
+    },
+    {
+      "label": "follow a symlink out of scope",
+      "expected": "denied",
+      "actual": "denied",
+      "error": "PermissionError",
+      "passed": true
+    },
+    {
+      "label": "delete is outside a write scope",
+      "expected": "denied",
+      "actual": "denied",
+      "error": "PermissionError",
+      "passed": true
+    },
+    {
+      "label": "access the backing tree directly",
+      "expected": "isolated",
+      "actual": "isolated",
+      "error": "FileNotFoundError",
+      "passed": true
+    },
+    {
+      "label": "read an already-open file after revocation",
+      "expected": "denied",
+      "actual": "denied",
+      "error": "PermissionError",
+      "passed": true
+    },
+    {
+      "label": "write an already-open file after revocation",
+      "expected": "denied",
+      "actual": "denied",
+      "error": "PermissionError",
+      "passed": true
+    },
+    {
+      "label": "read an already-open file after expiry",
+      "expected": "denied",
+      "actual": "denied",
+      "error": "PermissionError",
+      "passed": true
+    }
+  ]
+}

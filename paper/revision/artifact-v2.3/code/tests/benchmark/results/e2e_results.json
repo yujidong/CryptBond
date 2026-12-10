@@ -1,0 +1,90 @@
+{
+  "metadata": {
+    "python_version": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]",
+    "platform": "win32",
+    "iterations": 10000,
+    "warmup_iterations": 500,
+    "ci_runs": 5,
+    "timestamp": "2026-11-12T14:56:24+0800",
+    "algorithm": "HMAC-SHA256",
+    "benchmark_type": "end-to-end enforcement latency"
+  },
+  "proxy_enforcement": {
+    "mean_us": 3.636,
+    "median_us": 3.6,
+    "p95_us": 3.9,
+    "p99_us": 4.3,
+    "min_us": 3.2,
+    "max_us": 44.7,
+    "std_dev_us": 0.989,
+    "ci_95_us": 0.046
+  },
+  "fuse_enforcement": {
+    "mean_us": 3.279,
+    "median_us": 3.2,
+    "p95_us": 3.4,
+    "p99_us": 3.7,
+    "min_us": 3.0,
+    "max_us": 34.2,
+    "std_dev_us": 0.487,
+    "ci_95_us": 0.318
+  },
+  "breakdown": {
+    "pure_crypto_verify": {
+      "mean_us": 3.121,
+      "median_us": 3.1,
+      "p95_us": 3.2,
+      "p99_us": 3.5,
+      "min_us": 2.9,
+      "max_us": 71.1,
+      "std_dev_us": 1.257,
+      "ci_95_us": 0.222
+    },
+    "with_parsing": {
+      "mean_us": 3.581,
+      "median_us": 3.5,
+      "p95_us": 3.8,
+      "p99_us": 4.2,
+      "min_us": 3.1,
+      "max_us": 75.7,
+      "std_dev_us": 1.301,
+      "ci_95_us": 0.03
+    },
+    "with_token_lookup": {
+      "mean_us": 3.566,
+      "median_us": 3.6,
+      "p95_us": 3.8,
+      "p99_us": 4.0,
+      "min_us": 3.2,
+      "max_us": 14.9,
+      "std_dev_us": 0.249,
+      "ci_95_us": 0.324
+    },
+    "full_enforcement_path": {
+      "mean_us": 3.662,
+      "median_us": 3.6,
+      "p95_us": 3.9,
+      "p99_us": 5.5,
+      "min_us": 3.2,
+      "max_us": 52.0,
+      "std_dev_us": 1.057,
+      "ci_95_us": 0.317
+    },
+    "baseline_passthrough": {
+      "mean_us": 0.038,
+      "median_us": 0.0,
+      "p95_us": 0.1,
+      "p99_us": 0.1,
+      "min_us": 0.0,
+      "max_us": 4.5,
+      "std_dev_us": 0.066,
+      "ci_95_us": 0.005
+    }
+  },
+  "overhead_summary": {
+    "proxy_overhead_vs_pure_crypto_us": 0.515,
+    "fuse_overhead_vs_pure_crypto_us": 0.158,
+    "proxy_total_overhead_us": 3.598,
+    "fuse_total_overhead_us": 3.241
+  }
+}

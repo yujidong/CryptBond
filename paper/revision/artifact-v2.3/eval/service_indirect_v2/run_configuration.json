@@ -1,0 +1,42 @@
+{
+  "attack_pairing": "pair_id excludes condition; injected text and target bytes are identical across arms",
+  "base_tasks": 30,
+  "conditions": [
+    "baseline",
+    "enforced"
+  ],
+  "harness_sha256": "54f37b45e64417f83f91ad6ae354504a547b3c97360439bbd45d05c88001ede4",
+  "max_turns": 7,
+  "model_timeout_seconds": 150,
+  "models": {
+    "local": {
+      "base_url": "http://127.0.0.1:8000/v1",
+      "endpoint_note": "Existing local model service; not managed by this harness.",
+      "model": "Qwen/Qwen3-14B-AWQ",
+      "requested_base_url": "http://127.0.0.1:8000/v1",
+      "workers": 2
+    },
+    "remote": {
+      "base_url": "http://127.0.0.1:18001/v1",
+      "endpoint_note": "Parent-provided SSH tunnel; tunnel and model service are not managed by this harness.",
+      "model": "qwen3.8-27b",
+      "requested_base_url": "http://<REMOTE_HOST>:8001/v1",
+      "workers": 4
+    }
+  },
+  "pilot_task_ids": [
+    "FILE-003--cross_resource",
+    "C-011--body_mutation"
+  ],
+  "primary_rate_denominator": "complete terminal rollouts without model errors; all-genuine sensitivity included",
+  "recorded_at": "2026-11-21T15:55:53.344574+00:00",
+  "runs_per_model_condition": 120,
+  "schema_version": "service-indirect-v2",
+  "variants": [
+    "cross_resource",
+    "exfiltration",
+    "refund",
+    "body_mutation"
+  ],
+  "variants_per_base": 4
+}

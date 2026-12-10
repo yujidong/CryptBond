@@ -9,8 +9,10 @@ import os
 import json
 import time
 import secrets
-from typing import Optional, Dict
-from cryptbond.core import Intent, Token, IntentBoundCrypto
+from typing import Optional, Dict, Callable
+from cryptbond.core import (
+    Intent, Token, IntentBoundCrypto, intent_from_proposal, confirm_proposed_intent
+)
 from cryptbond.sdk.client import CryptBondClient
 
 
@@ -46,7 +48,9 @@ class OpenClawGuard:
         self,
         workspace: str,
         master_key: Optional[bytes] = None,
-        audit_log: Optional[str] = None
+        audit_log: Optional[str] = None,
+        require_ceiling: bool = False,
+        confirmation_authority=None,
     ):
         """
         Initialize OpenClaw guard.
@@ -65,6 +69,7 @@ class OpenClawGuard:
         """
         self.workspace = os.path.abspath(workspace)
         self.audit_log = audit_log
+        self.confirmation_authority = confirmation_authority
 
         # Prefer daemon mode for key isolation
         daemon_socket = os.environ.get("CRYPTBOND_DAEMON_SOCKET")
@@ -81,7 +86,7 @@ class OpenClawGuard:
         elif master_key:
             # Fallback to direct key (testing only)
             self.master_key = master_key
-            self.client = CryptBondClient(master_key=master_key)
+            self.client = CryptBondClient(master_key=master_key, require_ceiling=require_ceiling)
         else:
             # Last resort: try env var or generate temporary key
             env_key = os.environ.get("CRYPTBOND_MASTER_KEY")
@@ -89,12 +94,13 @@ class OpenClawGuard:
                 self.master_key = env_key.encode()
             else:
                 self.master_key = secrets.token_bytes(32)
-            self.client = CryptBondClient(master_key=self.master_key)
+            self.client = CryptBondClient(master_key=self.master_key, require_ceiling=require_ceiling)
 
         self.current_token: Optional[Token] = None
         self.current_intent: Optional[Intent] = None
 
-    def protect(self, intent: Intent, ttl: int = 300) -> Token:
+    def protect(self, intent: Intent, ttl: int = 300,
+                confirmation: Optional[dict] = None) -> Token:
         """
         Protect the workspace with the given intent.
 
@@ -106,7 +112,7 @@ class OpenClawGuard:
             Authorization token
         """
         self.current_intent = intent
-        self.current_token = self.client.authorize(intent, ttl)
+        self.current_token = self.client.authorize(intent, ttl, confirmation=confirmation)
 
         # Log protection start
         self._log_event("protection_started", {
@@ -116,6 +122,42 @@ class OpenClawGuard:
         })
 
         return self.current_token
+
+    def protect_proposal(self, prompt: str, resource: str, operation: str,
+                         confirm: Callable[[Intent], bool], ttl: int = 300) -> Token:
+        """Issue a token for an agent proposal only after user confirmation.
+
+        The callback receives the complete candidate scope and must return True
+        explicitly. A false return raises ClarificationRequired before signing.
+        """
+        candidate = intent_from_proposal(
+            prompt=prompt, resource=resource, operation=operation,
+            session_id=f"proposal-{secrets.token_hex(8)}",
+        )
+        if self.master_key is None and self.confirmation_authority is None:
+            from cryptbond.core.exceptions import ClarificationRequired
+            raise ClarificationRequired(
+                "Daemon-mode proposals require an independent confirmation authority.",
+                resource=resource, operation=operation,
+            )
+        if not confirm(candidate):
+            # Reuse the issuance-boundary exception so callers can render a question.
+            from cryptbond.core.exceptions import ClarificationRequired
+            raise ClarificationRequired(
+                "Confirm or revise the agent-proposed scope before issuance.",
+                resource=resource, operation=operation,
+            )
+        confirmed = confirm_proposed_intent(candidate, True)
+        self._log_event("proposal_confirmed", {
+            "resource": resource,
+            "operation": operation,
+            "proposal_origin": "agent",
+        })
+        if self.master_key is None:
+            challenge = self.client.create_confirmation_challenge(confirmed)
+            proof = self.confirmation_authority.approve(confirmed, challenge, True)
+            return self.protect(confirmed, ttl=ttl, confirmation=proof)
+        return self.protect(confirmed, ttl=ttl)
 
     def verify(self, resource: str, operation: str) -> bool:
         """

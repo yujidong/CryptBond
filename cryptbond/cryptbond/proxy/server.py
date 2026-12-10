@@ -160,6 +160,14 @@ class CryptBondProxy:
         )
 
         if allowed:
+            self.audit_log.append({
+                "timestamp": time.time(),
+                "decision": "allowed",
+                "resource": path,
+                "operation": operation,
+                "tool_call_id": tool_call["id"],
+                "session_id": self.session.session_id,
+            })
             return None
 
         return {"id": tool_call["id"], "resource": path, "operation": operation}
@@ -195,6 +203,7 @@ class CryptBondProxy:
                 "resource": b["resource"],
                 "operation": b["operation"],
                 "tool_call_id": b["id"],
+                "session_id": self.session.session_id,
             }
             self.audit_log.append(entry)
             logger.info("BLOCKED: %s %s (%s)", b["operation"], b["resource"], b["id"])

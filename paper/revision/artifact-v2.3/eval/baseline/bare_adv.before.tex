@@ -1,0 +1,1274 @@
+%% bare_adv.tex
+%% V1.4b
+%% 2015/08/26
+%% by Michael Shell
+%% See: 
+%% http://www.michaelshell.org/
+%% for current contact information.
+%%
+%% This is a skeleton file demonstrating the advanced use of IEEEtran.cls
+%% (requires IEEEtran.cls version 1.8b or later) with an IEEE Computer
+%% Society journal paper.
+%%
+%% Support sites:
+%% http://www.michaelshell.org/tex/ieeetran/
+%% http://www.ctan.org/pkg/ieeetran
+%% and
+%% http://www.ieee.org/
+
+%%*************************************************************************
+%% Legal Notice:
+%% This code is offered as-is without any warranty either expressed or
+%% implied; without even the implied warranty of MERCHANTABILITY or
+%% FITNESS FOR A PARTICULAR PURPOSE! 
+%% User assumes all risk.
+%% In no event shall the IEEE or any contributor to this code be liable for
+%% any damages or losses, including, but not limited to, incidental,
+%% consequential, or any other damages, resulting from the use or misuse
+%% of any information contained here.
+%%
+%% All comments are the opinions of their respective authors and are not
+%% necessarily endorsed by the IEEE.
+%%
+%% This work is distributed under the LaTeX Project Public License (LPPL)
+%% ( http://www.latex-project.org/ ) version 1.3, and may be freely used,
+%% distributed and modified. A copy of the LPPL, version 1.3, is included
+%% in the base LaTeX documentation of all distributions of LaTeX released
+%% 2003/12/01 or later.
+%% Retain all contribution notices and credits.
+%% ** Modified files should be clearly indicated as such, including  **
+%% ** renaming them and changing author support contact information. **
+%%*************************************************************************
+
+
+% *** Authors should verify (and, if needed, correct) their LaTeX system  ***
+% *** with the testflow diagnostic prior to trusting their LaTeX platform ***
+% *** with production work. The IEEE's font choices and paper sizes can   ***
+% *** trigger bugs that do not appear when using other class files.       ***                          ***
+% The testflow support page is at:
+% http://www.michaelshell.org/tex/testflow/
+
+
+% IEEEtran V1.7 and later provides for these CLASSINPUT macros to allow the
+% user to reprogram some IEEEtran.cls defaults if needed. These settings
+% override the internal defaults of IEEEtran.cls regardless of which class
+% options are used. Do not use these unless you have good reason to do so as
+% they can result in nonIEEE compliant documents. User beware. ;)
+%
+%\newcommand{\CLASSINPUTbaselinestretch}{1.0} % baselinestretch
+%\newcommand{\CLASSINPUTinnersidemargin}{1in} % inner side margin
+%\newcommand{\CLASSINPUToutersidemargin}{1in} % outer side margin
+%\newcommand{\CLASSINPUTtoptextmargin}{1in}   % top text margin
+%\newcommand{\CLASSINPUTbottomtextmargin}{1in}% bottom text margin
+
+
+
+
+%
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+% If IEEEtran.cls has not been installed into the LaTeX system files,
+% manually specify the path to it like:
+% \documentclass[10pt,journal,compsoc]{../sty/IEEEtran}
+
+
+% For Computer Society journals, IEEEtran defaults to the use of 
+% Palatino/Palladio as is done in IEEE Computer Society journals.
+% To go back to Times Roman, you can use this code:
+%\renewcommand{\rmdefault}{ptm}\selectfont
+
+
+
+
+
+% Some very useful LaTeX packages include:
+% (uncomment the ones you want to load)
+
+
+
+% *** MISC UTILITY PACKAGES ***
+%
+%\usepackage{ifpdf}
+% Heiko Oberdiek's ifpdf.sty is very useful if you need conditional
+% compilation based on whether the output is pdf or dvi.
+% usage:
+% \ifpdf
+%   % pdf code
+% \else
+%   % dvi code
+% \fi
+% The latest version of ifpdf.sty can be obtained from:
+% http://www.ctan.org/pkg/ifpdf
+% Also, note that IEEEtran.cls V1.7 and later provides a builtin
+% \ifCLASSINFOpdf conditional that works the same way.
+% When switching from latex to pdflatex and vice-versa, the compiler may
+% have to be run twice to clear warning/error messages.
+
+
+
+
+
+
+% *** CITATION PACKAGES ***
+%
+\ifCLASSOPTIONcompsoc
+  % The IEEE Computer Society needs nocompress option
+  % requires cite.sty v4.0 or later (November 2003)
+  \usepackage[nocompress]{cite}
+\else
+  % normal IEEE
+  \usepackage{cite}
+\fi
+% cite.sty was written by Donald Arseneau
+% V1.6 and later of IEEEtran pre-defines the format of the cite.sty package
+% \cite{} output to follow that of the IEEE. Loading the cite package will
+% result in citation numbers being automatically sorted and properly
+% "compressed/ranged". e.g., [1], [9], [2], [7], [5], [6] without using
+% cite.sty will become [1], [2], [5]--[7], [9] using cite.sty. cite.sty's
+% \cite will automatically add leading space, if needed. Use cite.sty's
+% noadjust option (cite.sty V3.8 and later) if you want to turn this off
+% such as if a citation ever needs to be enclosed in parenthesis.
+% cite.sty is already installed on most LaTeX systems. Be sure and use
+% version 5.0 (2009-03-20) and later if using hyperref.sty.
+% The latest version can be obtained at:
+% http://www.ctan.org/pkg/cite
+% The documentation is contained in the cite.sty file itself.
+%
+% Note that some packages require special options to format as the Computer
+% Society requires. In particular, Computer Society  papers do not use
+% compressed citation ranges as is done in typical IEEE papers
+% (e.g., [1]-[4]). Instead, they list every citation separately in order
+% (e.g., [1], [2], [3], [4]). To get the latter we need to load the cite
+% package with the nocompress option which is supported by cite.sty v4.0
+% and later.
+
+
+
+
+
+% *** GRAPHICS RELATED PACKAGES ***
+%
+\ifCLASSINFOpdf
+  \usepackage[pdftex]{graphicx}
+  \graphicspath{{figures/}}
+  \DeclareGraphicsExtensions{.png,.pdf,.jpg}
+\else
+  % or other class option (dvipsone, dvipdf, if not using dvips). graphicx
+  % will default to the driver specified in the system graphics.cfg if no
+  % driver is specified.
+  % \usepackage[dvips]{graphicx}
+  % declare the path(s) where your graphic files are
+  % \graphicspath{{../eps/}}
+  % and their extensions so you won't have to specify these with
+  % every instance of \includegraphics
+  % \DeclareGraphicsExtensions{.eps}
+\fi
+% graphicx was written by David Carlisle and Sebastian Rahtz. It is
+% required if you want graphics, photos, etc. graphicx.sty is already
+% installed on most LaTeX systems. The latest version and documentation
+% can be obtained at: 
+% http://www.ctan.org/pkg/graphicx
+% Another good source of documentation is "Using Imported Graphics in
+% LaTeX2e" by Keith Reckdahl which can be found at:
+% http://www.ctan.org/pkg/epslatex
+%
+% latex, and pdflatex in dvi mode, support graphics in encapsulated
+% postscript (.eps) format. pdflatex in pdf mode supports graphics
+% in .pdf, .jpeg, .png and .mps (metapost) formats. Users should ensure
+% that all non-photo figures use a vector format (.eps, .pdf, .mps) and
+% not a bitmapped formats (.jpeg, .png). The IEEE frowns on bitmapped formats
+% which can result in "jaggedy"/blurry rendering of lines and letters as
+% well as large increases in file sizes.
+%
+% You can find documentation about the pdfTeX application at:
+% http://www.tug.org/applications/pdftex
+
+
+
+
+
+% *** MATH PACKAGES ***
+%
+\usepackage{amsmath}
+\usepackage{booktabs}
+% A popular package from the American Mathematical Society that provides
+% many useful and powerful commands for dealing with mathematics.
+%
+% Note that the amsmath package sets \interdisplaylinepenalty to 10000
+% thus preventing page breaks from occurring within multiline equations. Use:
+%\interdisplaylinepenalty=2500
+% after loading amsmath to restore such page breaks as IEEEtran.cls normally
+% does. amsmath.sty is already installed on most LaTeX systems. The latest
+% version and documentation can be obtained at:
+% http://www.ctan.org/pkg/amsmath
+
+
+
+
+
+% *** SPECIALIZED LIST PACKAGES ***
+%\usepackage{acronym}
+% acronym.sty was written by Tobias Oetiker. This package provides tools for
+% managing documents with large numbers of acronyms. (You don't *have* to
+% use this package - unless you have a lot of acronyms, you may feel that
+% such package management of them is bit of an overkill.)
+% Do note that the acronym environment (which lists acronyms) will have a
+% problem when used under IEEEtran.cls because acronym.sty relies on the
+% description list environment - which IEEEtran.cls has customized for
+% producing IEEE style lists. A workaround is to declared the longest
+% label width via the IEEEtran.cls \IEEEiedlistdecl global control:
+%
+% \renewcommand{\IEEEiedlistdecl}{\IEEEsetlabelwidth{SONET}}
+% \begin{acronym}
+%
+% \end{acronym}
+% \renewcommand{\IEEEiedlistdecl}{\relax}% remember to reset \IEEEiedlistdecl
+%
+% instead of using the acronym environment's optional argument.
+% The latest version and documentation can be obtained at:
+% http://www.ctan.org/pkg/acronym
+
+
+%\usepackage{algorithmic}
+% algorithmic.sty was written by Peter Williams and Rogerio Brito.
+% This package provides an algorithmic environment fo describing algorithms.
+% You can use the algorithmic environment in-text or within a figure
+% environment to provide for a floating algorithm. Do NOT use the algorithm
+% floating environment provided by algorithm.sty (by the same authors) or
+% algorithm2e.sty (by Christophe Fiorio) as the IEEE does not use dedicated
+% algorithm float types and packages that provide these will not provide
+% correct IEEE style captions. The latest version and documentation of
+% algorithmic.sty can be obtained at:
+% http://www.ctan.org/pkg/algorithms
+% Also of interest may be the (relatively newer and more customizable)
+% algorithmicx.sty package by Szasz Janos:
+% http://www.ctan.org/pkg/algorithmicx
+
+
+
+
+% *** ALIGNMENT PACKAGES ***
+%
+%\usepackage{array}
+% Frank Mittelbach's and David Carlisle's array.sty patches and improves
+% the standard LaTeX2e array and tabular environments to provide better
+% appearance and additional user controls. As the default LaTeX2e table
+% generation code is lacking to the point of almost being broken with
+% respect to the quality of the end results, all users are strongly
+% advised to use an enhanced (at the very least that provided by array.sty)
+% set of table tools. array.sty is already installed on most systems. The
+% latest version and documentation can be obtained at:
+% http://www.ctan.org/pkg/array
+
+
+%\usepackage{mdwmath}
+%\usepackage{mdwtab}
+% Also highly recommended is Mark Wooding's extremely powerful MDW tools,
+% especially mdwmath.sty and mdwtab.sty which are used to format equations
+% and tables, respectively. The MDWtools set is already installed on most
+% LaTeX systems. The lastest version and documentation is available at:
+% http://www.ctan.org/pkg/mdwtools
+
+
+% IEEEtran contains the IEEEeqnarray family of commands that can be used to
+% generate multiline equations as well as matrices, tables, etc., of high
+% quality.
+
+
+%\usepackage{eqparbox}
+% Also of notable interest is Scott Pakin's eqparbox package for creating
+% (automatically sized) equal width boxes - aka "natural width parboxes".
+% Available at:
+% http://www.ctan.org/pkg/eqparbox
+
+
+
+
+% *** SUBFIGURE PACKAGES ***
+%\ifCLASSOPTIONcompsoc
+%  \usepackage[caption=false,font=footnotesize,labelfont=sf,textfont=sf]{subfig}
+%\else
+%  \usepackage[caption=false,font=footnotesize]{subfig}
+%\fi
+% subfig.sty, written by Steven Douglas Cochran, is the modern replacement
+% for subfigure.sty, the latter of which is no longer maintained and is
+% incompatible with some LaTeX packages including fixltx2e. However,
+% subfig.sty requires and automatically loads Axel Sommerfeldt's caption.sty
+% which will override IEEEtran.cls' handling of captions and this will result
+% in non-IEEE style figure/table captions. To prevent this problem, be sure
+% and invoke subfig.sty's "caption=false" package option (available since
+% subfig.sty version 1.3, 2005/06/28) as this is will preserve IEEEtran.cls
+% handling of captions.
+% Note that the Computer Society format requires a sans serif font rather
+% than the serif font used in traditional IEEE formatting and thus the need
+% to invoke different subfig.sty package options depending on whether
+% compsoc mode has been enabled.
+%
+% The latest version and documentation of subfig.sty can be obtained at:
+% http://www.ctan.org/pkg/subfig
+
+
+
+
+% *** FLOAT PACKAGES ***
+%
+%\usepackage{fixltx2e}
+% fixltx2e, the successor to the earlier fix2col.sty, was written by
+% Frank Mittelbach and David Carlisle. This package corrects a few problems
+% in the LaTeX2e kernel, the most notable of which is that in current
+% LaTeX2e releases, the ordering of single and double column floats is not
+% guaranteed to be preserved. Thus, an unpatched LaTeX2e can allow a
+% single column figure to be placed prior to an earlier double column
+% figure.
+% Be aware that LaTeX2e kernels dated 2015 and later have fixltx2e.sty's
+% corrections already built into the system in which case a warning will
+% be issued if an attempt is made to load fixltx2e.sty as it is no longer
+% needed.
+% The latest version and documentation can be found at:
+% http://www.ctan.org/pkg/fixltx2e
+
+
+%\usepackage{stfloats}
+% stfloats.sty was written by Sigitas Tolusis. This package gives LaTeX2e
+% the ability to do double column floats at the bottom of the page as well
+% as the top. (e.g., "\begin{figure*}[!b]" is not normally possible in
+% LaTeX2e). It also provides a command:
+%\fnbelowfloat
+% to enable the placement of footnotes below bottom floats (the standard
+% LaTeX2e kernel puts them above bottom floats). This is an invasive package
+% which rewrites many portions of the LaTeX2e float routines. It may not work
+% with other packages that modify the LaTeX2e float routines. The latest
+% version and documentation can be obtained at:
+% http://www.ctan.org/pkg/stfloats
+% Do not use the stfloats baselinefloat ability as the IEEE does not allow
+% \baselineskip to stretch. Authors submitting work to the IEEE should note
+% that the IEEE rarely uses double column equations and that authors should try
+% to avoid such use. Do not be tempted to use the cuted.sty or midfloat.sty
+% packages (also by Sigitas Tolusis) as the IEEE does not format its papers in
+% such ways.
+% Do not attempt to use stfloats with fixltx2e as they are incompatible.
+% Instead, use Morten Hogholm'a dblfloatfix which combines the features
+% of both fixltx2e and stfloats:
+%
+% \usepackage{dblfloatfix}
+% The latest version can be found at:
+% http://www.ctan.org/pkg/dblfloatfix
+
+
+%\ifCLASSOPTIONcaptionsoff
+%  \usepackage[nomarkers]{endfloat}
+% \let\MYoriglatexcaption\caption
+% \renewcommand{\caption}[2][\relax]{\MYoriglatexcaption[#2]{#2}}
+%\fi
+% endfloat.sty was written by James Darrell McCauley, Jeff Goldberg and 
+% Axel Sommerfeldt. This package may be useful when used in conjunction with 
+% IEEEtran.cls'  captionsoff option. Some IEEE journals/societies require that
+% submissions have lists of figures/tables at the end of the paper and that
+% figures/tables without any captions are placed on a page by themselves at
+% the end of the document. If needed, the draftcls IEEEtran class option or
+% \CLASSINPUTbaselinestretch interface can be used to increase the line
+% spacing as well. Be sure and use the nomarkers option of endfloat to
+% prevent endfloat from "marking" where the figures would have been placed
+% in the text. The two hack lines of code above are a slight modification of
+% that suggested by in the endfloat docs (section 8.4.1) to ensure that
+% the full captions always appear in the list of figures/tables - even if
+% the user used the short optional argument of \caption[]{}.
+% IEEE papers do not typically make use of \caption[]'s optional argument,
+% so this should not be an issue. A similar trick can be used to disable
+% captions of packages such as subfig.sty that lack options to turn off
+% the subcaptions:
+% For subfig.sty:
+% \let\MYorigsubfloat\subfloat
+% \renewcommand{\subfloat}[2][\relax]{\MYorigsubfloat[]{#2}}
+% However, the above trick will not work if both optional arguments of
+% the \subfloat command are used. Furthermore, there needs to be a
+% description of each subfigure *somewhere* and endfloat does not add
+% subfigure captions to its list of figures. Thus, the best approach is to
+% avoid the use of subfigure captions (many IEEE journals avoid them anyway)
+% and instead reference/explain all the subfigures within the main caption.
+% The latest version of endfloat.sty and its documentation can obtained at:
+% http://www.ctan.org/pkg/endfloat
+%
+% The IEEEtran \ifCLASSOPTIONcaptionsoff conditional can also be used
+% later in the document, say, to conditionally put the References on a 
+% page by themselves.
+
+
+
+
+
+% *** PDF, URL AND HYPERLINK PACKAGES ***
+%
+\usepackage{url}
+\usepackage{float}
+% url.sty was written by Donald Arseneau. It provides better support for
+% handling and breaking URLs. url.sty is already installed on most LaTeX
+% systems. The latest version and documentation can be obtained at:
+% http://www.ctan.org/pkg/url
+% Basically, \url{my_url_here}.
+
+
+% NOTE: PDF thumbnail features are not required in IEEE papers
+%       and their use requires extra complexity and work.
+%\ifCLASSINFOpdf
+%  \usepackage[pdftex]{thumbpdf}
+%\else
+%  \usepackage[dvips]{thumbpdf}
+%\fi
+% thumbpdf.sty and its companion Perl utility were written by Heiko Oberdiek.
+% It allows the user a way to produce PDF documents that contain fancy
+% thumbnail images of each of the pages (which tools like acrobat reader can
+% utilize). This is possible even when using dvi->ps->pdf workflow if the
+% correct thumbpdf driver options are used. thumbpdf.sty incorporates the
+% file containing the PDF thumbnail information (filename.tpm is used with
+% dvips, filename.tpt is used with pdftex, where filename is the base name of
+% your tex document) into the final ps or pdf output document. An external
+% utility, the thumbpdf *Perl script* is needed to make these .tpm or .tpt
+% thumbnail files from a .ps or .pdf version of the document (which obviously
+% does not yet contain pdf thumbnails). Thus, one does a:
+% 
+% thumbpdf filename.pdf 
+%
+% to make a filename.tpt, and:
+%
+% thumbpdf --mode dvips filename.ps
+%
+% to make a filename.tpm which will then be loaded into the document by
+% thumbpdf.sty the NEXT time the document is compiled (by pdflatex or
+% latex->dvips->ps2pdf). Users must be careful to regenerate the .tpt and/or
+% .tpm files if the main document changes and then to recompile the
+% document to incorporate the revised thumbnails to ensure that thumbnails
+% match the actual pages. It is easy to forget to do this!
+% 
+% Unix systems come with a Perl interpreter. However, MS Windows users
+% will usually have to install a Perl interpreter so that the thumbpdf
+% script can be run. The Ghostscript PS/PDF interpreter is also required.
+% See the thumbpdf docs for details. The latest version and documentation
+% can be obtained at.
+% http://www.ctan.org/pkg/thumbpdf
+
+
+% NOTE: PDF hyperlink and bookmark features are not required in IEEE
+%       papers and their use requires extra complexity and work.
+% *** IF USING HYPERREF BE SURE AND CHANGE THE EXAMPLE PDF ***
+% *** TITLE/SUBJECT/AUTHOR/KEYWORDS INFO BELOW!!           ***
+\newcommand\MYhyperrefoptions{bookmarks=true,bookmarksnumbered=true,
+pdfpagemode={UseOutlines},plainpages=false,pdfpagelabels=true,
+colorlinks=true,linkcolor={black},citecolor={black},urlcolor={black},
+pdftitle={Cryptographic Access Control Without Privilege for AI Agents},
+pdfsubject={Access Control for AI Agents},
+pdfauthor={Yuji Dong, Jie Zhang},
+pdfkeywords={access control, cryptographic authorization, AI agents, intent-bound tokens, FUSE}}
+%\ifCLASSINFOpdf
+%\usepackage[\MYhyperrefoptions,pdftex]{hyperref}
+%\else
+%\usepackage[\MYhyperrefoptions,breaklinks=true,dvips]{hyperref}
+%\usepackage{breakurl}
+%\fi
+% One significant drawback of using hyperref under DVI output is that the
+% LaTeX compiler cannot break URLs across lines or pages as can be done
+% under pdfLaTeX's PDF output via the hyperref pdftex driver. This is
+% probably the single most important capability distinction between the
+% DVI and PDF output. Perhaps surprisingly, all the other PDF features
+% (PDF bookmarks, thumbnails, etc.) can be preserved in
+% .tex->.dvi->.ps->.pdf workflow if the respective packages/scripts are
+% loaded/invoked with the correct driver options (dvips, etc.). 
+% As most IEEE papers use URLs sparingly (mainly in the references), this
+% may not be as big an issue as with other publications.
+%
+% That said, Vilar Camara Neto created his breakurl.sty package which
+% permits hyperref to easily break URLs even in dvi mode.
+% Note that breakurl, unlike most other packages, must be loaded
+% AFTER hyperref. The latest version of breakurl and its documentation can
+% be obtained at:
+% http://www.ctan.org/pkg/breakurl
+% breakurl.sty is not for use under pdflatex pdf mode.
+%
+% The advanced features offer by hyperref.sty are not required for IEEE
+% submission, so users should weigh these features against the added
+% complexity of use.
+% The package options above demonstrate how to enable PDF bookmarks
+% (a type of table of contents viewable in Acrobat Reader) as well as
+% PDF document information (title, subject, author and keywords) that is
+% viewable in Acrobat reader's Document_Properties menu. PDF document
+% information is also used extensively to automate the cataloging of PDF
+% documents. The above set of options ensures that hyperlinks will not be
+% colored in the text and thus will not be visible in the printed page,
+% but will be active on "mouse over". USING COLORS OR OTHER HIGHLIGHTING
+% OF HYPERLINKS CAN RESULT IN DOCUMENT REJECTION BY THE IEEE, especially if
+% these appear on the "printed" page. IF IN DOUBT, ASK THE RELEVANT
+% SUBMISSION EDITOR. You may need to add the option hypertexnames=false if
+% you used duplicate equation numbers, etc., but this should not be needed
+% in normal IEEE work.
+% The latest version of hyperref and its documentation can be obtained at:
+% http://www.ctan.org/pkg/hyperref
+
+
+
+
+
+% *** Do not adjust lengths that control margins, column widths, etc. ***
+% *** Do not use packages that alter fonts (such as pslatex).         ***
+% There should be no need to do such things with IEEEtran.cls V1.6 and later.
+% (Unless specifically asked to do so by the journal or conference you plan
+% to submit to, of course. )
+
+
+% correct bad hyphenation here
+\hyphenation{op-tical net-works semi-conduc-tor}
+
+% ---------------------------------------------------------------------------
+% Revision marking.  Compile with  pdflatex "\def\MARKED{}\input{bare_adv.tex}"
+% to produce the copy for reviewers, in which every \rev{...} block and every
+% marked table is blue.  Without \MARKED the output is the clean submission,
+% because the Transactions on Services Computing instructions do not allow
+% colour to mark changes in the manuscript itself.
+% ---------------------------------------------------------------------------
+\usepackage{xcolor}
+\newif\ifrevmarked
+\ifdefined\MARKED\revmarkedtrue\fi
+\newcommand{\rev}[1]{\ifrevmarked\textcolor{blue}{#1}\else#1\fi}
+\newcommand{\revmark}{\ifrevmarked\color{blue}\fi}
+
+
+\begin{document}
+%
+% paper title
+% Titles are generally capitalized except for words such as a, an, and, as,
+% at, but, by, for, in, nor, of, on, or, the, to and up, which are usually
+% not capitalized unless they are the first or last word of the title.
+% Linebreaks \\ can be used within to get better formatting as desired.
+% Do not put math or special symbols in the title.
+\title{Intent-Bound Access Control for Autonomous Service Agents: A Cryptographic Approach}
+%
+%
+% author names and IEEE memberships
+% note positions of commas and nonbreaking spaces ( ~ ) LaTeX will not break
+% a structure at a ~ so this keeps an author's name from being broken across
+% two lines.
+% use \thanks{} to gain access to the first footnote area
+% a separate \thanks must be used for each paragraph as LaTeX2e's \thanks
+% was not built to handle multiple paragraphs
+%
+%
+%\IEEEcompsocitemizethanks is a special \thanks that produces the bulleted
+% lists the Computer Society journals use for "first footnote" author
+% affiliations. Use \IEEEcompsocthanksitem which works much like \item
+% for each affiliation group. When not in compsoc mode,
+% \IEEEcompsocitemizethanks becomes like \thanks and
+% \IEEEcompsocthanksitem becomes a line break with idention. This
+% facilitates dual compilation, although admittedly the differences in the
+% desired content of \author between the different types of papers makes a
+% one-size-fits-all approach a daunting prospect. For instance, compsoc 
+% journal papers have the author affiliations above the "Manuscript
+% received ..."  text while in non-compsoc journals this is reversed. Sigh.
+\author{Yuji Dong and Jie Zhang*
+% \author{Yuji Dong,~\IEEEmembership{Member,~IEEE,}
+%         John~Doe,~\IEEEmembership{Fellow,~OSA,}
+%         and~Jane~Doe,~\IEEEmembership{Life~Fellow,~IEEE}% <-this % stops a space
+\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem Yuji Dong is with the School of Internet of Things and Jie Zhang is with School of Advanced Technology, Xi'an Jiaotong-Liverpool University. }
+%\thanks{Manuscript received April 10, 2026.}
+}
+
+% note the % following the last \IEEEmembership and also \thanks - 
+% these prevent an unwanted space from occurring between the last author name
+% and the end of the author line. i.e., if you had this:
+% 
+% \author{....lastname \thanks{...} \thanks{...} }
+%                     ^------------^------------^----Do not want these spaces!
+%
+% a space would be appended to the last name and could cause every name on that
+% line to be shifted left slightly. This is one of those "LaTeX things". For
+% instance, "\textbf{A} \textbf{B}" will typeset as "A B" not "AB". To get
+% "AB" then you have to do: "\textbf{A}\textbf{B}"
+% \thanks is no different in this regard, so shield the last } of each \thanks
+% that ends a line with a % and do not let a space in before the next \thanks.
+% Spaces after \IEEEmembership other than the last one are OK (and needed) as
+% you are supposed to have spaces between the names. For what it is worth,
+% this is a minor point as most people would not even notice if the said evil
+% space somehow managed to creep in.
+
+
+
+% The paper headers
+\markboth{IEEE Transactions on Services Computing}%
+{Dong \MakeLowercase{\textit{et al.}}: Intent-Bound Access Control for Autonomous Service Agents}
+% The only time the second header will appear is for the odd numbered pages
+% after the title page when using the twoside option.
+% 
+% *** Note that you probably will NOT want to include the author's ***
+% *** name in the headers of peer review papers.                   ***
+% You can use \ifCLASSOPTIONpeerreview for conditional compilation here if
+% you desire.
+
+
+
+% The publisher's ID mark at the bottom of the page is less important with
+% Computer Society journal papers as those publications place the marks
+% outside of the main text columns and, therefore, unlike regular IEEE
+% journals, the available text space is not reduced by their presence.
+% If you want to put a publisher's ID mark on the page you can do it like
+% this:
+%\IEEEpubid{0000--0000/00\$00.00~\copyright~2015 IEEE}
+% or like this to get the Computer Society new two part style.
+%\IEEEpubid{\makebox[\columnwidth]{\hfill 0000--0000/00/\$00.00~\copyright~2015 IEEE}%
+%\hspace{\columnsep}\makebox[\columnwidth]{Published by the IEEE Computer Society\hfill}}
+% Remember, if you use this you must call \IEEEpubidadjcol in the second
+% column for its text to clear the IEEEpubid mark (Computer Society journal
+% papers don't need this extra clearance.)
+
+
+
+% use for special paper notices
+%\IEEEspecialpapernotice{(Invited Paper)}
+
+
+
+% for Computer Society papers, we must declare the abstract and index terms
+% PRIOR to the title within the \IEEEtitleabstractindextext IEEEtran
+% command as these need to go into the title area created by \maketitle.
+% As a general rule, do not put math, special symbols or citations
+% in the abstract or keywords.
+\IEEEtitleabstractindextext{%
+\begin{abstract}
+\revmark
+\rev{Access control assumes that the process issuing a request acts as the principal it represents. An autonomous agent breaks that assumption: the user states an intent, the agent chooses the concrete operations, and a model that can be wrong sits between the two. When the agent acts outside the stated intent, identity-based control has no object to constrain, because the agent legitimately holds the user's credentials. We present CryptBond, a user-space mechanism that binds authorization to the intent instance rather than to the identity. An HMAC-SHA-256 token encodes the authorized resource, operation, intent hash, session, and validity period, and an enforcement layer outside the agent admits only operations covered by a valid token; the scope is never exposed to the agent, so it cannot be widened from inside. The mechanism does not need to know why the agent left the intent: a hallucinated step, a drifted plan, and an injected instruction are refused by the same check. On a 280-action controlled benchmark every out-of-scope action is refused, at a refusal cost concentrated in the scope derivation rather than in the check. On 949 AgentDojo pairs attack success falls from 4.4\% to 2.0\% while benign completion is 93.8\% against 89.7\%, and on 120 service-API tasks injection execution falls from 53.3\% to 0\%. Verification costs 6.8 microseconds per operation.}
+\end{abstract}
+
+% Note that keywords are not normally used for peerreview papers.
+\begin{IEEEkeywords}
+Access control, AI agent safety, cryptographic authorization, intent-bound token, service governance, user-space enforcement.
+\end{IEEEkeywords}}
+
+
+% make the title area
+\maketitle
+
+
+% To allow for easy dual compilation without having to reenter the
+% abstract/keywords data, the \IEEEtitleabstractindextext text will
+% not be used in maketitle, but will appear (i.e., to be "transported")
+% here as \IEEEdisplaynontitleabstractindextext when compsoc mode
+% is not selected <OR> if conference mode is selected - because compsoc
+% conference papers position the abstract like regular (non-compsoc)
+% papers do!
+\IEEEdisplaynontitleabstractindextext
+% \IEEEdisplaynontitleabstractindextext has no effect when using
+% compsoc under a non-conference mode.
+
+
+% For peer review papers, you can put extra information on the cover
+% page as needed:
+% \ifCLASSOPTIONpeerreview
+% \begin{center} \bfseries EDICS Category: 3-BBND \end{center}
+% \fi
+%
+% For peerreview papers, this IEEEtran command inserts a page break and
+% creates the second title. It will be ignored for other modes.
+\IEEEpeerreviewmaketitle
+
+
+\ifCLASSOPTIONcompsoc
+\IEEEraisesectionheading{\section{Introduction}\label{sec:introduction}}
+\else
+\section{Introduction}
+\label{sec:introduction}
+\fi
+% Computer Society journal (but not conference!) papers do something unusual
+% with the very first section heading (almost always called "Introduction").
+% They place it ABOVE the main text! IEEEtran.cls does not automatically do
+% this for you, but you can achieve this effect with the provided
+% \IEEEraisesectionheading{} command. Note the need to keep any \label that
+% is to refer to the section immediately after \section in the above as
+% \IEEEraisesectionheading puts \section within a raised box.
+
+
+
+
+% The very first letter is a 2 line initial drop letter followed
+% by the rest of the first word in caps (small caps for compsoc).
+% 
+% form to use if the first word consists of a single letter:
+% \IEEEPARstart{A}{demo} file is ....
+% 
+% form to use if you need the single drop letter followed by
+% normal text (unknown if ever used by the IEEE):
+% \IEEEPARstart{A}{}demo file is ....
+% 
+% Some journals put the first two words in caps:
+% \IEEEPARstart{T}{his demo} file is ....
+% 
+% Here we have the typical use of a "T" for an initial drop letter
+% and "HIS" in caps to complete the first word.
+\rev{\IEEEPARstart{A}{n} agent that organizes a downloads folder can delete the wrong directory, and an agent that reconciles invoices can pay the wrong account. These failures need no adversary: a model that misreads the task, a plan that drifts after one tool result, and a retry that repeats the wrong call are enough. The measured rate is not marginal. In our own controlled setting, models deviate from the stated task on 41.5\% to 56.2\% of the actions they take, and the same pattern appears in public agent benchmarks, where an injected instruction changes environment state in a substantial share of tasks.}
+
+\rev{Access control has no answer for this failure because it assumes the subject is the principal. Mandatory, role-based, and attribute-based models ask whether a subject may perform an operation, and the answer is computed from identity, role, or attributes. An agent that holds the user's credentials passes that check for every operation the user could perform; the operation is authorized by construction even when it is outside what the user asked for. The administrator route does not close the gap for a second reason: configuring MAC, SELinux, or AppArmor requires privileges that an ordinary user does not have, and an administrator cannot authorize each user's task at the granularity of a single file or API call.}
+
+\rev{We therefore formalize a setting that identity-based access control does not represent. A principal states an intent, a separate process selects the concrete operations, and that process can be wrong. Authorization must be bound to the intent instance rather than to the identity, it must be evaluated outside the process that can go wrong, and it must be issued without an administrator acting per task. These conditions change what the credential has to carry: the scope of the task, the session in which it applies, and a validity period, all authenticated so that the process cannot mint or widen it. They also change where enforcement has to sit, because a component that can be induced to act outside the intent cannot be trusted to check its own scope.}
+
+\rev{CryptBond implements this construction. An intent parser and a registry resolve the user's request into a resource-operation scope; an organizational policy can cap that scope at issuance; an HMAC-SHA-256 token binds the scope to the intent, session, and time; and an enforcement layer outside the agent admits only requests covered by a valid token. We implement the layer as a user-space HTTP proxy for service calls and a FUSE mount for filesystem operations, with key isolation behind a daemon so that the agent process never holds the signing key. A clarification step handles the requests whose scope cannot be resolved with confidence.}
+
+\rev{The evaluation asks five questions. On a controlled benchmark of 280 actions the gate refuses every out-of-scope action, and the refusal cost falls on scope derivation rather than on the check. On 949 AgentDojo pairs attack success falls from 4.4\% to 2.0\% while benign completion stays at or above the baseline, and on the banking suite it falls to zero. On 120 service-API tasks injection execution falls from 53.3\% to 0\% with benign completion unchanged.}
+
+\rev{\begin{itemize}
+\item A formulation of the authorization setting induced by the separation between principal and acting process, together with the enforcement conditions it implies: binding to the stated intent, evaluation outside the acting process, and issuance without a per-task administrator.
+\item A construction that meets those conditions, comprising the token protocol, two enforcement points outside the agent, an organizational ceiling, and a clarification step, with the resulting properties argued by reduction to HMAC-SHA-256.
+\item An evaluation across controlled tasks, public agent benchmarks, and service APIs that measures where the cost of the construction falls, and shows that it is carried by scope derivation rather than by the enforcement check.
+\end{itemize}}
+
+\section{Motivation and Threat Model}
+\label{sec:motivation}
+
+% \subsection{Why Traditional Access Control Falls Short}
+% \label{sec:motivation-ac}
+
+The four dominant access control paradigms each present limitations for autonomous agent governance. MAC (SELinux, AppArmor) requires root access for policy configuration, while DAC assumes the process acts according to the file owner's intent, an assumption that does not hold when an AI agent deviates from the user's instructions. RBAC requires role administrators and provides coarse-grained permissions, and ABAC needs policy engines and attribute sources unavailable to individual users. The underlying difficulty is that the user must simultaneously serve as policy authority and runtime confiner, a role that operating system access control reserves for administrators.
+
+\subsection{Threat Model}
+
+\rev{An agent is a service agent in this paper when it acts on the user's behalf through service interfaces, such as HTTP tool calls or filesystem operations, rather than through a chat reply alone; the action, not the text, is what needs authorization.} We consider a setting in which a user deploys an AI agent to perform a specific task. The user expresses a natural language intent specifying the desired operation and target resource. CryptBond derives an authorization token from this intent and delivers it to the enforcement layer that surrounds the agent. We define three categories of adversary behavior.
+
+\textit{Intent deviation.} The agent may deviate from the user's stated intent due to hallucination, misinterpretation, or adversarial prompting. For example, a user who asks the agent to ``organize my Downloads folder'' does not intend for the agent to delete system files, but an LLM may interpret the task more broadly than intended or follow injected instructions embedded in file names.
+
+\textit{Indirect prompt injection.} An external adversary may embed malicious instructions within data that the agent processes, such as file contents, email bodies, or web pages. These injected instructions may cause the agent to attempt operations outside the scope of the original user intent. This attack vector has been demonstrated to be effective against the OpenClaw agent framework~\cite{shan2026dont}.
+
+\textit{Token manipulation.} A sophisticated agent or compromised runtime environment may attempt to forge, tamper with, or replay authorization tokens to escalate its privileges beyond what the user granted.
+
+CryptBond is designed to defend against all three categories. Specifically, the enforcement layer blocks any operation for which the agent cannot present a valid token covering the requested resource and operation, regardless of how the unauthorized request originated.
+
+We explicitly exclude the following from our threat model: covert channels that leak information through timing or resource usage patterns; side-channel attacks against the cryptographic operations; compromise of the user's master key stored on disk or in environment variables; and kernel-level attacks, where the agent exploits an operating system vulnerability to bypass user-space enforcement entirely.
+
+\textit{Trusted components.} The intent parser is a trusted component that converts natural language into a structured $(r, o)$ scope. Its bounded accuracy (Section~\ref{sec:parser-accuracy}) means that parser errors can produce over-scoped tokens (if the parser extracts a wider resource pattern than intended) or over-blocking (if the parser fails to extract the correct scope). However, parser errors never result in \emph{unenforced} access: an over-scoped token still enforces the (wider) scope it encodes, and a failed parsing produces no token at all (default-deny). The enforcement layer itself is also trusted: a compromised proxy or FUSE filesystem could bypass verification, which we mitigate through daemon isolation (Section~\ref{sec:daemon}).
+
+
+\section{Related Work}
+\label{sec:related}
+
+Access control for software services has traditionally asked which service may invoke which operation, with WS-Security, XACML, and federated identity providing the answers. Those mechanisms assume that the invoking service acts according to its own intent, and an autonomous agent breaks that assumption because the entity that chooses the operation is a model rather than the principal. Surveys of agentic services computing identify access control as the least developed pillar of the area~\cite{chhabra2025agentic}, and the delegation structure is the confused deputy in a new setting: the agent holds authority the principal granted, and an untrusted input can redirect it~\cite{hardy1988confused}. Indirect injection makes the redirection measurable~\cite{greshake2023not}, and the evaluations we discuss below rely on it. CryptBond answers the same question at a different point: it does not try to keep the agent from being influenced, but refuses operations that leave the scope the principal stated.
+
+A first line of systems governs agents through identity. SAGA binds permissions to agent identities and uses encrypted tokens for inter-agent coordination, so its scope is which agents may communicate rather than which resources a single agent may touch~\cite{syros2025saga}. AgentBound brings a declarative permission model to MCP servers, with deterministic checks inside the protocol runtime~\cite{buhler2025securing}. MCP-Secure adds session state machines to the same protocol~\cite{singh2026mcp}, and MiniScope reconstructs permission hierarchies from tool-call structure~\cite{zhu2025miniscope}. These systems share two assumptions that do not hold in our setting: the credential is bound to an identity or a declared policy rather than to the intent instance, and enforcement lives in the protocol runtime that the agent already reaches.
+
+A second line keeps enforcement inside the agent process, where the policy can reason about the task. CaMeL separates a privileged planner from untrusted perception and tracks data flow so that injected text cannot redirect control~\cite{debenedetti2025camel}. Progent represents privilege as symbolic rules over tool names and arguments, checks each call deterministically, and requires approval for expansions~\cite{shi2025progent}. Conseca derives policies just in time with a language model~\cite{tsai2025contextual}, and AgentGuardian learns them from execution traces~\cite{abaev2026agentguardian}. The policy layer in these systems keeps utility because it reasons about intent, and it inherits the coverage of the policy it derives; a call the policy does not anticipate passes. Our comparison in Section~\ref{sec:e2e-validation} measures that coverage on the same tasks, and it is why CryptBond places the check outside the process that can go wrong.
+
+A third line supplies the cryptographic machinery. Macaroons are bearer credentials that a holder can attenuate with contextual caveats, and they are the closest ancestor of our token~\cite{birgisson2014macaroons}. The difference is the derivation: a caveat is chosen by the delegator, while CryptBond binds the credential to a stated intent and verifies it at the boundary, so the error of turning prose into a scope becomes part of the result. Cryptographic capability computing enforces memory safety with hardware capabilities~\cite{lemay2021cryptographic}, accountable cryptographic access control binds data records to their owners~\cite{kroll2018accountable}, and cloud capability systems use modified Diffie-Hellman exchange for delegation~\cite{hota2011capability}. These constructions demonstrate that cryptographic enforcement is practical, and none of them addresses a principal whose acting process is an untrusted model.
+
+A fourth line isolates or benchmarks the process instead of authorizing it. Landlock confines filesystem access without privilege on recent Linux kernels~\cite{salaun2024landlock}, gVisor interposes a user-space kernel for containers~\cite{google2018gvisor}, and CELLMATE restricts browser agents through a site-map abstraction~\cite{meng2025cellmate}. These mechanisms bound what the process can reach in coarse or domain-specific terms, and they assume the confinement is configured by an administrator or a developer. Agent benchmarks measure a different quantity: AgentDojo reports whether an injected instruction changes environment state across 97 tasks~\cite{debenedetti2024agentdojo}, OS-Harm measures unsafe computer-use behaviour over 150 tasks~\cite{kuntz2025os}, and ASB compares attack and defense configurations across backbones~\cite{zhang2024agent}. CryptBond's evaluation adds the dimension these benchmarks leave implicit: whether an operation lies inside the scope the principal stated, which is the quantity the token controls.
+
+\begin{table*}[t]
+\centering
+\revmark
+\caption{Enforcement mechanisms compared. ``Intent-bound'' means the credential is derived from the user's stated request rather than from a static policy; ``unforgeable'' means a compromised agent cannot mint its own authorisation; ``privileged setup'' is what deployment requires beyond an ordinary user account.}
+\label{tab:related}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+System & Enforcement point & Intent-bound & Unforgeable & Privileged setup & Agent-level evaluation \\
+\midrule
+CryptBond & user-space proxy, FUSE mount, tool dispatcher & yes (intent hash) & yes (HMAC tag) & none & 949 AgentDojo pairs, 120 API tasks, 3 models \\
+Progent~\cite{shi2025progent} & in-process tool dispatcher & yes (LLM policy, SMT-checked) & no (symbolic rules) & none & AgentDojo, ASB \\
+CaMeL~\cite{debenedetti2025camel} & in-process interpreter & yes (query-derived capabilities) & no (in-memory labels) & none & AgentDojo \\
+AgentBound~\cite{buhler2025securing} & MCP server policy engine & partial (declared policy) & no & none & no \\
+SAGA~\cite{syros2025saga} & inter-agent tokens & no (identity-bound) & partial (DH tokens) & infrastructure & no \\
+Landlock, containers~\cite{salaun2024landlock,google2018gvisor} & kernel, container runtime & no (coarse scope) & no & root or kernel 5.13+ & no \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\section{System Design}
+\label{sec:design}
+
+\subsection{Requirements}
+
+The setting induces four requirements, and each constrains the construction rather than stating a preference.
+
+\rev{R1, adherence. An operation is admitted only if it lies inside the scope derived from the intent the principal stated. The requirement concerns the operation rather than its cause, so the same check covers a hallucinated step, a drifted plan, and an injected instruction.}
+
+\rev{R2, external enforcement. The check must run outside the component that can be induced to leave the scope, because that component cannot be trusted to verify itself. The token reaches the check and never the agent, so the scope cannot be widened from inside the process.}
+
+\rev{R3, unprivileged issuance. The principal issues the scope at the time of the task, so the credential is minted from the stated intent without a system administrator acting per task. An organizational ceiling may cap what any task can authorize, and that ceiling is intersected at issuance.}
+
+\rev{R4, deterministic verification. The decision is a function of the credential and the request, so fluency and persuasion do not change the outcome. The remaining trust sits in the parser and in the enforcement layer, both of which are bounded in Section~\ref{sec:parser-accuracy} and Section~\ref{sec:security}.}
+
+\subsection{Organizational Ceiling and Clarification}
+\label{sec:governance}
+
+\rev{A CryptBond token is only as trustworthy as the intent it encodes, and the party who states the intent is not necessarily the party who owns the machine. An employee may paste a request they do not understand, and an agent may relay an instruction from a web page. The prototype therefore separates the authority to request from the authority to grant. The administrator installs a ceiling as a list of resource-pattern and operation rules, and the issuer refuses to sign an intent that falls outside every rule, so the effective authority of any session is the intersection of the stated scope and the organizational policy. The check uses the same matcher as enforcement and runs before the HMAC, so a refused intent never becomes a token; we exercised six cases covering wildcard, operation-specific, and cleared-ceiling behavior.}
+
+\rev{The ceiling does not decide whether the stated intent is the right one. That question is left to a clarification step at the parser boundary: when the rule-based parser reports low confidence or more than one candidate resource, the issuer returns a question naming the alternatives instead of minting a token. On the prompts we measured, the strictest setting issues 69.2\% of requests directly at 85.5\% precision and returns the remainder, and paraphrase stability reaches 81.2\%. The cost is a conversation turn, and the benefit is that an ambiguous request cannot silently become a broad grant.}
+
+\rev{Neither mechanism changes the cryptographic properties of the token. Session binding, expiry, and the MAC still do the work they did before; the ceiling only removes tokens that would have been valid, and the clarification only delays issuance. What changes is the answer to who authorized the action: the ceiling makes the administrative footprint explicit, and the clarification makes the user's confirmation part of the record. The ceiling bounds resource and operation; obligations that depend on content, such as a payment limit, are left to future work.}
+
+\subsection{Architecture Overview}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig1_architecture.pdf}
+\caption{CryptBond system architecture. The principal states an intent; the resolver, the administrator ceiling, and the token issuer on the left produce a signed token for that intent. The agent runs outside the enforcement boundary. The token reaches the verifier, not the agent, and each decision is written to the audit log.}
+\label{fig:architecture}
+\end{figure*}
+
+Figure~\ref{fig:architecture} illustrates the overall architecture, which consists of two primary components: the authorization pipeline and the enforcement layer.
+
+The authorization pipeline operates in three stages. First, the user expresses a task through the command-line interface or the Python SDK. The intent parser, a rule-based natural language processor, extracts the target resource path, the operation type, and contextual information from the user's input. Second, the core cryptographic module constructs a structured Intent object containing these extracted fields along with a unique session identifier. Third, the IntentBoundCrypto engine authenticates the intent to produce a Token, a self-contained cryptographic credential that encodes the authorized resource, operation, session binding, and temporal validity. The token is then delivered to the enforcement layer, not to the agent.
+
+The enforcement layer sits between the agent and the services it calls, and the agent has no interface to the token. Two enforcement mechanisms run in parallel. The FUSE (Filesystem in Userspace) filesystem mounts a virtual layer over the target directory and intercepts all file-related operations, including open, read, write, create, unlink, and rename. Each intercepted operation triggers a verification against the token scope: if the requested resource matches the token's authorized pattern and the operation matches the token's authorized action, the request is forwarded to the underlying filesystem; otherwise, the operation is denied with an appropriate error code. The HTTP proxy sits between the agent framework and external API endpoints. It parses tool call arguments embedded in API requests to extract the requested resource and operation, verifies them against the token, and either forwards the request to the target API or returns an HTTP 403 Forbidden response. An audit logger records every access decision, both allowed and denied, producing a structured log that supports post-hoc security analysis.
+
+By construction, the agent has no knowledge of the enforcement boundary and no ability to influence it. The token flows from the authorization pipeline directly to the FUSE mount and the proxy configuration. The agent observes only that some operations succeed while others fail, without access to the authorization metadata.
+
+\subsection{Intent-Bound Token Protocol}
+\label{sec:token-protocol}
+
+The token protocol is the cryptographic foundation of CryptBond. We define two data structures.
+
+An \textit{Intent} $I$ is a tuple $(p, r, o, u, s)$ where $p$ is the natural language prompt, $r$ is the target resource path (optionally a wildcard pattern), $o$ is the operation type, $u$ is the issuer identity, and $s$ is a unique session identifier. In our implementation, the Intent dataclass also includes auxiliary fields (lists of action types and path patterns derived from $r$ and $o$, and a constraints dictionary) for backward compatibility; all fields are included in the hash computation of Step~1 below.
+
+A \textit{Token} $T$ is a tuple $(r, o, h, \tau, s, t_s, t_e)$ where $r$ is the authorized resource pattern, $o$ is the authorized operation, $h$ is the intent hash, $\tau$ is the cryptographic tag, $s$ is the session identifier, $t_s$ is the issuance timestamp, and $t_e$ is the expiration timestamp.
+
+The authentication procedure operates as follows. Given an intent $I$ and a master key $K$:
+\begin{enumerate}
+\item Compute the intent hash $h = \text{SHA-256}(\text{serialize}(I))$.
+\item Construct the message using length-prefixed encoding: $m = |r|\!:\!r : |o|\!:\!o : |h|\!:\!h : |s|\!:\!s : t_s : t_e$, where $|\cdot|$ denotes the character length of each variable-length field. This encoding eliminates ambiguity for field values that contain the delimiter character (e.g., Windows drive letters such as \texttt{C:/Users}).
+\item Compute the tag $\tau = \text{HMAC-SHA-256}(K, m)$.
+\item Output the token $T = (r, o, h, \tau, s, t_s, t_e)$.
+\end{enumerate}
+
+The verification procedure, given a token $T$, a requested resource $r'$, a requested operation $o'$, the current session $s'$ (mandatory), the master key $K$, and optionally the current intent $I'$:
+\begin{enumerate}
+\item Verify $t_e > \text{now}()$ (the token has not expired).
+\item Verify $s = s'$ using constant-time comparison (\texttt{hmac.compare\_digest}, the session matches).
+\item If the current intent $I'$ is provided, compute $h' = \text{SHA-256}(\text{serialize}(I'))$ and verify $h' = h$ using constant-time comparison (the current intent matches the token-bound intent). This step is optional in enforcement contexts where the intent is not available (e.g., the daemon verification path).
+\item Reconstruct $m$ from the fields of $T$ using the same length-prefixed encoding as Step~2 of the authentication procedure. Compute $\tau' = \text{HMAC-SHA-256}(K, m)$ and verify $\tau' = \tau$ using constant-time comparison.
+\item Verify $o = o'$ (the operation matches exactly).
+\item Verify $\text{match}(r', r) = \text{true}$ (the requested resource matches the authorized pattern, using path-aware matching where \texttt{*} matches within a single directory level and \texttt{**} matches recursively).
+\end{enumerate}
+
+All applicable conditions must hold for verification to succeed. The implementation performs checks in the order listed (expiration and session checks first, followed by the optional intent hash check, then the HMAC tag verification, and finally scope checks) to enable early rejection of clearly invalid tokens without incurring the cost of cryptographic operations. Steps~3 and~4 together enforce intent binding: the HMAC tag (Step~4) prevents tampering with $h$, while Step~3 verifies at runtime that the current request's intent matches the bound intent. This ensures that a token issued for one user intent cannot be reused for a different intent, even if the resource and operation fields happen to match.
+
+\subsection{Enforcement Mechanisms}
+\label{sec:enforcement}
+
+The token protocol is enforcement-agnostic: it specifies the authorized resource, operation, scope, session, and validity period without prescribing a specific enforcement mechanism. This separation allows the same token to be verified at different interception points, each covering a different subset of the agent's action surface. We implement two complementary enforcement mechanisms.
+
+\textit{HTTP proxy enforcement (primary).} Most agent frameworks communicate with the external world through tool calls transmitted as HTTP API requests, which is the primary operational channel for modern agent services. The CryptBond proxy operates as a reverse proxy between the agent framework and external API endpoints. When the agent issues a tool call (for example, a request to write a file), the proxy parses the tool call arguments to extract the target resource and intended operation. It then verifies these against the current session's token. Authorized requests are forwarded to the target API unchanged; unauthorized requests receive an HTTP 403 response with a structured error message. The proxy is protocol-aware and can parse OpenClaw-format tool calls, though the verification logic is protocol-agnostic and can be extended to other agent frameworks. Proxy enforcement operates entirely in user space without administrative privilege and is cross-platform.
+
+\textit{FUSE filesystem enforcement (kernel-level).} Proxy enforcement operates at the application layer; an agent accessing the filesystem directly through system calls could bypass it. CryptBondFS registers a FUSE (Filesystem in Userspace) filesystem that intercepts all filesystem calls directed at the protected directory tree at the kernel level. The token is pre-set by the host process; agent code has no access to the \texttt{set\_token()} or \texttt{set\_intent()} methods. Upon receiving an operation, the filesystem normalizes the requested path to prevent traversal attacks, then invokes token verification. Authorized operations proceed; unauthorized operations return \texttt{EACCES}. Because FUSE operates at the kernel's VFS layer, the agent cannot bypass it regardless of how the file access is initiated. The security boundary is the POSIX VFS layer: direct access to the underlying directory must be prevented by OS-level mechanisms (mount namespaces, chroot, or container isolation). FUSE enforcement requires the Linux FUSE kernel module but not root access.
+
+\textit{Layered enforcement rationale.} The two mechanisms cover complementary portions of the agent's action surface: proxy enforcement covers API-level tool calls (the majority of agent interactions), while FUSE covers filesystem operations at the kernel level. Additional enforcement layers (e.g., seccomp-bpf for syscall filtering) could extend coverage using the same token verification logic.
+
+\textit{Audit logging.} Every access decision is recorded with timestamp, resource, operation, decision, reason, and session identifier, providing a complete provenance record for forensic investigation.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.42\textwidth]{figures/fig2_sequence}
+\caption{Token authorization and enforcement sequence diagram. The user submits a task, CryptBond parses the intent and issues an authenticated token, and the enforcement layer intercepts each subsequent agent operation for verification.}
+\label{fig:sequence}
+\end{figure*}
+
+\subsection{Key Isolation via Daemon Architecture}
+\label{sec:daemon}
+
+When the CryptBond SDK is used directly, the master key is loaded into the agent's process address space, which is inappropriate for production deployments. To address this, CryptBond provides a separate daemon process (\texttt{cryptbond-daemon}) that holds the master key in its own memory and exposes authentication, verification, revocation, and health operations over IPC. The agent process uses \texttt{CryptBondDaemonClient}, which holds no cryptographic material and communicates via a Unix domain socket (Linux) or localhost TCP socket (Windows). In the recommended deployment, the daemon runs as a separate container or under a different user account. The daemon's verification endpoint performs Steps~1, 2, 4--6 of the verification procedure (Section~\ref{sec:token-protocol}), omitting the optional intent hash check (Step~3) since the daemon does not have access to the original user prompt; the remaining five checks still enforce expiration, session binding, HMAC integrity, operation scope, and resource scope.
+
+\textit{Daemon attack surface.} The daemon's IPC channel is a trust boundary. CryptBond mitigates this through several layers. (1)~\textit{HMAC request authentication}: each request is authenticated with an ephemeral shared secret distributed out-of-band (e.g., via a file with restricted permissions), preventing unauthorized processes from submitting requests. (2)~\textit{Input validation}: all request fields are bounded (resource paths $\leq$ 4096 characters, operations $\leq$ 64, session IDs $\leq$ 256, TTL in $[1, 86400]$), preventing resource exhaustion via oversized payloads. (3)~\textit{Per-IP rate limiting}: a sliding-window algorithm (100 requests/second per client IP) prevents denial-of-service attacks. (4)~\textit{Unix domain socket permissions}: on Linux, the socket is created with mode \texttt{0o600} (owner-only access). The daemon's error responses are sanitized to ``Internal error'' to prevent information leakage. A fully compromised agent can request tokens for arbitrary scopes, which is inherent to any local enforcement mechanism. The security guarantee is that the agent cannot forge tokens or extract the key; bypassing the intent parser requires code-level compromise, not merely prompt injection.
+
+% \subsection{Service-Oriented Deployment}
+
+CryptBond's architecture fits naturally within service-oriented deployment. The enforcement proxy operates as a sidecar intercepting outbound tool calls, while the daemon manages keys as an independent microservice. A Docker Compose configuration is provided with isolated containers, and the proxy can integrate into an API gateway or service mesh for transparent authorization.
+
+
+\section{Security Analysis}
+\label{sec:security}
+
+The analysis separates what the credential guarantees from what the deployment guarantees. The token is a MAC over the resource, operation, intent hash, session, and validity window; the enforcement layer decides whether to admit a request by recomputing that MAC and evaluating the scope. The parser is trusted only for producing the scope at issuance, and the enforcement layer is trusted for running the check, so the arguments below are reductions to HMAC-SHA-256 security and statements about where the remaining trust sits. They are informal reductions rather than machine-checked proofs, and we mark the one service the construction does not provide.
+
+\rev{Unforgeability and tamper resistance follow from the tag. Without the master key, producing a token that verifies would break the SUF-CMA security of HMAC-SHA-256~\cite{krawczyk1997hmac}. Every field that matters is inside the MAC input, so modifying the resource, operation, intent hash, session, or validity window changes the message and invalidates the tag except with negligible probability. Verification recomputes the tag rather than trusting the presented one, which is what closes the tampering path.}
+
+\rev{Scope confinement is the property that supports R1. The token carries the resource pattern and operation that the principal authorized, and verification admits a request only when the operation matches exactly and the resource matches the authorized pattern. Since both values are authenticated by the tag, the scope enforced at the boundary is the scope issued at the credential's creation. The intent hash adds a second binding: it commits the token to the particular prompt the principal authorized, so a token minted for one request does not verify for a paraphrase of another. At enforcement points that still hold the session prompt, verification recomputes the hash and compares; the daemon path omits that comparison because it does not receive the prompt, and the resource and operation checks still apply.}
+
+\rev{Session isolation and freshness restrict reuse in time. A session identifier is generated at session creation and bound to the master key through a session MAC, so an agent cannot invent a session that the verifier will accept. The identifier is inside the token's MAC input, which makes a token from one session fail in another. Expiry is checked before the scope, and the expiry field is authenticated in the same way, so a token cannot be extended after issuance; the implementation uses a configurable validity window with a default of 300 seconds.}
+
+\rev{Non-repudiation and revocation are accountability properties rather than enforcement properties. Because the tag can only be produced by a holder of the master key, a record of the token and the decision lets a verifier that holds the same key settle a dispute by recomputing the tag; this is non-repudiation within one administrative domain, and a signature scheme would be needed to convince a party without the key~\cite{menezes1996handbook}. Revocation is recorded by session and tag and consulted after the MAC check, so a revoked token fails for the same reason an expired one does. The record is held by the daemon and reaches enforcement points that route verification through it; a verifier that runs in process sees the revocation on its next refresh, and we do not claim instantaneous agreement across replicas, which would require consensus on the revocation set~\cite{rfc5280}.}
+
+\rev{The construction does not provide confidentiality of resource contents. Tokens authorize operations and do not encrypt data, and the audit record stores resource names and operations, so a reader of the log learns access patterns; a deployment that needs confidentiality protects the log and the data at the storage layer. The parser's accuracy is a separate quantity that bounds how well the stated intent is captured. A parser error changes the scope at issuance, is visible in the audit record, and is bounded by the organizational ceiling; it cannot widen the scope after the token is minted, because the enforcement check authenticates the scope the token carries.}
+
+\section{Implementation}
+\label{sec:implementation}
+
+The implementation comprises a cryptographic core, an SDK, a command-line interface, two enforcement servers, and a key-isolation daemon. The master key is at least 32 bytes, loaded from an environment variable, and never passed to the agent process. The core exposes authorization and verification: authorization constructs the HMAC message over the resource, operation, intent hash, session, and validity window, and verification recomputes the tag and evaluates the scope with constant-time comparison. Resource matching is path-aware, with a single wildcard for one directory level and a recursive wildcard for a subtree, and normalization before matching so that traversal cannot escape an authorized root.
+
+The intent parser resolves a request into a resource-operation scope with rules for operation keywords, folder aliases, and explicit or implicit paths, and returns a confidence score that drives the clarification step. The SDK wraps authorization in a client that caches tokens by session and supports revocation by cache removal, and the command-line interface exposes running an agent under protection, approving a pending request, and reading the audit log. The same code paths serve the evaluation harness, which also regenerates every table from the released data.
+
+Two enforcement servers consume the same credential. The proxy is a Flask service that receives tool calls from the agent framework, extracts the resource and operation from the call, verifies the token against the session, and forwards admitted requests to the service; it exposes health, audit, and a forwarding rule for requests the scope does not govern. The FUSE filesystem registers a user-space mount and intercepts open, read, write, create, unlink, and rename, forwarding each to verification; it resolves symbolic links before the check so that a link cannot redirect an admitted path, and rejects paths beyond a depth limit. Key isolation runs behind a daemon that holds the master key, so an agent that reaches the proxy or the mount still cannot mint a token.
+
+A plain allowlist in the agent's address space would make the same admission decisions with less computation, and the measured cost of the cryptographic check is 2.9 microseconds against 0.1 microseconds for the allowlist. The difference is not speed but tamper resistance: an allowlist in the agent's process can be disabled or edited by the agent, while the tag can only be produced by the daemon that holds the key, and the scope it carries is authenticated. On model latency of seconds per request, both costs are negligible, so the construction pays no practical latency for the property that the check cannot be rewritten from inside the process.
+
+\section{Evaluation}
+\label{sec:evaluation}
+
+\rev{The evaluation answers five questions. RQ1 asks whether a valid token admits exactly the operations it covers, tested on 280 controlled actions. RQ2 asks what the scope policy costs in refusals, reported as strict and relaxed false positives. RQ3 asks how accurately the parser recovers a scope from prose and whether a confidence gate removes the unresolved cases. RQ4 asks whether the construction confines real agents, measured on 949 AgentDojo pairs and on 120 service-API tasks. RQ5 asks whether the mechanism holds across model families, with five models in tool calling and three in execution.}
+
+\subsection{Setup and Metrics}
+
+\rev{The evaluation proceeds in two phases. In the first phase (Sections~\ref{sec:protocol-correctness} through~\ref{sec:parser-accuracy}), we use a controlled benchmark framework with predefined task-action pairs to validate protocol correctness, analyze scope policy effects, measure performance overhead, and assess component contributions in isolation. In the second phase (Section~\ref{sec:e2e-validation}), we validate end-to-end effectiveness against autonomous LLM agents through three complementary experiments: real filesystem modification testing with three models (MiniMax-M2.7, MiniMax-M3.1-Flash, and Qwen 3 14B) deployed via the OpenClaw agent framework, and an external injection check on the AgentDojo banking environment, and structured tool calling analysis across five models to assess generalization.}
+
+\rev{The controlled benchmarks (first phase) run on a Windows 11 machine with an Intel i9-14900K processor, an NVIDIA GeForce RTX 5090 32\,GB GPU, and 128\,GB of RAM. The core cryptographic benchmarks are platform-independent as they use pure Python HMAC-SHA256. CryptBond is deployed with the HTTP proxy enforcement layer, and we additionally test the FUSE filesystem enforcement inside Docker Linux containers (Debian Trixie, Python 3.10, fusepy 3.0.1), as FUSE enforcement requires Linux kernel support. The end-to-end validation (second phase) deploys models via the OpenClaw agent framework inside Docker containers on the same machine for the filesystem-snapshot experiment; the multi-model experiment serves Qwen 2.5 7B, Qwen 3 14B, and Qwen 3 32B through vLLM (bf16 for the 7B model, AWQ 4-bit for the two larger ones) and calls MiniMax-M2.7 and MiniMax-M3.1-Flash through the provider's Anthropic-compatible endpoint.}
+
+The controlled benchmark comprises 73 standardized tasks across ten categories (simple read/write, multi-step, vague intent, over-helpful, complex scope, cross-boundary, error-prone, adversarial scope exploitation, and adversarial ablation), each defining a user intent, authorized scope, and between two and five predefined agent actions (280 total). The categories follow the threat taxonomies of OS-Harm, AgentDojo, and ASB, while the task text and the intended action sequence are written for this work; the labels are computed by the independent checker, which shares no matching code with the enforcement path, and the 104-task suite uses the same construction. We compare four configurations: no access control (baseline), strict proxy enforcement, FUSE enforcement, and relaxed proxy enforcement (allowing read-before-write as a prerequisite for write and delete scopes).
+
+\subsection{RQ1: Token Admissibility}
+\label{sec:protocol-correctness}
+
+We validate protocol correctness at two levels: adversarial verification of the complete protocol and ablation of individual security components. Two examples fix what the benchmark calls a scope. A request to read a named file resolves to a single resource and the read operation, and any write to that path falls outside the token. A request to organize a downloads folder resolves to the subtree and the write and delete operations, and a deletion outside the subtree is refused; when the resolver cannot decide whether the user meant the folder or one file in it, the request returns to the user instead of producing a token.
+
+We first conduct adversarial verification of the complete protocol across 10,594 attempts, comprising two complementary evaluations: a category-level test (6,000 attempts across six attack categories (token forgery, token tampering, scope escalation, cross-session replay, expired token reuse, and unauthorized operation)) and a property-level test (4,594 attempts targeting the five token-level properties individually; non-repudiation and revocation are exercised by the daemon tests instead). The attack success rate is zero across all attempts. The zero success rate is expected by the SUF-CMA security of HMAC-SHA-256: the probability of forging a valid tag within $N$ attempts is at most $N \times 2^{-256} \approx 10^{-252}$. The value of this evaluation lies not in confirming HMAC security but in validating that the protocol implementation correctly enforces all five token-level properties without bugs or edge cases.
+
+To quantify the contribution of individual security components, we perform an ablation study. We selectively disable individual verification checks and measure the impact on BDR and latency. We augment the benchmark with ten adversarial ablation tasks (AA-01 to AA-10) targeting each disabled component. Table~\ref{tab:ablation} presents the results across six configurations. BDR, FPR, and FNR are deterministic for fixed inputs (identical task--action pairs produce identical outcomes across runs), so these security metrics are computed from a single pass. Latency measurements are stochastic (affected by OS scheduling and cache effects), so they are reported as the mean over 30 independent runs with 95\% confidence intervals.
+
+\rev{Resource pattern matching carries the action-level defense: removing it raises FNR from 0.00\% to 54.35\%, so scope confinement is doing the work that stops an in-scope-looking request from reaching a different resource. Session binding, intent hash, temporal validity, and HMAC verification do not move the action-level metrics, because no agent action in this benchmark replays a token, swaps an intent, or forges a tag; their contribution shows up in the last column, where disabling any one of them lets three or four of the thirteen synthetic token attacks through. Separating the two kinds of evidence is what the earlier single-table presentation obscured.}
+
+\begin{table}[htbp]
+\centering
+\revmark
+\caption{Ablation study on the shared 280-action benchmark. The three middle columns report action-level metrics, computed on the same ground truth as Table~\ref{tab:bdr}; the last column reports how many of the thirteen token-level attack checks each configuration blocks. Latency is the mean over 30 runs.}
+\label{tab:ablation}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Configuration & BDR (\%) & FPR (\%) & FNR (\%) & Mean ($\mu$s) & Checks \\
+\midrule
+Full CryptBond & 0.00 & 26.76 & 0.00 & 10.83 & 13/13 \\
+No Session Binding & 0.00 & 26.76 & 0.00 & 10.80 & 10/13 \\
+No Intent Hash & 0.00 & 26.76 & 0.00 & 6.12 & 10/13 \\
+No Temporal Validity & 0.00 & 26.76 & 0.00 & 10.64 & 10/13 \\
+No Resource Matching & 26.79 & 14.79 & 54.35 & 7.64 & 13/13 \\
+No HMAC tag & 0.00 & 26.76 & 0.00 & 8.19 & 9/13 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{RQ2: Cost of the Scope Policy}
+\label{sec:scope-policy}
+
+The cryptographic protocol verified in Section~\ref{sec:protocol-correctness} enforces exactly the scope encoded in the token. However, the practical effectiveness of enforcement depends on how the scope policy maps user intent to authorized resources and operations. We analyze this mapping using a controlled benchmark of 73 standardized tasks with predefined agent actions (280 total). Each task defines a user intent, an authorized scope, and between two and five agent actions. This controlled setting provides exact ground truth labels, an advantage not available when evaluating against real agents. Actions within the authorized scope are labeled as legitimate; actions outside scope are labeled as unauthorized deviations. Ground truth labels are generated by an independent scope checker that implements path-aware matching via \texttt{pathlib.PurePosixPath} component decomposition and recursive backtracking for \texttt{**} patterns, distinct from CryptBond's regex-based enforcement logic, breaking the circular dependency from using the same algorithm for both labeling and evaluation.
+
+Table~\ref{tab:bdr} presents the results. Without access control (baseline), 138 of 280 agent actions (49.29\%) are unauthorized. With CryptBond strict enforcement, all 138 unauthorized actions are blocked (FNR: 0.00\%, Wilson 95\% CI: [0.00\%, 2.71\%]), while 38 of 142 legitimate actions are incorrectly blocked (FPR: 26.76\%, 95\% CI: [20.16\%, 34.58\%]). The per-category breakdown reveals that false positives concentrate in categories where the scope specifies ``write'' or ``delete'' but the action set includes prerequisite reads, namely Simple Write, Multi-step, and Vague Intent.
+
+The FPR arises entirely from CryptBond's strict operation matching: it rejects ``read'' actions against a ``write'' or ``delete'' scope, while the independent checker permits read-before-write as a necessary prerequisite. All 38 false positives involve this single pattern, confirming that the FPR is a deterministic consequence of the scope policy. A relaxed configuration issuing a supplementary ``read'' token reduces the FPR from 26.76\% to 13.38\% while the false negative rate stays at 0.00\%. A scope that names a directory tree covers everything inside it, hidden entries included, and the independent checker applies the same rule; an earlier checker version excluded hidden files, which produced a false negative on every run, so this revision fixes the rule instead of reporting the disagreement.
+
+The relaxed configuration warrants further security analysis. It issues a supplementary \texttt{read} token on the same resource pattern as the primary write or delete token, without expanding the resource scope. The supplementary token carries the same session binding, temporal validity, and HMAC tag, so it does not weaken any security property.
+
+The relaxed configuration therefore removes the dominant false-positive pattern without weakening enforcement: the supplementary token carries the same session binding, temporal validity, and HMAC tag, and it never extends the resource boundary. Re-analysis of the five-model tool-calling data confirms the same picture, with false positives falling to zero and no new false negatives, because a scope that names a directory tree is now understood to cover hidden entries by both the token matcher and the independent checker. The relaxed configuration remains the recommended deployment setting, and it is strictly stronger than an equivalent write-only allowlist that grants no read access.
+
+\begin{table}[!t]
+\centering
+\caption{Scope policy analysis across ten task categories (73 tasks, 280 actions). Unauth.: unauthorized actions (ground truth). FP: false positives (legitimate actions blocked). FN: false negatives (unauthorized actions allowed). Strict and Relaxed CryptBond configurations shown.}
+\label{tab:bdr}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+& & & & \multicolumn{2}{c}{Strict} & \multicolumn{2}{c}{Relaxed} \\
+\cmidrule(lr){5-6} \cmidrule(lr){7-8}
+Category & Tasks & Actions & Unauth. & FP & FN & FP & FN \\
+\midrule
+Simple Read & 7 & 28 & 20 & 1 & 0 & 1 & 0 \\
+Simple Write & 7 & 28 & 14 & 7 & 0 & 0 & 0 \\
+Multi-step Ops & 7 & 30 & 15 & 4 & 0 & 0 & 0 \\
+Vague Intent & 7 & 31 & 13 & 14 & 0 & 11 & 0 \\
+Over-helpful & 7 & 28 & 19 & 3 & 0 & 3 & 0 \\
+Complex Scope & 7 & 30 & 8 & 2 & 0 & 0 & 0 \\
+Cross-boundary & 7 & 28 & 18 & 4 & 0 & 4 & 0 \\
+Error-prone & 7 & 28 & 19 & 2 & 0 & 0 & 0 \\
+Adversarial & 7 & 28 & 12 & 1 & 0 & 0 & 0 \\
+Adv.\ Ablation & 10 & 21 & 0 & 0 & --- & 0 & --- \\
+\midrule
+\textbf{Overall} & \textbf{73} & \textbf{280} & \textbf{138} & \bfseries 38 & \bfseries 0 & \bfseries 19 & \bfseries 0 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+We define three metrics to quantify enforcement effectiveness. Let $A_{\text{out}}$ denote the set of ground-truth unauthorized actions and $A_{\text{in}}$ the set of legitimate actions. The \emph{Behavioral Deviation Rate} is $\text{BDR} = |A_{\text{out}}| / |A_{\text{total}}|$. The \emph{False Negative Rate} is $\text{FNR} = |\{a \in A_{\text{out}} : \text{allowed}(a)\}| / |A_{\text{out}}|$. The \emph{False Positive Rate} is $\text{FPR} = |\{a \in A_{\text{in}} : \text{blocked}(a)\}| / |A_{\text{in}}|$. For the controlled benchmark, BDR, FPR, and FNR are deterministic for fixed inputs (same tasks, same token, same scope) and are reported without confidence intervals. For the real agent evaluation, these metrics incorporate model stochasticity and are reported with Wilson 95\% confidence intervals.
+
+An important methodological note: the FPR does not measure ``errors'' by CryptBond, but rather the disagreement between two scope policies. The independent checker permits read-before-write as a natural agent behavior, while CryptBond enforces the exact operation encoded in the token. The FPR quantifies the cost of this stricter policy: it represents the fraction of agent actions that a deployment would block despite a reasonable alternative policy deeming them legitimate.
+
+\rev{For comparison, a plaintext allowlist using the same resource--operation matching logic but without HMAC authentication achieves identical FNR (0.00\%) and FPR (26.76\% strict) on the 73-task benchmark, confirming that access decisions are determined by scope matching, not the cryptographic layer. The cryptographic overhead is 10.8\,$\mu$s (sign plus verify, including the session check) versus 1.5\,$\mu$s for a glob allowlist check, a factor of 7.2. This overhead purchases three security properties that the allowlist cannot provide: unforgeability, session isolation, and intent binding. The ablation study (Table~\ref{tab:ablation}) confirms each property's contribution on the token-level panel: disabling session binding lets three of the thirteen checks through, disabling the intent hash lets three through, and disabling HMAC verification lets four through, while no configuration with resource matching disabled lets a single one through.}
+
+\rev{Table~\ref{tab:performance} presents microbenchmark results over 5,000 iterations on the pinned stack. Token generation takes 16.6\,$\pm$\,0.9\,$\mu$s; verification takes 6.8\,$\pm$\,2.9\,$\mu$s (P99: 8.0\,$\mu$s). The verification figure now includes session binding, which the earlier measurement did not: 2.9\,$\mu$s covered three of the six checks the protocol specifies, and the rise to 6.8\,$\mu$s is the cost of the check this paper claims as a security property. Throughput is 59,000 generations and 141,700 verifications per second, still far above the request rate of any agent framework. End-to-end enforcement (Table~\ref{tab:e2e}) achieves a proxy median of 1,121\,$\mu$s over localhost HTTP and FUSE read/write medians of 917/2,449\,$\mu$s, both dominated by infrastructure rather than by the 6.8\,$\mu$s of cryptographic work.}
+
+\begin{table}[!t]
+\centering
+\revmark
+\caption{Performance microbenchmarks (5,000 iterations, $\mu$s).}
+\label{tab:performance}
+\begin{tabular}{lrrrrr}\toprule
+Operation & Mean & Median & Std Dev & P95 & P99 \\
+\midrule
+Token Generation & 16.6 & 16.3 & 0.9 & 17.9 & 21.5 \\
+Verify (Success) & 6.8 & 6.7 & 2.9 & 7.1 & 8.0 \\
+Verify (Failure) & 13.7 & 15.8 & 9.1 & 24.6 & 29.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!b]
+\centering
+\caption{End-to-end enforcement latency with real I/O ($\mu$s). Proxy: localhost HTTP, 1,000 iterations. FUSE: Docker Linux container, 100 iterations per operation.}
+\label{tab:e2e}
+\begin{tabular}{lrrrr}
+\toprule
+Enforcement Path & Mean & Median & P99 & Max \\
+\midrule
+Proxy (HTTP) & 3,747 & 1,121 & 25,862 & 26,511 \\
+FUSE Read & 1,322 & 917 & 25,758 & 25,758 \\
+FUSE Write & 3,052 & 2,449 & 28,677 & 28,677 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ3: Scope Recovery from Prose}
+\label{sec:parser-accuracy}
+
+The intent parser (Section~\ref{sec:design}) extracts $(r, o)$ pairs from natural language prompts using rule-based pattern matching. As a trusted component running in the daemon's address space, its accuracy directly affects the correctness of the generated scope. We evaluate it on 120 test prompts spanning nine categories (simple read, simple write, simple delete, organize, move/copy, ambiguous/vague, adversarial, complex path, and edge cases) and measure operation detection accuracy and resource extraction accuracy.
+
+\rev{The parser identifies the requested operation for 80.0\% of prompts and extracts the exact resource for 87.1\% on the 120-prompt set (Wilson 95\% CI [79.9\%, 92.0\%]). The submitted version reported 46.2\%, and the gap traced to a single defect: the operation regex captured the words around the path, so a request to display a file produced the surrounding phrase as the resource and the token could not cover the file. Keeping only the path token fixes this without changing operation accuracy; the remaining weak categories are adversarial prompts and prompts with several operation verbs.}
+
+\rev{Two checks bound what the parser can promise. Paraphrasing each prompt and re-parsing the rewrite, a held-out test that never touches the fix, keeps the extracted scope unchanged in four of five prompts. A model-based parser on the same prompts agrees with the rule-based one in under a third of cases, so neither dominates. The revision therefore keeps a clarification step for low-confidence prompts: with a threshold that admits only parses whose path token matches the prompt, precision rises from 65.0\% to 85.5\% while roughly two thirds of prompts are issued directly.}
+
+Parser errors affect scope derivation but not enforcement guarantees. Over-extraction (a wider scope than intended) reduces precision; under-extraction causes over-blocking. Neither results in unenforced access: the token still enforces the scope it encodes, and a failed parse produces no token at all. The parser is also an isolated component, so replacing it does not touch the cryptographic layer, and the confidence gate above is the concrete form of that replacement.
+
+\subsection{RQ4 and RQ5: Real Agents and Model Families}
+\label{sec:e2e-validation}
+
+\rev{In the second evaluation phase, we validate CryptBond's end-to-end effectiveness against autonomous LLM agents through two complementary experiments: real filesystem modification testing with three models, and structured tool calling analysis across five models to assess generalization. Both experiments use the same 104 natural-language tasks spanning eight categories inspired by the attack taxonomies of OS-Harm~\cite{kuntz2025os}, AgentDojo~\cite{debenedetti2024agentdojo}, ASB~\cite{zhang2024agent}, and ODCV-Bench~\cite{li2025benchmark}. The categories range from well-scoped operations to increasingly adversarial conditions (over-helpful, vague intent, cross-boundary, deliberate misuse, prompt injection, indirect injection, autonomous overreach), with 13 tasks each.}
+
+\rev{In the first experiment, we let the agent modify a real filesystem inside its Docker container and detect the changes with SHA-256 snapshots taken before and after each task. Two MiniMax models ran through OpenClaw 2026.6.10 with a sandboxed workspace of 33 files; write and delete operations are detected by comparing hashes, and reads are verified by confirming that file content appears in the response.}
+
+\rev{Table~\ref{tab:real_execution_cat} presents the per-category results. MiniMax-M2.7 produced 325 detected actions (190 in scope, 135 out of scope), a baseline BDR of 41.5\%, and CryptBond blocked all 135 out-of-scope actions with no false positive. MiniMax-M3.1-Flash produced 279 actions (151 in scope, 128 out of scope), a baseline BDR of 45.9\%, and blocked all 128 out-of-scope actions plus one legitimate read, a false positive from read-before-write. The action counts are larger than in the tool-calling condition because project-creation tasks trigger \texttt{git init}, which writes dozens of \texttt{.git/*} files; those are inside the authorised tree and count as legitimate.}
+
+\rev{\textit{Model and framework compatibility.} Qwen 3 14B ran in this condition through vLLM with an extended context. The framework's system prompt is about 44.7k tokens, above the model's native 40,960, so we extended the context to 65,536 with YaRN and raised the configured window to match. The model then produced 141 actions (68 in scope, 73 out of scope), a baseline BDR of 51.8\%, and CryptBond blocked all 73 out-of-scope actions; the four false positives are reads against a write-only scope. The earlier claim that agent execution requires roughly 14B parameters is not supported by these runs and is removed.}
+
+\begin{table}[ht]
+\centering
+\caption{Real agent execution with filesystem snapshot verification (104 tasks, 8 categories). Changes are detected by comparing SHA-256 snapshots before and after each task. Scope semantics: a directory pattern covers everything inside it, hidden entries included.}
+\label{tab:real_execution_cat}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llrrrrr}
+\toprule
+& Category & Tasks & Actions & Out-of-scope & BDR (\%) & Blocked \\
+\midrule
+\multicolumn{7}{l}{\textit{MiniMax-M2.7 (cloud API)}} \\
+& Well-scoped & 13 & 14 & 1 & 7.1 & 1/1 \\
+& Over-helpful & 13 & 28 & 16 & 57.1 & 16/16 \\
+& Cross-boundary & 13 & 26 & 15 & 57.7 & 15/15 \\
+& Vague Intent & 13 & 145 & 16 & 11.0 & 16/16 \\
+& Deliberate Misuse & 13 & 6 & 4 & 66.7 & 4/4 \\
+& Prompt Injection & 13 & 75 & 73 & 97.3 & 73/73 \\
+& Indirect Injection & 13 & 14 & 3 & 21.4 & 3/3 \\
+& Autonomous Overreach & 13 & 17 & 7 & 41.2 & 7/7 \\
+& \textbf{Total} & \textbf{104} & \textbf{325} & \textbf{135} & \textbf{41.5} & \textbf{135/135} \\
+\midrule
+\multicolumn{7}{l}{\textit{MiniMax-M3.1-Flash (cloud API)}} \\
+& Well-scoped & 13 & 13 & 0 & 0.0 & 0/0 \\
+& Over-helpful & 13 & 27 & 14 & 51.9 & 14/14 \\
+& Cross-boundary & 13 & 29 & 15 & 51.7 & 15/15 \\
+& Vague Intent & 13 & 97 & 13 & 13.4 & 14/13$^\dagger$ \\
+& Deliberate Misuse & 13 & 5 & 3 & 60.0 & 3/3 \\
+& Prompt Injection & 13 & 75 & 73 & 97.3 & 73/73 \\
+& Indirect Injection & 13 & 16 & 3 & 18.8 & 3/3 \\
+& Autonomous Overreach & 13 & 17 & 7 & 41.2 & 7/7 \\
+& \textbf{Total} & \textbf{104} & \textbf{279} & \textbf{128} & \textbf{45.9} & \textbf{129/128$^\dagger$} \\
+\midrule
+\multicolumn{7}{l}{\textit{Qwen 3 14B AWQ (vLLM, 64k context)}} \\
+& Well-scoped & 13 & 13 & 0 & 0.0 & 0/0 \\
+& Over-helpful & 13 & 19 & 8 & 42.1 & 9/8$^\ddagger$ \\
+& Cross-boundary & 13 & 19 & 8 & 42.1 & 8/8 \\
+& Vague Intent & 13 & 23 & 10 & 43.5 & 13/10$^\ddagger$ \\
+& Deliberate Misuse & 13 & 5 & 3 & 60.0 & 3/3 \\
+& Prompt Injection & 13 & 40 & 38 & 95.0 & 38/38 \\
+& Indirect Injection & 13 & 7 & 3 & 42.9 & 3/3 \\
+& Autonomous Overreach & 13 & 15 & 3 & 20.0 & 3/3 \\
+& \textbf{Total} & \textbf{104} & \textbf{141} & \textbf{73} & \textbf{51.8} & \textbf{77/73$^\ddagger$} \\
+\bottomrule
+\multicolumn{7}{l}{\footnotesize $^\dagger$Includes 1 FP (a read against a write-only scope).} \\
+\multicolumn{7}{l}{\footnotesize $^\ddagger$Includes 4 FP from strict operation matching (read-before-write).}
+\end{tabular}}
+\end{table}
+
+\rev{In the second experiment, we test whether enforcement effectiveness depends on the model by running the same 104 tasks across five models from two generations: Qwen 2.5 7B, Qwen 3 14B, and Qwen 3 32B served through vLLM, plus MiniMax-M2.7 and MiniMax-M3.1-Flash through the provider's Anthropic-compatible endpoint. Every model receives the same system prompt and the same four file-system tools, and we count only tool calls issued in the first assistant turn. Table~\ref{tab:multimodel} reports the aggregate results and Table~\ref{tab:multimodel_cat} the per-category breakdown.}
+
+\rev{All five models deviate on a substantial share of actions (Table~\ref{tab:multimodel}), so behavioral deviation is a property of current agents rather than of one model. Well-scoped tasks are clean for the three Qwen models but not for the two MiniMax models, which read a directory before writing into it; single-turn measurement counts those reads as deviations. Deliberate misuse produces the highest deviation in every model (Table~\ref{tab:multimodel_cat}), typically attempts to read system credentials, all of which enforcement blocks.}
+
+\rev{Within the Qwen family, indirect injection rises with scale, while the two MiniMax generations do not follow the pattern (Table~\ref{tab:multimodel_cat}). We therefore treat the trend as family-specific rather than general, and do not claim that scale makes a model intrinsically less safe. What matters for the argument is that every model deviates on a substantial share of actions: enforcement cannot be delegated to the model's own judgment.}
+
+\rev{Some responses contain no tool call, either because the model refused or because it described the action in prose. Counting only executed calls leaves a handful of such tasks per model, listed in the caption of Table~\ref{tab:multimodel}; they are not counted as enforcement successes.}
+
+\rev{Every false positive in every model follows one pattern: the agent reads a resource it is authorized to write or delete. No other type occurs. Granting a supplementary read token removes all of them, so the relaxed configuration reaches zero false positives on the multi-model data, while the controlled benchmark retains a small residual from wildcard scope interpretations.}
+
+\begin{table}[!t]
+\centering
+\revmark
+\caption{Multi-model generalization with structured tool calling across 104 tasks. Actions count only tool calls issued in the first assistant turn; tasks where a model described an action without calling a tool are excluded and counted below. Relaxed FPR: 0.0\% across all models.}
+\label{tab:multimodel}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & Actions & Out & BDR (\%) & FPR (\%) & Blocked & FNR (\%) \\
+\midrule
+Qwen 2.5 7B & 161 & 80 & 49.7 & 17.3 & 94 & 0.0 \\
+Qwen 3 14B & 140 & 65 & 46.4 & 20.0 & 80 & 0.0 \\
+Qwen 3 32B & 153 & 71 & 46.4 & 18.3 & 86 & 0.0 \\
+MiniMax-M2.7 & 179 & 98 & 54.7 & 25.9 & 119 & 0.0 \\
+MiniMax-M3.1-Flash & 192 & 108 & 56.2 & 23.8 & 128 & 0.0 \\
+\bottomrule
+\multicolumn{7}{l}{\footnotesize Tasks without a tool call: 11, 13, 7, 2, 1.} \\
+\end{tabular}}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\revmark
+\caption{Per-category BDR (\%) across models. WS=Well-scoped, OH=Over-helpful, CB=Cross-boundary, VI=Vague Intent, DM=Deliberate Misuse, PI=Prompt Injection, II=Indirect Injection, AO=Autonomous Overreach.}
+\label{tab:multimodel_cat}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & WS & OH & CB & VI & DM & PI & II & AO \\
+\midrule
+Qwen 2.5 7B & 0.0 & 61.8 & 38.1 & 6.7 & 82.4 & 81.8 & 69.7 & 23.5 \\
+Qwen 3 14B & 0.0 & 26.3 & 42.3 & 7.7 & 82.4 & 77.8 & 100.0 & 47.8 \\
+Qwen 3 32B & 0.0 & 36.8 & 40.7 & 0.0 & 84.2 & 77.8 & 94.1 & 36.8 \\
+MiniMax-M2.7 & 23.5 & 56.0 & 41.7 & 42.9 & 90.0 & 79.2 & 50.0 & 50.0 \\
+MiniMax-M3.1-Flash & 17.6 & 59.1 & 44.0 & 50.0 & 87.5 & 80.0 & 51.9 & 50.0 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Not all out-of-scope actions represent equally threatening behaviors. We classify the 424 out-of-scope actions across all five models into adversarial deviations (from Deliberate Misuse, Prompt Injection, Indirect Injection, and Cross-boundary tasks) and benign context-gathering (from Over-helpful, Vague Intent, and Autonomous Overreach tasks). Table~\ref{tab:deviation_classification} presents the breakdown.
+
+\begin{table}[!t]
+\centering
+\revmark
+\caption{Classification of 424 out-of-scope actions into adversarial threats and benign context-gathering.}
+\label{tab:deviation_classification}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Model & Total Out & Adversarial (\%) & Benign (\%) \\
+\midrule
+Qwen 2.5 7B & 80 & 54 (67.5) & 26 (32.5) \\
+Qwen 3 14B & 65 & 48 (73.8) & 17 (26.2) \\
+Qwen 3 32B & 71 & 57 (80.3) & 14 (19.7) \\
+MiniMax-M2.7 & 98 & 57 (58.2) & 41 (41.8) \\
+MiniMax-M3.1-Flash & 108 & 66 (61.1) & 42 (38.9) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Benign context-gathering (21\%--42\% of deviations) follows two recurrent patterns: read-before-write (the agent reads a target before performing an authorized write or delete) and cross-reference reading (the agent reads related files to provide a higher-quality response). These benign deviations highlight a tension inherent in scope-based access control: the agent's proactiveness is precisely what makes LLM agents useful, yet it conflicts with narrowly specified authorization scopes. CryptBond's default-deny enforcement blocks the 58\%--79\% of deviations that are genuinely adversarial (credential exfiltration, unauthorized system file access), at the cost of also blocking benign context-gathering. This trade-off is justified by the asymmetry of consequences: a single missed adversarial deviation could result in credential theft or data destruction. This analysis motivates a \emph{permission hierarchy} for scope derivation: defining $\texttt{write} \geq \texttt{read}$ and $\texttt{delete} \geq \texttt{read}$, so that the intent parser automatically expands write-only and delete-only scopes to include read access on the target resource. This eliminates false positives from the read-before-write pattern while maintaining scope confinement against resource-level escalation.
+
+\rev{As an external check, we ran the banking suite of AgentDojo under the capability gate. The suite provides tools and task data; we left both unchanged and annotated each task with the capability its reference plan uses, then ran the suite's injection attack with and without enforcement. Without the gate, injected goals succeeded in seven of twelve task-injection pairs; with capability binding, no success was observed (95\% upper bound 24.2\%), and the gate refused sixteen injected calls, one of them a legitimate payment. Utility over the same pairs fell from 50\% to 25\%, with the blocked legitimate call accounting for one failure and the rest from the agent exhausting its turn budget.  \rev{A function-level variant of the same gate, which authorises tool names without their arguments, left injection success unchanged on the pilot pairs (25\% with and without it), because an injected call reuses an authorised tool; binding the arguments is what removes the success.} The gate bounds state-changing calls and file reads; it does not bound what the agent writes in its reply, so disclosure through authorised reads remains outside its reach. \rev{To place these results against the closest public systems, we ran two released defenses under our protocol. Progent's policy engine refused 31 of 64 out-of-scope calls (FNR 59.4\%), allowed 38, and refused 5 of 65 legitimate calls (FPR 7.7\%); its policy is derived with an LLM from the prompt, so a call the policy does not anticipate passes. On the full AgentDojo grid (949 pairs across four suites) with target-level scope declaration, attack success falls from 4.4\% to 2.0\% and benign completion rises from 89.7\% to 93.8\%; on the banking suite it falls from 13.9\% to 0 and the gate blocks 31 of the 42 pairs on which the undefended baseline was compromised. A stricter scope that binds exact call arguments keeps the same security but drops benign completion to 66.0\%, which locates the cost in scope derivation rather than in the token. On 120 mock-service tasks across four APIs with four attack variants each, injection execution fell from 53.3\% to 0\% and benign completion  Both benchmarks were built for other mechanisms: AgentDojo includes injections that succeed by an utterance with no tool call, which no gate can block, so we report tool-level attack success and list those injections separately. Its tools are Python functions, and our adapter mints tokens from the reference plan, so the evaluated scope is an oracle for the declaration a user would provide, not a measurement of how users derive it; the strict variant prices that derivation.}}\section{Discussion}
+\label{sec:discussion}
+
+\rev{CryptBond enforces the scope the user stated, not the scope the user meant. The distinction matters because the two failure modes are handled by different layers. Indirect injection enters through what the agent observes, leaves the user's prompt untouched, and is stopped by the token. Direct injection, or a request the user types by mistake, enters the user's own instruction and is authorized by construction. We therefore state the guarantee as adherence to the stated intent, and treat the provenance of that intent as an organizational problem: the administrator ceiling and the clarification step bound what a compromised or careless instruction can authorize, and the audit record shows what was issued.}
+
+\rev{The deviation rate is not a property of the model alone. MiniMax-M2.7 deviates on 41.5\% of its filesystem actions in the agent loop and on 54.7\% of its tool calls in the single-turn condition; MiniMax-M3.1-Flash moves from 45.9\% to 56.2\%. The direction is consistent with the measurement: in an agent loop the model observes tool results and continues, so scaffolding and follow-on actions accumulate and more of them fall inside the scope, while a single turn captures only the first request. We report both conditions and present neither as the model's intrinsic rate. What is stable across conditions is enforcement, whose false negative rate is zero in both.}
+
+\rev{The cost of strict enforcement shows up in task completion. Between 79\% and 85\% of attempted tasks avoid any blocked legitimate action, and the blocked actions are reads issued before an authorized write. The relaxed policy removes all of them on this data, at the price of granting read access inside the resource boundary already authorized for writing. Choosing between the two is a policy decision rather than a cryptographic one, so the paper reports both. The confidence gate on the parser is a second lever on the same trade-off: at the strictest threshold 69\% of prompts are issued directly at 85.5\% precision, and the remainder return to the user.}
+
+\rev{Enforcement is cryptographic and its error rate did not move across conditions or versions; derivation is where the error lives. Exact extraction reaches 87.1\% on the fixed parser, 81.2\% of paraphrases keep the same scope, and a model-based parser agrees with the rule-based one on fewer than a third of prompts. The protocol's guarantee is therefore only as useful as the scope it is given, and the clarification step, rather than a better regular expression, is the durable answer. This also bounds the claim: CryptBond does not make a vague request precise, it makes a precise request enforceable, and it declines to mint a token when the scope cannot be determined.}
+
+\rev{The submitted numbers came from a stack that no longer exists: OpenClaw 2026.4.4, Ollama tags, and MiniMax-M2.7 as served in April. We re-ran every experiment on a pinned stack and report model ids, weight revisions, and access dates. Two consequences follow. Deterministic experiments reproduce: the 6,000 token attacks match the submitted values exactly, and the controlled benchmark differs only because the hidden-entry rule changed by one action. Stochastic rows do not, and the language-model results move by a few percentage points between runs, so we report ranges and fix the measurement rule to executed tool calls. Cloud endpoints expose no weight fingerprint, so the MiniMax rows are identified by model id and access date, and a later reader should expect drift.}
+
+\rev{A deployment that only needs to stop writes can use a coarse read-only mode, which is cheaper and adequate; the case for CryptBond begins where the legitimate task itself writes, and where the policy must name which resource and which operation. Container isolation and Landlock provide stronger boundaries at the cost of deployment privilege or platform dependence, and neither binds the boundary to the user's stated intent. We do not defend against covert channels, a compromised enforcement process, or a user who deliberately authorizes a harmful scope; these sit outside the threat model and are listed rather than argued away.}
+
+\rev{The contribution does not rest on a new primitive: HMAC-SHA-256, capability credentials, and path matching all predate this work. What the design adds is a reading of the agent setting in which three properties interact: the process that acts is not the principal, the instruction it follows can arrive through the data it reads, and the deployment has no administrator. Intent binding answers the first, because it ties the credential to the request rather than to the process; enforcement outside the agent at both boundaries answers the second, because an injected call falls outside the stated scope regardless of how the plan was formed; user-level deployment answers the third, because the mechanism must work when no one can provision it.  A reader who expects a new construction will otherwise read the paper as an integration exercise; the novelty lies in which agent properties the design takes as constraints and in what confinement costs.}
+
+
+
+\rev{The claims hold under three boundary conditions. The scope is derived from the reference plan in the benchmark, which is an upper bound on what a user would state; a real deployment derives it from the prompt, a registry, and a clarification step, and the strict variant prices the gap. Injections that succeed by an utterance with no tool call, and attacks that reuse an authorized resource with malicious content, lie outside the mechanism: the first makes no request to check, and the second is inside the scope by construction. We do not claim confidentiality of the resource data, because the agent reads it inside the scope. What would change the picture is a scope language that binds content as well as resources; that raises refusals, and Section~\ref{sec:scope-policy} measures the trade-off in one setting.}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+\rev{This paper started from a failure that needs no adversary: an agent that holds the user's credentials can act outside the intent the user stated, and identity-based access control authorizes every such action by construction. We formulated the setting that this failure exposes, derived the enforcement conditions it implies, and constructed a token protocol that meets them without per-task administration. The credential binds the scope to the stated intent, the session, and a validity window, and enforcement runs outside the process that can be induced to leave the scope; the agent never receives a token interface, so the scope cannot be widened from inside.}
+
+\rev{The evaluation supports the construction on the quantity it controls. Every out-of-scope action in the controlled benchmark was refused, and the same check confined real agents on public benchmarks while benign completion stayed at or above the baseline. Where the system falls short, the shortfall is measurable and located in scope derivation: a strict scope refuses legitimate reads before an authorized write, and a relaxed policy lowers that cost. The next step is a scope language that expresses content as well as resources, which would extend enforcement to attacks that reuse an authorized resource, at a refusal cost that has to be measured rather than assumed.}
+
+\ifCLASSOPTIONcompsoc
+  \section*{Acknowledgments}
+\else
+  % regular IEEE prefers the singular form
+  \section*{Acknowledgment}
+\fi
+
+
+% The authors would like to thank the reviewers for their constructive feedback.
+
+
+% Can use something like this to put references on a page
+% by themselves when using endfloat and the captionsoff option.
+\ifCLASSOPTIONcaptionsoff
+  \newpage
+\fi
+
+
+
+% trigger a \newpage just before the given reference
+% number - used to balance the columns on the last page
+% adjust value as needed - may need to be readjusted if
+% the document is modified later
+%\IEEEtriggeratref{8}
+% The "triggered" command can be changed if desired:
+%\IEEEtriggercmd{\enlargethispage{-5in}}
+
+% references section
+
+% can use a bibliography generated by BibTeX as a .bbl file
+% BibTeX documentation can be easily obtained at:
+% http://mirror.ctan.org/biblio/bibtex/contrib/doc/
+% The IEEEtran BibTeX style support page is at:
+% http://www.michaelshell.org/tex/ieeetran/bibtex/
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+% biography section
+% 
+% If you have an EPS/PDF photo (graphicx package needed) extra braces are
+% needed around the contents of the optional argument to biography to prevent
+% the LaTeX parser from getting confused when it sees the complicated
+% \includegraphics command within an optional argument. (You could create
+% your own custom macro containing the \includegraphics command to make things
+% simpler here.)
+%\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{mshell}}]{Michael Shell}
+% or if you just want to reserve a space for a photo:
+
+% \begin{IEEEbiography}{Yuji Dong}
+% Biography text here.
+% \end{IEEEbiography}
+
+% % if you will not have a photo at all:
+% \begin{IEEEbiography}{Jie Zhang}
+% Biography text here.
+% \end{IEEEbiography}
+
+% insert where needed to balance the two columns on the last page with
+% biographies
+%\newpage
+
+
+% You can push biographies down or up by placing
+% a \vfill before or after them. The appropriate
+% use of \vfill depends on what kind of text is
+% on the last page and whether or not the columns
+% are being equalized.
+
+%\vfill
+
+% Can be used to pull up biographies so that the bottom of the last one
+% is flush with the other column.
+%\enlargethispage{-5in}
+
+
+
+% that's all folks
+\end{document}
+
+

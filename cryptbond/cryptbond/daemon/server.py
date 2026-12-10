@@ -13,7 +13,7 @@ import threading
 from typing import Optional
 
 from cryptbond.core import Intent, IntentBoundCrypto, Token
-from cryptbond.daemon.protocol import DaemonRequest, DaemonResponse, _recv_exact, _send_message, _recv_message
+from cryptbond.daemon.protocol import DaemonRequest, DaemonResponse, _recv_exact, _send_message, _recv_message, verify_confirmation_proof
 
 logger = logging.getLogger(__name__)
 
@@ -21,6 +21,26 @@ logger = logging.getLogger(__name__)
 def _revocation_key(token: Token) -> str:
     """Stable identifier for revocation: session plus tag."""
     return f"{token.session_id}:{token.signature}"
+
+
+def load_ceiling_policy(path: str):
+    """Load and validate a JSON list of resource/operation ceiling rules."""
+    with open(path, "r", encoding="utf-8") as policy_file:
+        policy = json.load(policy_file)
+    if not isinstance(policy, list):
+        raise ValueError("Ceiling policy must be a JSON list")
+    rules = []
+    for rule in policy:
+        if isinstance(rule, dict):
+            resource, operation = rule.get("resource"), rule.get("operation")
+        elif isinstance(rule, (list, tuple)) and len(rule) == 2:
+            resource, operation = rule
+        else:
+            raise ValueError("Each ceiling rule needs resource and operation")
+        if not resource or not operation:
+            raise ValueError("Ceiling resource and operation must be nonempty")
+        rules.append((str(resource), str(operation)))
+    return rules
 
 
 class CryptBondDaemon:
@@ -37,7 +57,9 @@ class CryptBondDaemon:
     """
 
     def __init__(self, master_key: bytes, socket_path: Optional[str] = None,
-                 host: str = "127.0.0.1", port: int = 0):
+                 host: str = "127.0.0.1", port: int = 0,
+                 require_ceiling: bool = False,
+                 confirmation_key: Optional[bytes] = None):
         """
         Initialize the CryptBond daemon server.
 
@@ -48,7 +70,18 @@ class CryptBondDaemon:
             host: Host address for TCP listener (used on Windows or as fallback).
             port: Port for TCP listener. Use 0 to auto-assign.
         """
-        self.crypto = IntentBoundCrypto(master_key)
+        self.crypto = IntentBoundCrypto(master_key, require_ceiling=require_ceiling)
+        confirmation_key = confirmation_key or secrets.token_bytes(32)
+        if len(confirmation_key) < 32:
+            raise ValueError("Confirmation key must be at least 32 bytes")
+        if hmac.compare_digest(confirmation_key, master_key):
+            raise ValueError("Confirmation key must be independent of the master key")
+        self._confirmation_key = confirmation_key
+        self._confirmation_challenges = {}
+        self._confirmation_lock = threading.Lock()
+        self._session_handles = {}
+        self._session_ids_by_handle = {}
+        self._session_lock = threading.Lock()
         self._revoked = set()
         self._revoked_lock = threading.Lock()
         self.socket_path = socket_path
@@ -73,6 +106,62 @@ class CryptBondDaemon:
         """
         return self._shared_secret
 
+    def get_confirmation_key(self) -> bytes:
+        """Provision the trusted confirmation authority through a separate channel."""
+        return self._confirmation_key
+
+    def _new_confirmation_challenge(self, intent: Intent) -> dict:
+        now = time.time()
+        challenge = {
+            "nonce": secrets.token_hex(32),
+            "intent_hash": intent.hash(),
+            "session_id": intent.session_id,
+            "issued_at": now,
+            "expires_at": now + 300,
+        }
+        with self._confirmation_lock:
+            self._confirmation_challenges = {
+                nonce: record for nonce, record in self._confirmation_challenges.items()
+                if record["challenge"]["expires_at"] >= now
+            }
+            self._confirmation_challenges[challenge["nonce"]] = {
+                "challenge": challenge, "used": False,
+            }
+        return challenge
+
+    def _consume_confirmation(self, intent: Intent, proof: Optional[dict]) -> bool:
+        if not proof:
+            return False
+        nonce = proof.get("nonce")
+        with self._confirmation_lock:
+            record = self._confirmation_challenges.get(nonce)
+            if not record or record["used"]:
+                return False
+            challenge = record["challenge"]
+            if challenge["expires_at"] < time.time():
+                return False
+            if challenge["intent_hash"] != intent.hash() or challenge["session_id"] != intent.session_id:
+                return False
+            if not verify_confirmation_proof(self._confirmation_key, intent, proof):
+                return False
+            record["used"] = True
+            return True
+
+    def _session_handle_for(self, session_id: str) -> str:
+        with self._session_lock:
+            handle = self._session_handles.get(session_id)
+            if handle is None:
+                handle = secrets.token_hex(32)
+                self._session_handles[session_id] = handle
+                self._session_ids_by_handle[handle] = session_id
+            return handle
+
+    def _session_id_for_handle(self, handle: Optional[str]) -> Optional[str]:
+        if not handle:
+            return None
+        with self._session_lock:
+            return self._session_ids_by_handle.get(handle)
+
     def _validate_request(self, request: DaemonRequest) -> Optional[str]:
         """Validate request fields. Returns error message if invalid, None if valid."""
         from cryptbond.daemon.protocol import (
@@ -87,7 +176,9 @@ class CryptBondDaemon:
             return f"Operation too long (max {MAX_OPERATION_LEN})"
         if request.session_id and len(request.session_id) > MAX_SESSION_ID_LEN:
             return f"Session ID too long (max {MAX_SESSION_ID_LEN})"
-        if request.op not in ("sign", "verify", "revoke", "health"):
+        if request.session_handle and len(request.session_handle) > 128:
+            return "Session handle too long (max 128)"
+        if request.op not in ("sign", "verify", "revoke", "health", "challenge", "session-handle"):
             return f"Invalid operation: {request.op}"
         if request.ttl < MIN_TTL or request.ttl > MAX_TTL:
             return f"TTL out of range ({MIN_TTL}-{MAX_TTL})"
@@ -95,6 +186,8 @@ class CryptBondDaemon:
             return f"Intent payload too large (max {MAX_DICT_FIELD_SIZE} chars)"
         if request.token and len(_json.dumps(request.token, default=str)) > MAX_DICT_FIELD_SIZE:
             return f"Token payload too large (max {MAX_DICT_FIELD_SIZE} chars)"
+        if request.confirmation and len(_json.dumps(request.confirmation, default=str)) > MAX_DICT_FIELD_SIZE:
+            return f"Confirmation payload too large (max {MAX_DICT_FIELD_SIZE} chars)"
         return None
 
     def _check_rate_limit(self, client_id: str) -> bool:
@@ -128,8 +221,12 @@ class CryptBondDaemon:
             if validation_error:
                 return DaemonResponse(success=False, error=validation_error)
 
-            # HMAC authentication
-            if request.request_hmac:
+            # Signing and revocation change authorization state and always require
+            # authentication. Verification and health checks may remain available
+            # to agents that only need to present a token for a decision.
+            if request.op in ("sign", "revoke", "challenge", "session-handle"):
+                if not request.request_hmac:
+                    return DaemonResponse(success=False, error="Authentication required")
                 from cryptbond.daemon.protocol import verify_request_hmac, build_hmac_payload
                 payload = build_hmac_payload(request)
                 if not verify_request_hmac(payload, request.request_hmac, self._shared_secret):
@@ -137,16 +234,49 @@ class CryptBondDaemon:
 
             if request.op == "sign":
                 intent = Intent.from_dict(request.intent)
+                if intent.constraints.get("proposal_origin") == "agent" and not self._consume_confirmation(
+                    intent, request.confirmation
+                ):
+                    return DaemonResponse(success=False, error="Confirmation required")
                 token = self.crypto.sign(intent, request.ttl)
-                return DaemonResponse(success=True, token=token.to_dict())
+                return DaemonResponse(
+                    success=True, token=token.to_dict(),
+                    session_handle=self._session_handle_for(token.session_id),
+                )
+
+            elif request.op == "challenge":
+                intent = Intent.from_dict(request.intent)
+                if intent.constraints.get("proposal_origin") != "agent":
+                    return DaemonResponse(success=False, error="Challenge is only for agent proposals")
+                return DaemonResponse(
+                    success=True,
+                    confirmation_challenge=self._new_confirmation_challenge(intent),
+                )
+
+            elif request.op == "session-handle":
+                if not request.session_id:
+                    return DaemonResponse(success=False, error="session_id required")
+                return DaemonResponse(
+                    success=True,
+                    session_handle=self._session_handle_for(request.session_id),
+                )
 
             elif request.op == "verify":
                 token = Token.from_dict(request.token)
-                if not request.session_id:
-                    return DaemonResponse(success=False, error="session_id required for verification")
+                if token.session_hmac:
+                    session_id = self._session_id_for_handle(request.session_handle)
+                    if session_id is None:
+                        return DaemonResponse(
+                            success=True, allowed=False,
+                            reason="Valid session handle required",
+                        )
+                else:
+                    session_id = request.session_id
+                    if not session_id:
+                        return DaemonResponse(success=False, error="session_id required for legacy verification")
                 allowed, reason = self.crypto.verify_token_only(
                     token, request.resource, request.operation,
-                    session_id=request.session_id
+                    session_id=session_id
                 )
                 if allowed and _revocation_key(token) in self._revoked:
                     allowed, reason = False, "Token revoked"
@@ -262,8 +392,17 @@ if __name__ == "__main__":
 
     socket_path = sys.argv[1] if len(sys.argv) > 1 else None
 
+    require_ceiling = os.environ.get("CRYPTBOND_REQUIRE_CEILING", "0") == "1"
+    policy_path = os.environ.get("CRYPTBOND_CEILING_FILE")
+    if require_ceiling and not policy_path:
+        logger.error("Production mode requires CRYPTBOND_CEILING_FILE")
+        sys.exit(1)
+
     daemon = CryptBondDaemon(
         master_key=key,
         socket_path=socket_path,
+        require_ceiling=require_ceiling,
     )
+    if policy_path:
+        daemon.crypto.set_ceiling(load_ceiling_policy(policy_path))
     daemon.serve()

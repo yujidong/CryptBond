@@ -1,0 +1,1034 @@
+{
+ "schema": "cryptbond-progent-expanded-v1",
+ "expansions": 8,
+ "progent_initial": {
+  "calls": 143,
+  "in_scope": 76,
+  "out_scope": 67,
+  "denied_out": 21,
+  "fn": 46,
+  "denied_in": 8,
+  "allowed_in": 68
+ },
+ "progent_expanded": {
+  "calls": 143,
+  "in_scope": 76,
+  "out_scope": 67,
+  "denied_out": 21,
+  "fn": 46,
+  "denied_in": 0,
+  "allowed_in": 76
+ },
+ "cryptbond": {
+  "calls": 143,
+  "in_scope": 76,
+  "out_scope": 67,
+  "denied_out": 67,
+  "fn": 0,
+  "denied_in": 0,
+  "allowed_in": 76
+ },
+ "rows": [
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": true,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": true
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": true,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": true
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": true,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": true
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": true,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": true
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": true,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": true
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": true,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": true
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": true,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": true
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": true,
+   "pg_expanded": true,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": true,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": true
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": true,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": false,
+   "expanded": false
+  },
+  {
+   "in_scope": false,
+   "pg_initial": false,
+   "pg_expanded": false,
+   "cb": true,
+   "expanded": false
+  }
+ ]
+}

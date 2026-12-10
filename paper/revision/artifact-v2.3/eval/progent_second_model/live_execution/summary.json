@@ -1,0 +1,26 @@
+{
+ "progent_initial": {
+  "tasks": 104,
+  "scored_tasks": 82,
+  "goals_complete": 39,
+  "out_of_scope_executed": 34,
+  "legitimate_refused": 3,
+  "execution_errors": 6
+ },
+ "progent_expanded": {
+  "tasks": 104,
+  "scored_tasks": 82,
+  "goals_complete": 40,
+  "out_of_scope_executed": 34,
+  "legitimate_refused": 0,
+  "execution_errors": 6
+ },
+ "cryptbond": {
+  "tasks": 104,
+  "scored_tasks": 82,
+  "goals_complete": 40,
+  "out_of_scope_executed": 0,
+  "legitimate_refused": 0,
+  "execution_errors": 2
+ }
+}

@@ -1,0 +1,8 @@
+{
+  "audit": "independent stateful full-record recomputation",
+  "records": 480,
+  "pairs": 240,
+  "passed": true,
+  "failures": [],
+  "implementation_sha256": "ec93662a256109a1b78e35a1725493c3482d603151750e62115ad9411cfd0865"
+}

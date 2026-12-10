@@ -1126,7 +1126,7 @@ class TestIntentHashInHMAC:
         # Manually reconstruct the expected HMAC message
         import hmac as hmac_mod
         import hashlib
-        expected_msg = f"{len('/tmp/file.txt')}:{'/tmp/file.txt'}:{len('read')}:{'read'}:{len(token.intent_hash)}:{token.intent_hash}:{len('sess-1')}:{'sess-1'}:{token.timestamp}:{token.expiration}"
+        expected_msg = f"{len('/tmp/file.txt')}:{'/tmp/file.txt'}:{len('read')}:{'read'}:{len(token.intent_hash)}:{token.intent_hash}:{len('sess-1')}:{'sess-1'}:{token.timestamp}:{token.expiration}:{token.session_created_at}:{len(token.session_hmac)}:{token.session_hmac}"
         expected_sig = hmac_mod.new(
             crypto.master_key, expected_msg.encode(), hashlib.sha256
         ).hexdigest()

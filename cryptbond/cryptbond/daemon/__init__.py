@@ -7,6 +7,6 @@ accessing the key.
 
 from cryptbond.daemon.server import CryptBondDaemon
 from cryptbond.daemon.client import CryptBondDaemonClient
-from cryptbond.daemon.protocol import DaemonRequest, DaemonResponse
+from cryptbond.daemon.protocol import ConfirmationAuthority, DaemonRequest, DaemonResponse
 
-__all__ = ['CryptBondDaemon', 'CryptBondDaemonClient', 'DaemonRequest', 'DaemonResponse']
+__all__ = ['CryptBondDaemon', 'CryptBondDaemonClient', 'ConfirmationAuthority', 'DaemonRequest', 'DaemonResponse']

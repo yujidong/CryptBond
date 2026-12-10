@@ -60,6 +60,18 @@ class ScopeCeilingError(CryptBondError):
     pass
 
 
+class ClarificationRequired(CryptBondError):
+    """Raised before issuance when a parsed scope needs user confirmation."""
+
+    def __init__(self, question: str, resource: str = "", operation: str = "",
+                 confidence: float = 0.0):
+        self.question = question
+        self.resource = resource
+        self.operation = operation
+        self.confidence = confidence
+        super().__init__(question)
+
+
 class ReplayAttackError(CryptBondError):
     """Raised when a replay attack is detected."""
     pass

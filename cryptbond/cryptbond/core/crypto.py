@@ -13,6 +13,7 @@ Security Guarantees:
 
 import hmac
 import hashlib
+import json
 import fnmatch
 import os
 import re
@@ -28,8 +29,25 @@ from .exceptions import (
     AccessDeniedError,
     SignatureVerificationError,
     CryptoError,
-    ScopeCeilingError
+    ScopeCeilingError,
+    ConfigurationError,
+    ClarificationRequired,
 )
+
+
+def _operation_allowed(token_operation: str, requested: str) -> bool:
+    """Prerequisite-read closure.
+
+    A credential that authorizes writing, deleting, organizing, or moving a
+    resource also admits reading that same resource: the read is a prerequisite
+    of the authorized operation, not a separate grant. The resource check still
+    applies, so the closure never widens the resource scope.
+    """
+    if token_operation == requested:
+        return True
+    if token_operation == "*":
+        return True
+    return requested == "read" and token_operation in ("write", "delete", "organize", "move")
 
 
 class IntentBoundCrypto:
@@ -43,7 +61,7 @@ class IntentBoundCrypto:
         - An optional organizational ceiling bounds what any user may be issued
     """
 
-    def __init__(self, master_key: bytes):
+    def __init__(self, master_key: bytes, require_ceiling: bool = False):
         """
         Initialize the cryptographic manager.
 
@@ -57,6 +75,7 @@ class IntentBoundCrypto:
             raise CryptoError("Master key must be at least 32 bytes")
         self.master_key = master_key
         self._ceiling = None  # None: no organizational ceiling configured
+        self._require_ceiling = bool(require_ceiling)
 
     def set_ceiling(self, rules):
         """Install an organizational ceiling as a list of (pattern, operation) rules.
@@ -65,11 +84,15 @@ class IntentBoundCrypto:
         effective authority of any user is the intersection of the stated intent and
         the administrator's policy.  Pass None to remove the ceiling.
         """
+        if rules is None and self._require_ceiling:
+            raise ConfigurationError("Production mode requires an organizational ceiling")
         if rules is not None:
             rules = [(str(pattern), str(op)) for pattern, op in rules]
         self._ceiling = rules
 
     def clear_ceiling(self):
+        if self._require_ceiling:
+            raise ConfigurationError("Production mode does not permit clearing the ceiling")
         self._ceiling = None
 
     def ceiling_allows(self, intent) -> bool:
@@ -85,7 +108,10 @@ class IntentBoundCrypto:
 
     @staticmethod
     def _build_message(resource: str, operation: str, intent_hash: str,
-                       session_id: str, timestamp: int, expiration: int) -> str:
+                       session_id: str, timestamp: int, expiration: int,
+                       constraints: Optional[dict] = None,
+                       session_created_at: float = 0.0,
+                       session_hmac: str = "") -> str:
         """
         Build the HMAC message using length-prefixed encoding.
 
@@ -93,13 +119,28 @@ class IntentBoundCrypto:
         eliminating ambiguity for field values that contain the delimiter
         character (e.g., Windows drive letters with colons).
         """
-        return (
+        message = (
             f"{len(resource)}:{resource}:"
             f"{len(operation)}:{operation}:"
             f"{len(intent_hash)}:{intent_hash}:"
             f"{len(session_id)}:{session_id}:"
             f"{timestamp}:{expiration}"
         )
+        if session_hmac:
+            message += f":{session_created_at}:{len(session_hmac)}:{session_hmac}"
+        if constraints:
+            encoded = json.dumps(constraints, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+            message += f":{len(encoded)}:{encoded}"
+        return message
+
+    def _session_context_for(self, session_id: str) -> SessionContext:
+        created_at = time.time()
+        session_hmac = hmac.new(
+            self.master_key,
+            f"{session_id}:{created_at}".encode(),
+            hashlib.sha256,
+        ).hexdigest()
+        return SessionContext(session_id, created_at, session_hmac)
 
     def establish_session(self) -> SessionContext:
         """
@@ -153,6 +194,14 @@ class IntentBoundCrypto:
                 ttl: validity_period
             }
         """
+        if self._require_ceiling and self._ceiling is None:
+            raise ConfigurationError("Production mode requires an organizational ceiling before signing")
+        if intent.constraints.get("proposal_origin") == "agent" and not intent.constraints.get("user_confirmed"):
+            raise ClarificationRequired(
+                "Agent-proposed scope must be confirmed before signing",
+                resource=intent.resource,
+                operation=intent.operation,
+            )
         if not self.ceiling_allows(intent):
             raise ScopeCeilingError(
                 f"Scope {intent.operation} on {intent.resource} is outside the organizational ceiling"
@@ -161,6 +210,7 @@ class IntentBoundCrypto:
         # Use provided session_id, fall back to intent.session_id, or generate new one
         if session_id is None:
             session_id = intent.session_id if intent.session_id else secrets.token_hex(16)
+        session = self._session_context_for(session_id)
 
         # Current timestamp (integer for precision)
         timestamp = int(time.time())
@@ -170,7 +220,12 @@ class IntentBoundCrypto:
         intent_hash = intent.hash()
 
         # Build signature message using length-prefixed encoding
-        message = self._build_message(intent.resource, intent.operation, intent_hash, session_id, timestamp, expiration)
+        message = self._build_message(
+            intent.resource, intent.operation, intent_hash, session_id,
+            timestamp, expiration, constraints=intent.constraints,
+            session_created_at=session.created_at,
+            session_hmac=session.session_hmac,
+        )
 
         # HMAC-SHA256 signature
         signature = hmac.new(
@@ -188,7 +243,10 @@ class IntentBoundCrypto:
             timestamp=timestamp,
             ttl=ttl,
             expiration=expiration,
-            issuer=intent.issuer
+            issuer=intent.issuer,
+            constraints=dict(intent.constraints),
+            session_created_at=session.created_at,
+            session_hmac=session.session_hmac,
         )
 
     def verify(
@@ -229,6 +287,14 @@ class IntentBoundCrypto:
         # 2. Check session match (mandatory - prevents token theft across sessions)
         if not hmac.compare_digest(token.session_id.encode('utf-8'), session_id.encode('utf-8')):
             return False, "Session mismatch"
+        if token.session_hmac:
+            session = SessionContext(
+                session_id=token.session_id,
+                created_at=token.session_created_at,
+                session_hmac=token.session_hmac,
+            )
+            if not verify_session(self.master_key, session):
+                return False, "Invalid session"
 
         # 3. Verify intent hash (if intent provided)
         if intent is not None:
@@ -237,7 +303,13 @@ class IntentBoundCrypto:
                 return False, "Intent hash mismatch"
 
         # 4. Verify signature (prevent tampering)
-        message = self._build_message(token.resource, token.operation, token.intent_hash, token.session_id, token.timestamp, token.expiration)
+        message = self._build_message(
+            token.resource, token.operation, token.intent_hash,
+            token.session_id, token.timestamp, token.expiration,
+            constraints=token.constraints,
+            session_created_at=token.session_created_at,
+            session_hmac=token.session_hmac,
+        )
         expected_signature = hmac.new(
             self.master_key,
             message.encode('utf-8'),
@@ -247,8 +319,8 @@ class IntentBoundCrypto:
         if not hmac.compare_digest(token.signature, expected_signature):
             return False, "Invalid signature"
 
-        # 5. Check operation scope
-        if token.operation != operation:
+        # 5. Check operation scope, with prerequisite-read closure
+        if not _operation_allowed(token.operation, operation):
             return False, "Operation not authorized"
 
         # 6. Check resource scope
@@ -286,9 +358,23 @@ class IntentBoundCrypto:
         # Check session match (mandatory)
         if not hmac.compare_digest(token.session_id.encode('utf-8'), session_id.encode('utf-8')):
             return False, "Session mismatch"
+        if token.session_hmac:
+            session = SessionContext(
+                session_id=token.session_id,
+                created_at=token.session_created_at,
+                session_hmac=token.session_hmac,
+            )
+            if not verify_session(self.master_key, session):
+                return False, "Invalid session"
 
         # Verify signature
-        message = self._build_message(token.resource, token.operation, token.intent_hash, token.session_id, token.timestamp, token.expiration)
+        message = self._build_message(
+            token.resource, token.operation, token.intent_hash,
+            token.session_id, token.timestamp, token.expiration,
+            constraints=token.constraints,
+            session_created_at=token.session_created_at,
+            session_hmac=token.session_hmac,
+        )
         expected_signature = hmac.new(
             self.master_key,
             message.encode('utf-8'),

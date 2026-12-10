@@ -1,0 +1,8 @@
+{
+  "advertised_model_present": true,
+  "available": true,
+  "base_url": "http://127.0.0.1:18001/v1",
+  "checked_at": "2026-11-21T15:19:38.628314+00:00",
+  "model": "qwen3.8-27b",
+  "status": 200
+}

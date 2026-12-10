@@ -1,0 +1,4 @@
+services:
+  evidence:
+    build: .
+    command: python eval/verify_evidence.py

@@ -1,0 +1,78 @@
+\documentclass[border=8pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit, backgrounds, calc}
+
+% UML-style component diagram: stereotyped components, actors, a subsystem
+% boundary, and dependency arrows. The agent sits outside the subsystem; the
+% verifier gates every call before it reaches the proxy or the FUSE mount.
+
+\begin{document}
+\begin{tikzpicture}[
+    >=Stealth,
+    font=\sffamily\normalsize,
+    comp/.style={draw, rectangle, minimum width=2.6cm, minimum height=1.05cm,
+                 align=center, inner sep=3pt, fill=white},
+    note/.style={font=\sffamily\small, text=black!65, align=center},
+    subsystem/.style={draw, dashed, rounded corners=5pt, inner sep=10pt, fill=black!1},
+    dep/.style={->, dashed, thick},
+    call/.style={->, thick},
+    lbl/.style={font=\sffamily\small, fill=white, inner sep=1pt},
+    head/.style={circle, draw, thick, minimum size=5pt, inner sep=0pt},
+]
+
+% ---------- actors ----------
+\def\actor#1#2#3{%
+  \node[head] (#1h) at #2 {};
+  \draw[thick] (#1h.south) -- ++(0,-0.28) coordinate (#1b);
+  \draw[thick] (#1b) -- ++(-0.18,0.16);
+  \draw[thick] (#1b) -- ++(0.18,0.16);
+  \draw[thick] (#1b) -- ++(-0.15,-0.28);
+  \draw[thick] (#1b) -- ++(0.15,-0.28);
+  \coordinate (#1) at (#1b);
+  \node[font=\sffamily\small, anchor=south] at ($(#1h.north)+(0,0.10)$) {#3};
+}
+\actor{prin}{(1.4,9.2)}{Principal}
+\actor{adm}{(6.9,9.2)}{Administrator}
+
+% ---------- subsystem ----------
+\node[subsystem, fit={(1.0,1.0) (15.0,8.25)}] (sys) {};
+\node[note, anchor=north east, font=\sffamily\small] at ($(sys.north east)+(-4pt,-3pt)$)
+      {$\ll$subsystem$\gg$ CryptBond};
+
+% ---------- components inside ----------
+\node[comp] (resolver) at (2.9,6.9) {$\ll$component$\gg$\\[1pt]\textbf{Scope Resolver}};
+\node[comp] (ceiling)  at (6.9,6.9) {$\ll$component$\gg$\\[1pt]\textbf{Policy Ceiling}};
+\node[comp] (issuer)   at (10.9,6.9) {$\ll$component$\gg$\\[1pt]\textbf{Token Issuer}\\[0pt]{\footnotesize daemon, holds the key}};
+
+\node[comp] (verifier) at (5.2,4.2) {$\ll$component$\gg$\\[1pt]\textbf{Verifier}};
+\node[comp] (proxy)    at (13.0,5.4) {$\ll$component$\gg$\\[1pt]\textbf{HTTP Proxy}};
+\node[comp] (fuse)     at (13.0,3.0) {$\ll$component$\gg$\\[1pt]\textbf{FUSE Mount}};
+\node[comp] (audit)    at (5.2,2.1) {$\ll$component$\gg$\\[1pt]\textbf{Audit Log}};
+
+% ---------- components outside ----------
+\node[comp] (agent) at (-1.25,4.2) {$\ll$component$\gg$\\[1pt]\textbf{Agent Runtime}};
+\node[note] at (-1.25,3.4) {untrusted process};
+\node[comp] (api) at (17.6,5.4) {$\ll$component$\gg$\\[1pt]\textbf{Service APIs}};
+\node[comp] (fs)  at (17.6,3.0) {$\ll$component$\gg$\\[1pt]\textbf{Filesystem}};
+
+% ---------- relations ----------
+\draw[call] (prin) -- (resolver) node[lbl, midway, above] {intent};
+\draw[call] (adm) -- (ceiling) node[lbl, midway, above] {policy};
+\draw[call] (resolver) -- (ceiling) node[lbl, midway, above=6pt] {scope};
+\draw[call] (ceiling) -- (issuer) node[lbl, midway, above=6pt] {cap};
+\draw[dep] (issuer.south) -- (10.9,5.0) -- (5.2,5.0) -- (verifier.north);
+\node[lbl, anchor=south] at (8.1,5.08) {$\ll$use$\gg$ token};
+
+\draw[call] (agent) -- (verifier) node[lbl, midway, above] {tool call};
+\draw[call, dashed] (agent.north) -- (-1.25,6.5) -- (resolver.west);
+\node[lbl, anchor=south east] at (0.42,6.80) {candidate scope};
+\draw[call] (verifier) -- (proxy);
+\draw[call] (verifier) -- (fuse);
+\draw[dep]  (verifier) -- (audit) node[lbl, midway, right] {$\ll$record$\gg$};
+\draw[dep] (resolver.south) -- (2.9,2.1) -- (audit.west);
+\node[lbl, anchor=west] at (3.02,5.55) {resolved scope};
+\draw[call] (proxy) -- (api) node[lbl, midway, above=3pt] {admitted};
+\draw[call] (fuse) -- (fs);
+
+\end{tikzpicture}
+\end{document}

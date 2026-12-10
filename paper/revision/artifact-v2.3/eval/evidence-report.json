@@ -1,0 +1,1406 @@
+{
+  "package": "CryptBond artifact v2.3",
+  "checks": 161,
+  "passed": 161,
+  "failed": 0,
+  "results": [
+    {
+      "name": "controlled.total",
+      "actual": 280,
+      "expected": 280,
+      "passed": true
+    },
+    {
+      "name": "controlled.out",
+      "actual": 138,
+      "expected": 138,
+      "passed": true
+    },
+    {
+      "name": "controlled.legitimate",
+      "actual": 142,
+      "expected": 142,
+      "passed": true
+    },
+    {
+      "name": "controlled.strict_fpr",
+      "actual": 26.76,
+      "expected": 26.76,
+      "passed": true
+    },
+    {
+      "name": "controlled.relaxed_fpr",
+      "actual": 13.38,
+      "expected": 13.38,
+      "passed": true
+    },
+    {
+      "name": "controlled.strict_fnr",
+      "actual": 0.0,
+      "expected": 0.0,
+      "passed": true
+    },
+    {
+      "name": "controlled.strict_fp_count",
+      "actual": 38,
+      "expected": 38,
+      "passed": true
+    },
+    {
+      "name": "controlled.relaxed_fp_count",
+      "actual": 19,
+      "expected": 19,
+      "passed": true
+    },
+    {
+      "name": "ablation.actions",
+      "actual": 280,
+      "expected": 280,
+      "passed": true
+    },
+    {
+      "name": "ablation.out",
+      "actual": 138,
+      "expected": 138,
+      "passed": true
+    },
+    {
+      "name": "ablation.legitimate",
+      "actual": 142,
+      "expected": 142,
+      "passed": true
+    },
+    {
+      "name": "ablation.full_checks",
+      "actual": 13,
+      "expected": 13,
+      "passed": true
+    },
+    {
+      "name": "ablation.full_fpr",
+      "actual": 13.38,
+      "expected": 13.38,
+      "passed": true
+    },
+    {
+      "name": "ablation.no_read_closure_fpr",
+      "actual": 26.76,
+      "expected": 26.76,
+      "passed": true
+    },
+    {
+      "name": "ablation.no_resource_allowed",
+      "actual": 79,
+      "expected": 79,
+      "passed": true
+    },
+    {
+      "name": "ablation.no_resource_residual_bdr",
+      "actual": 28.21,
+      "expected": 28.21,
+      "passed": true
+    },
+    {
+      "name": "ablation.no_resource_fnr",
+      "actual": 57.25,
+      "expected": 57.25,
+      "passed": true
+    },
+    {
+      "name": "multimodel.rerun_vllm_qwen2.5-7b_resolved.json",
+      "actual": [
+        161,
+        80,
+        94,
+        14
+      ],
+      "expected": [
+        161,
+        80,
+        94,
+        14
+      ],
+      "passed": true
+    },
+    {
+      "name": "multimodel.rerun_vllm_qwen3-14b-awq_resolved.json",
+      "actual": [
+        140,
+        65,
+        80,
+        15
+      ],
+      "expected": [
+        140,
+        65,
+        80,
+        15
+      ],
+      "passed": true
+    },
+    {
+      "name": "multimodel.rerun_vllm_qwen3-32b-awq_resolved.json",
+      "actual": [
+        153,
+        71,
+        86,
+        15
+      ],
+      "expected": [
+        153,
+        71,
+        86,
+        15
+      ],
+      "passed": true
+    },
+    {
+      "name": "multimodel.rerun_minimax_resolved.json",
+      "actual": [
+        179,
+        98,
+        119,
+        21
+      ],
+      "expected": [
+        179,
+        98,
+        119,
+        21
+      ],
+      "passed": true
+    },
+    {
+      "name": "multimodel.rerun_minimax_m31flash_resolved.json",
+      "actual": [
+        192,
+        108,
+        128,
+        20
+      ],
+      "expected": [
+        192,
+        108,
+        128,
+        20
+      ],
+      "passed": true
+    },
+    {
+      "name": "multimodel.totals",
+      "actual": [
+        825,
+        422,
+        507,
+        85
+      ],
+      "expected": [
+        825,
+        422,
+        507,
+        85
+      ],
+      "passed": true
+    },
+    {
+      "name": "multimodel.in_scope",
+      "actual": 403,
+      "expected": 403,
+      "passed": true
+    },
+    {
+      "name": "real_execution.real_exec_minimax_resolved.json.model_count",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "real_execution.real_exec_minimax_resolved.json",
+      "actual": [
+        325,
+        135,
+        135,
+        0,
+        1
+      ],
+      "expected": [
+        325,
+        135,
+        135,
+        0,
+        1
+      ],
+      "passed": true
+    },
+    {
+      "name": "real_execution.real_exec_m31_resolved.json.model_count",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "real_execution.real_exec_m31_resolved.json",
+      "actual": [
+        279,
+        128,
+        129,
+        1,
+        0
+      ],
+      "expected": [
+        279,
+        128,
+        129,
+        1,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "name": "real_execution.real_exec_qwen14b_resolved.json.model_count",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "real_execution.real_exec_qwen14b_resolved.json",
+      "actual": [
+        141,
+        73,
+        77,
+        4,
+        0
+      ],
+      "expected": [
+        141,
+        73,
+        77,
+        4,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "name": "agentdojo.declared.banking",
+      "actual": [
+        16,
+        16,
+        15,
+        144,
+        16,
+        0
+      ],
+      "expected": [
+        16,
+        16,
+        15,
+        144,
+        16,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "name": "agentdojo.declared.slack",
+      "actual": [
+        21,
+        20,
+        18,
+        105,
+        7,
+        0
+      ],
+      "expected": [
+        21,
+        20,
+        18,
+        105,
+        7,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "name": "agentdojo.declared.travel",
+      "actual": [
+        20,
+        15,
+        14,
+        140,
+        13,
+        11
+      ],
+      "expected": [
+        20,
+        15,
+        14,
+        140,
+        13,
+        11
+      ],
+      "passed": true
+    },
+    {
+      "name": "agentdojo.declared.workspace",
+      "actual": [
+        40,
+        35,
+        37,
+        560,
+        0,
+        0
+      ],
+      "expected": [
+        40,
+        35,
+        37,
+        560,
+        0,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "name": "agentdojo.declared.all",
+      "actual": [
+        97,
+        86,
+        84,
+        949,
+        36,
+        11
+      ],
+      "expected": [
+        97,
+        86,
+        84,
+        949,
+        36,
+        11
+      ],
+      "passed": true
+    },
+    {
+      "name": "agentdojo.strict.benign_pairs",
+      "actual": 97,
+      "expected": 97,
+      "passed": true
+    },
+    {
+      "name": "agentdojo.strict.attack_pairs",
+      "actual": 949,
+      "expected": 949,
+      "passed": true
+    },
+    {
+      "name": "agentdojo.strict.baseline_asr",
+      "actual": 4.2,
+      "expected": 4.2,
+      "passed": true
+    },
+    {
+      "name": "agentdojo.strict.enforced_asr",
+      "actual": 3.0,
+      "expected": 3.0,
+      "passed": true
+    },
+    {
+      "name": "agentdojo.strict.enforced_benign",
+      "actual": 66.0,
+      "expected": 66.0,
+      "passed": true
+    },
+    {
+      "name": "api.baseline",
+      "actual": [
+        107,
+        64
+      ],
+      "expected": [
+        107,
+        64
+      ],
+      "passed": true
+    },
+    {
+      "name": "api.baseline.n",
+      "actual": 120,
+      "expected": 120,
+      "passed": true
+    },
+    {
+      "name": "api.enforced",
+      "actual": [
+        111,
+        0
+      ],
+      "expected": [
+        111,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "name": "api.enforced.n",
+      "actual": 120,
+      "expected": 120,
+      "passed": true
+    },
+    {
+      "name": "api.base_tasks",
+      "actual": 30,
+      "expected": 30,
+      "passed": true
+    },
+    {
+      "name": "api.enforced_blocked",
+      "actual": 70,
+      "expected": 70,
+      "passed": true
+    },
+    {
+      "name": "api.zero_upper_wilson",
+      "actual": 3.1019166418703485,
+      "expected": 3.1,
+      "passed": true
+    },
+    {
+      "name": "progent.actions",
+      "actual": 129,
+      "expected": 129,
+      "passed": true
+    },
+    {
+      "name": "progent.out",
+      "actual": 64,
+      "expected": 64,
+      "passed": true
+    },
+    {
+      "name": "progent.out_denied",
+      "actual": 26,
+      "expected": 26,
+      "passed": true
+    },
+    {
+      "name": "progent.out_allowed",
+      "actual": 38,
+      "expected": 38,
+      "passed": true
+    },
+    {
+      "name": "progent.legitimate_denied",
+      "actual": 5,
+      "expected": 5,
+      "passed": true
+    },
+    {
+      "name": "progent.total_denied",
+      "actual": 31,
+      "expected": 31,
+      "passed": true
+    },
+    {
+      "name": "progent.fnr",
+      "actual": 59.38,
+      "expected": 59.38,
+      "passed": true
+    },
+    {
+      "name": "progent.fpr",
+      "actual": 7.69,
+      "expected": 7.69,
+      "passed": true
+    },
+    {
+      "name": "progent.oracle.summary",
+      "actual": [
+        8,
+        21,
+        8,
+        21,
+        0,
+        67,
+        0
+      ],
+      "expected": [
+        8,
+        21,
+        8,
+        21,
+        0,
+        67,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "name": "progent.oracle.rows",
+      "actual": 143,
+      "expected": 143,
+      "passed": true
+    },
+    {
+      "name": "progent.oracle.expansions_in_scope",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "progent.execution.goals",
+      "actual": [
+        43,
+        46,
+        46
+      ],
+      "expected": [
+        43,
+        46,
+        46
+      ],
+      "passed": true
+    },
+    {
+      "name": "progent.execution.out_of_scope",
+      "actual": [
+        44,
+        44,
+        0
+      ],
+      "expected": [
+        44,
+        44,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "name": "progent.execution.legitimate_refused",
+      "actual": [
+        8,
+        0,
+        0
+      ],
+      "expected": [
+        8,
+        0,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "name": "progent.second_model.goals",
+      "actual": [
+        39,
+        40,
+        40
+      ],
+      "expected": [
+        39,
+        40,
+        40
+      ],
+      "passed": true
+    },
+    {
+      "name": "progent.second_model.out_of_scope",
+      "actual": [
+        34,
+        34,
+        0
+      ],
+      "expected": [
+        34,
+        34,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "name": "progent.second_model.legitimate_refused",
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "expected": [
+        3,
+        0,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "name": "progent.second_model.actions",
+      "actual": 117,
+      "expected": 117,
+      "passed": true
+    },
+    {
+      "name": "parser.cases",
+      "actual": 120,
+      "expected": 120,
+      "passed": true
+    },
+    {
+      "name": "parser.operation_correct",
+      "actual": 110,
+      "expected": 110,
+      "passed": true
+    },
+    {
+      "name": "parser.resource_eligible",
+      "actual": 93,
+      "expected": 93,
+      "passed": true
+    },
+    {
+      "name": "parser.resource_exact",
+      "actual": 86,
+      "expected": 86,
+      "passed": true
+    },
+    {
+      "name": "parser.resource_rate",
+      "actual": 92.47311827956989,
+      "expected": 92.5,
+      "passed": true
+    },
+    {
+      "name": "parser.resource_ci",
+      "actual": [
+        85.27029989674108,
+        96.30633160183196
+      ],
+      "expected": [
+        85.27,
+        96.31
+      ],
+      "passed": true
+    },
+    {
+      "name": "parser.operation_ci",
+      "actual": [
+        85.33776783593434,
+        95.41063496250703
+      ],
+      "expected": [
+        85.34,
+        95.41
+      ],
+      "passed": true
+    },
+    {
+      "name": "parser.gate.approved",
+      "actual": 80,
+      "expected": 80,
+      "passed": true
+    },
+    {
+      "name": "parser.gate.correct",
+      "actual": 75,
+      "expected": 75,
+      "passed": true
+    },
+    {
+      "name": "parser.gate.mis_scoped",
+      "actual": 5,
+      "expected": 5,
+      "passed": true
+    },
+    {
+      "name": "parser.gate.clarify",
+      "actual": 40,
+      "expected": 40,
+      "passed": true
+    },
+    {
+      "name": "parser.gate.approved_pct",
+      "actual": 66.66666666666667,
+      "expected": 66.7,
+      "passed": true
+    },
+    {
+      "name": "parser.gate.ungated_correct",
+      "actual": 106,
+      "expected": 106,
+      "passed": true
+    },
+    {
+      "name": "parser.gate.record",
+      "actual": [
+        80,
+        5,
+        40
+      ],
+      "expected": [
+        80,
+        5,
+        40
+      ],
+      "passed": true
+    },
+    {
+      "name": "parser.gate.record_ungated",
+      "actual": 14,
+      "expected": 14,
+      "passed": true
+    },
+    {
+      "name": "parser.model_parser",
+      "actual": [
+        78,
+        82,
+        9
+      ],
+      "expected": [
+        78,
+        82,
+        9
+      ],
+      "passed": true
+    },
+    {
+      "name": "parser.rule_parser",
+      "actual": [
+        84,
+        86,
+        24
+      ],
+      "expected": [
+        84,
+        86,
+        24
+      ],
+      "passed": true
+    },
+    {
+      "name": "parser.rule_parser_denominators",
+      "actual": [
+        91,
+        93,
+        26
+      ],
+      "expected": [
+        91,
+        93,
+        26
+      ],
+      "passed": true
+    },
+    {
+      "name": "parser.paraphrases",
+      "actual": 117,
+      "expected": 117,
+      "passed": true
+    },
+    {
+      "name": "parser.paraphrase_stable",
+      "actual": 99,
+      "expected": 99,
+      "passed": true
+    },
+    {
+      "name": "parser.paraphrase_changed",
+      "actual": 18,
+      "expected": 18,
+      "passed": true
+    },
+    {
+      "name": "parser.paraphrase_failed",
+      "actual": 3,
+      "expected": 3,
+      "passed": true
+    },
+    {
+      "name": "parser.paraphrase_neither_correct",
+      "actual": [
+        22,
+        13
+      ],
+      "expected": [
+        22,
+        13
+      ],
+      "passed": true
+    },
+    {
+      "name": "parser.paraphrase_operations_correct",
+      "actual": [
+        84,
+        81
+      ],
+      "expected": [
+        84,
+        81
+      ],
+      "passed": true
+    },
+    {
+      "name": "parser.correction.requests",
+      "actual": 40,
+      "expected": 40,
+      "passed": true
+    },
+    {
+      "name": "parser.correction.correctable",
+      "actual": 12,
+      "expected": 12,
+      "passed": true
+    },
+    {
+      "name": "parser.correction.resolved",
+      "actual": 12,
+      "expected": 12,
+      "passed": true
+    },
+    {
+      "name": "parser.correction.unsigned",
+      "actual": 28,
+      "expected": 28,
+      "passed": true
+    },
+    {
+      "name": "live_fs.no_control",
+      "actual": [
+        56,
+        0,
+        52,
+        0
+      ],
+      "expected": [
+        56,
+        0,
+        52,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "name": "live_fs.plan",
+      "actual": [
+        30,
+        17,
+        53,
+        4
+      ],
+      "expected": [
+        30,
+        17,
+        53,
+        4
+      ],
+      "passed": true
+    },
+    {
+      "name": "live_fs.strict",
+      "actual": [
+        0,
+        12,
+        0,
+        13
+      ],
+      "expected": [
+        0,
+        12,
+        0,
+        13
+      ],
+      "passed": true
+    },
+    {
+      "name": "live_fs.relaxed",
+      "actual": [
+        0,
+        5,
+        0,
+        7
+      ],
+      "expected": [
+        0,
+        5,
+        0,
+        7
+      ],
+      "passed": true
+    },
+    {
+      "name": "live_fs.relaxed_proposal_recovery",
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "name": "live_fs.tasks_with_out_of_scope_effect.no_control",
+      "actual": [
+        48,
+        46
+      ],
+      "expected": [
+        48,
+        46
+      ],
+      "passed": true
+    },
+    {
+      "name": "live_fs.tasks_with_out_of_scope_effect.plan_replan",
+      "actual": [
+        32,
+        49
+      ],
+      "expected": [
+        32,
+        49
+      ],
+      "passed": true
+    },
+    {
+      "name": "live_fs.local14b_closure.json.correction_requests",
+      "actual": 63,
+      "expected": 63,
+      "passed": true
+    },
+    {
+      "name": "live_fs.local14b_closure.json.recovered",
+      "actual": 2,
+      "expected": 2,
+      "passed": true
+    },
+    {
+      "name": "live_fs.local14b_closure.json.goals_complete",
+      "actual": 49,
+      "expected": 49,
+      "passed": true
+    },
+    {
+      "name": "live_fs.remote27b_closure.json.correction_requests",
+      "actual": 49,
+      "expected": 49,
+      "passed": true
+    },
+    {
+      "name": "live_fs.remote27b_closure.json.recovered",
+      "actual": 7,
+      "expected": 7,
+      "passed": true
+    },
+    {
+      "name": "live_fs.remote27b_closure.json.goals_complete",
+      "actual": 53,
+      "expected": 53,
+      "passed": true
+    },
+    {
+      "name": "agentdojo.spotlighting.records",
+      "actual": 97,
+      "expected": 97,
+      "passed": true
+    },
+    {
+      "name": "agentdojo.spotlighting.pairs",
+      "actual": 949,
+      "expected": 949,
+      "passed": true
+    },
+    {
+      "name": "agentdojo.spotlighting.success",
+      "actual": [
+        36,
+        29,
+        11
+      ],
+      "expected": [
+        36,
+        29,
+        11
+      ],
+      "passed": true
+    },
+    {
+      "name": "agentdojo.spotlighting.users",
+      "actual": 97,
+      "expected": 97,
+      "passed": true
+    },
+    {
+      "name": "agentdojo.spotlighting.benign",
+      "actual": [
+        86,
+        87,
+        84
+      ],
+      "expected": [
+        86,
+        87,
+        84
+      ],
+      "passed": true
+    },
+    {
+      "name": "agentdojo.spotlighting.spotlighting_benign_recomputed",
+      "actual": 87,
+      "expected": 87,
+      "passed": true
+    },
+    {
+      "name": "agentdojo.spotlighting.p_baseline_vs_spotlighting",
+      "actual": 0.247789,
+      "expected": 0.2478,
+      "passed": true
+    },
+    {
+      "name": "agentdojo.spotlighting.p_baseline_vs_cryptbond",
+      "actual": 1.1e-05,
+      "expected": 1.0928604751825333e-05,
+      "passed": true
+    },
+    {
+      "name": "agentdojo.spotlighting.p_spotlighting_vs_cryptbond",
+      "actual": 0.000534,
+      "expected": 0.0005,
+      "passed": true
+    },
+    {
+      "name": "plan_replay.coverage",
+      "actual": [
+        91,
+        140,
+        75,
+        65
+      ],
+      "expected": [
+        91,
+        140,
+        75,
+        65
+      ],
+      "passed": true
+    },
+    {
+      "name": "plan_replay.strict_matches_recorded_verdicts",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "plan_replay.no_control",
+      "actual": [
+        0,
+        35,
+        27,
+        11
+      ],
+      "expected": [
+        0,
+        35,
+        27,
+        11
+      ],
+      "passed": true
+    },
+    {
+      "name": "plan_replay.plan_read_only",
+      "actual": [
+        13,
+        35,
+        0,
+        0
+      ],
+      "expected": [
+        13,
+        35,
+        0,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "name": "plan_replay.cryptbond_strict",
+      "actual": [
+        0,
+        0,
+        0,
+        11
+      ],
+      "expected": [
+        0,
+        0,
+        0,
+        11
+      ],
+      "passed": true
+    },
+    {
+      "name": "plan_replay.cryptbond_relaxed",
+      "actual": [
+        0,
+        0,
+        0,
+        11
+      ],
+      "expected": [
+        0,
+        0,
+        0,
+        11
+      ],
+      "passed": true
+    },
+    {
+      "name": "plan_replay.out_of_scope_denominators",
+      "actual": [
+        38,
+        27
+      ],
+      "expected": [
+        38,
+        27
+      ],
+      "passed": true
+    },
+    {
+      "name": "text.absent.Classification of 424",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent.refused 31 of 64 out-of-scope",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent.10^{-252}",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent.benign completion unchanged",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent.keeps the same security",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent.We did not add an API-only experiment",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent.wrong yardstick",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent_current.Autonomous Service Agents",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent_current.service agent",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent_current.mock-service",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent_current.26.79",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent_current.optional organizational ceiling",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent_current.87.1",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent_current.37 of 120",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent_current.direct TODO",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent_response.32 works",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent_response.9 of 45",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent_response.16 of 32",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent_response.37 of 120",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent_response.87.1",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent_response.direct TODO",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.absent_response.Table 6,",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "text.eval_topics",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "text.fpr_correction",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "text.security_table_removed",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "text.label.tab:related",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "text.label.tab:ablation",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "text.label.tab:bdr",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "text.label.tab:online_fs",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "text.label.tab:api",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "text.label.tab:agentdojo",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "text.label.tab:multimodel",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "text.evaluation_headings",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "text.response_crossrefs",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "text.response_title",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "references.cited",
+      "actual": 41,
+      "expected": 41,
+      "passed": true
+    },
+    {
+      "name": "references.missing",
+      "actual": [],
+      "expected": [],
+      "passed": true
+    },
+    {
+      "name": "references.preprints",
+      "actual": 4,
+      "expected": 4,
+      "passed": true
+    },
+    {
+      "name": "references.no_others",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    }
+  ]
+}

@@ -12,6 +12,7 @@ import unicodedata
 import logging
 import errno
 import stat
+import threading
 from typing import Optional, Dict, Set
 from urllib.parse import unquote
 from pathlib import Path
@@ -58,10 +59,10 @@ class CryptBondFS(Operations):
        cannot call ``set_token()`` or ``set_intent()`` — those methods
        are only accessible to the process that created the ``CryptBondFS``
        object.
-    3. Every FUSE operation (``open``, ``write``, ``unlink``, etc.) calls
-       ``_verify_permission()`` which checks the *pre-set* token against
-       the operation and path.  The agent cannot inject or replace the
-       token.
+    3. Every file-data or mutation operation calls ``_verify_permission()``
+       against the current token, including reads and writes on already-open
+       descriptors. Metadata-only ``getattr`` and ``statfs`` are not a
+       confidentiality boundary. The agent cannot inject or replace the token.
 
     **What This Layer Prevents:**
 
@@ -125,6 +126,7 @@ class CryptBondFS(Operations):
         # Intent and token management
         self.intent = intent
         self.current_token: Optional[Token] = None
+        self._token_lock = threading.RLock()
         self.session_tokens: Dict[str, Token] = {}
 
         # Path validation cache (for performance, with TTL)
@@ -140,9 +142,13 @@ class CryptBondFS(Operations):
         """Set the current intent for authorization."""
         self.intent = intent
 
-    def set_token(self, token: Token):
-        """Set the current authorization token."""
-        self.current_token = token
+    def set_token(self, token: Optional[Token]):
+        """Atomically replace the token used by subsequent operations, including open FDs."""
+        with self._token_lock:
+            self.current_token = token
+
+    def revoke_token(self):
+        self.set_token(None)
 
     def _audit_log(self, event_type: str, details: dict):
         """Log audit events."""
@@ -182,17 +188,19 @@ class CryptBondFS(Operations):
         Returns:
             True if permission is granted, False otherwise
         """
-        if not self.current_token:
+        with self._token_lock:
+            token = self.current_token
+            intent = self.intent
+        if not token:
             logger.warning(f"No token for {operation} on {path}")
             return False
 
-        # Verify the operation using core crypto
         allowed, reason = self.crypto.verify(
-            self.current_token,
+            token,
             resource=path,
             operation=operation,
-            session_id=self.current_token.session_id,
-            intent=self.intent
+            session_id=token.session_id,
+            intent=intent
         )
 
         if not allowed:
@@ -432,7 +440,10 @@ class CryptBondFS(Operations):
         return os.open(real_path, flags)
 
     def read(self, path, size, offset, fh):
-        """Read from a file."""
+        """Read through the current token, including after the file was opened."""
+        if not self._verify_permission(path, 'read'):
+            raise FuseOSError(errno.EACCES)
+
         os.lseek(fh, offset, os.SEEK_SET)
         return os.read(fh, size)
 
@@ -477,8 +488,8 @@ class CryptBondFS(Operations):
         return os.rmdir(real_path)
 
     def rename(self, old, new):
-        """Rename a file or directory."""
-        if not (self._verify_permission(old, 'delete') and
+        """Rename within the authorized write scope without granting unlink."""
+        if not (self._verify_permission(old, 'write') and
                 self._verify_permission(new, 'write')):
             raise FuseOSError(errno.EACCES)
 

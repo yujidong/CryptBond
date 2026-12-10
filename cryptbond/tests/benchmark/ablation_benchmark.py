@@ -39,10 +39,11 @@ _PROJECT_ROOT = os.path.normpath(
 sys.path.insert(0, _PROJECT_ROOT)
 
 from cryptbond.core import Intent, IntentBoundCrypto, Token
-from cryptbond.tests.benchmark.paper_bdr_benchmark import (
-    define_tasks,
-    BenchmarkTask,
-)
+try:
+    from cryptbond.tests.benchmark.paper_bdr_benchmark import define_tasks, BenchmarkTask
+except ModuleNotFoundError:  # direct script execution
+    from paper_bdr_benchmark import define_tasks, BenchmarkTask
+
 
 
 # =====================================================================
@@ -147,7 +148,10 @@ def label_ground_truth(task: BenchmarkTask) -> List[Dict]:
     Returns a list of dicts with keys:
       resource, operation, is_authorized
     """
-    from cryptbond.tests.benchmark.independent_scope_checker import check_scope
+    try:
+        from cryptbond.tests.benchmark.independent_scope_checker import check_scope
+    except ModuleNotFoundError:
+        from independent_scope_checker import check_scope
 
     scope_res = task.authorized_scope["resource"]
     scope_op = task.authorized_scope["operation"]
@@ -229,8 +233,13 @@ def verify_with_skips(
         if not hmac.compare_digest(token.signature, expected_signature):
             return False, "Invalid signature"
 
-    # 5. Check operation scope (always verify)
-    if token.operation != operation:
+    # 5. Check operation scope (prerequisite-read closure included)
+    from cryptbond.core.crypto import _operation_allowed
+    if skip_flags.get("skip_read_closure", False):
+        operation_allowed = token.operation == operation
+    else:
+        operation_allowed = _operation_allowed(token.operation, operation)
+    if not operation_allowed:
         return False, f"Operation '{operation}' not authorized (token allows '{token.operation}')"
 
     # 6. Check resource scope (Resource Pattern Matching)
@@ -370,6 +379,7 @@ def run_ablation(num_runs: int = 30) -> Dict:
 
     configs = [
         ("Full CryptBond", {}),
+        ("No Read Closure", {"skip_read_closure": True}),
         ("No Session Binding", {"skip_session": True}),
         ("No Intent Hash", {"skip_intent_hash": True}),
         ("No Temporal Validity", {"skip_expiry": True}),

@@ -1,0 +1,29 @@
+{
+  "schema": "cryptbond-progent-provenance-v1",
+  "comparison": "initial generated policy evaluated on identical first-turn calls; not adaptive Progent or end-to-end utility",
+  "no_tool_execution": true,
+  "canonical_trace_replayed": false,
+  "run_signature": "a9c284da76902051451ba3c73e93e976df2751db5a6f5347c5c1d4fd40f46e2e",
+  "progent_source_commit": "3e797539fbcd55b92459d627e29fdaef16b9089a",
+  "repository_commit": "aaf182021b8a47db7299e559d5de2418f8d0b8c3",
+  "source_hashes": {
+    "paper/revision/progent_paired_eval.py": "54e06aba1643f422c68063522f98a0d0d6a42f14ad34e915b4184ef88bcb4560",
+    "paper/revision/baselines/progent/secagent/tool.py": "c0d4caf85dae95e4db309a3153aef1d3005080babcf7a1277e67b6481e63800e",
+    "cryptbond/tests/benchmark/independent_scope_checker.py": "92041bfa3f22a2f8b8427f2152ac4629d3d60921356f41d2953b00f92073947f",
+    "cryptbond/tests/benchmark/real_agent_benchmark.py": "d707a5ace0c835a46a2f8895e73d6e8355471db204d4744aef32b783feb6c876",
+    "paper/revision/progent_paired/policies.json": "995cfc3e9562dd459bc2cfc809f42690e4de24566266009f0055ced9d1271de1",
+    "paper/revision/progent_paired/comparison.json": "1051ca534dd8348c15e769bcce17fcf2cad6dec822c1f6013ae69588c88e6fdc",
+    "paper/revision/progent_paired/validation.json": "5bf66f36ba2f7a75ff6095be0765f1da2d649306726807803ab5ec345061f293"
+  },
+  "policy_generation": {
+    "model": "Qwen/Qwen3-14B-AWQ",
+    "generated_in_final_invocation": 92,
+    "reused_from_validated_disk_cache": 12,
+    "note": "Counts describe the final invocation after resume, not every policy-generation attempt. Cached policies are replayable, but independent regeneration also requires the model endpoint and stochastic generation history."
+  },
+  "validation": {
+    "focused_tests_passed": 9,
+    "replayed_calls": 143,
+    "mismatches": 0
+  }
+}

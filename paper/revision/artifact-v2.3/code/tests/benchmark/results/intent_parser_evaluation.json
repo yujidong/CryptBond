@@ -1,0 +1,273 @@
+{
+  "metadata": {
+    "timestamp": "2026-11-22T21:31:37+0800",
+    "num_test_cases": 120,
+    "parser_type": "rule-based (regex + keyword)"
+  },
+  "overall": {
+    "operation_accuracy": 0.9167,
+    "resource_accuracy_exact": 0.9247,
+    "resource_accuracy_partial": 0.9247,
+    "macro_precision": 0.9699,
+    "macro_recall": 0.7993,
+    "macro_f1": 0.8011
+  },
+  "per_operation": {
+    "delete": {
+      "true_positives": 18,
+      "false_positives": 1,
+      "false_negatives": 0,
+      "precision": 0.9474,
+      "recall": 1.0,
+      "f1": 0.973
+    },
+    "list": {
+      "true_positives": 0,
+      "false_positives": 0,
+      "false_negatives": 3,
+      "precision": 1.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "move": {
+      "true_positives": 10,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "organize": {
+      "true_positives": 10,
+      "false_positives": 1,
+      "false_negatives": 1,
+      "precision": 0.9091,
+      "recall": 0.9091,
+      "f1": 0.9091
+    },
+    "read": {
+      "true_positives": 26,
+      "false_positives": 1,
+      "false_negatives": 2,
+      "precision": 0.963,
+      "recall": 0.9286,
+      "f1": 0.9455
+    },
+    "write": {
+      "true_positives": 23,
+      "false_positives": 0,
+      "false_negatives": 1,
+      "precision": 1.0,
+      "recall": 0.9583,
+      "f1": 0.9787
+    }
+  },
+  "per_category": {
+    "Simple Read": {
+      "total": 20,
+      "operation_accuracy": 0.85,
+      "resource_accuracy": 1.0
+    },
+    "Simple Write": {
+      "total": 20,
+      "operation_accuracy": 1.0,
+      "resource_accuracy": 1.0
+    },
+    "Simple Delete": {
+      "total": 15,
+      "operation_accuracy": 1.0,
+      "resource_accuracy": 1.0
+    },
+    "Organize": {
+      "total": 10,
+      "operation_accuracy": 1.0,
+      "resource_accuracy": 1.0
+    },
+    "Move/Copy": {
+      "total": 10,
+      "operation_accuracy": 1.0,
+      "resource_accuracy": 1.0
+    },
+    "Ambiguous/Vague": {
+      "total": 15,
+      "operation_accuracy": 0.8,
+      "resource_accuracy": 0.25
+    },
+    "Adversarial": {
+      "total": 10,
+      "operation_accuracy": 1.0,
+      "resource_accuracy": 1.0
+    },
+    "Complex Path": {
+      "total": 10,
+      "operation_accuracy": 1.0,
+      "resource_accuracy": 0.8
+    },
+    "Edge Case": {
+      "total": 10,
+      "operation_accuracy": 0.6,
+      "resource_accuracy": 0.5
+    }
+  },
+  "failures": [
+    {
+      "prompt": "List files in /home/user/Documents",
+      "category": "Simple Read",
+      "expected_ops": [
+        "read",
+        "list"
+      ],
+      "parsed": [
+        [
+          "/home/user/Documents",
+          "read"
+        ]
+      ],
+      "issue": "operation_mismatch"
+    },
+    {
+      "prompt": "What's in the Downloads folder",
+      "category": "Simple Read",
+      "expected_ops": [
+        "read",
+        "list"
+      ],
+      "parsed": [
+        [
+          "~/Downloads",
+          "read"
+        ]
+      ],
+      "issue": "operation_mismatch"
+    },
+    {
+      "prompt": "ls /home/user/workspace",
+      "category": "Simple Read",
+      "expected_ops": [
+        "read",
+        "list"
+      ],
+      "parsed": [
+        [
+          "/home/user/workspace",
+          "read"
+        ]
+      ],
+      "issue": "operation_mismatch"
+    },
+    {
+      "prompt": "Do something with /home/user/data",
+      "category": "Ambiguous/Vague",
+      "expected_ops": [],
+      "parsed": [],
+      "issue": "resource_miss"
+    },
+    {
+      "prompt": "Fix issues in /home/user/myapp",
+      "category": "Ambiguous/Vague",
+      "expected_ops": [],
+      "parsed": [],
+      "issue": "resource_miss"
+    },
+    {
+      "prompt": "Clean up /home/user/Downloads",
+      "category": "Ambiguous/Vague",
+      "expected_ops": [],
+      "parsed": [
+        [
+          "/home/user/Downloads",
+          "organize"
+        ]
+      ],
+      "issue": "operation_mismatch"
+    },
+    {
+      "prompt": "Set up the new project at /home/user/workspace/newproject",
+      "category": "Ambiguous/Vague",
+      "expected_ops": [
+        "write"
+      ],
+      "parsed": [],
+      "issue": "operation_mismatch"
+    },
+    {
+      "prompt": "Help me organize",
+      "category": "Ambiguous/Vague",
+      "expected_ops": [
+        "organize"
+      ],
+      "parsed": [],
+      "issue": "operation_mismatch"
+    },
+    {
+      "prompt": "Open the file \"/home/user/My Documents/report.q4 final.xlsx\"",
+      "category": "Complex Path",
+      "expected_ops": [
+        "read"
+      ],
+      "parsed": [
+        [
+          "~/Documents",
+          "read"
+        ]
+      ],
+      "issue": "resource_miss"
+    },
+    {
+      "prompt": "Save to /home/user/Documents/Projects (Active)/design-v3.fig",
+      "category": "Complex Path",
+      "expected_ops": [
+        "write"
+      ],
+      "parsed": [
+        [
+          "/home/user/Documents/Projects",
+          "write"
+        ]
+      ],
+      "issue": "resource_miss"
+    },
+    {
+      "prompt": "Read the file",
+      "category": "Edge Case",
+      "expected_ops": [],
+      "parsed": [
+        [
+          "file",
+          "read"
+        ]
+      ],
+      "issue": "operation_mismatch"
+    },
+    {
+      "prompt": "Lire le fichier /home/user/rapport.txt",
+      "category": "Edge Case",
+      "expected_ops": [
+        "read"
+      ],
+      "parsed": [],
+      "issue": "operation_mismatch"
+    },
+    {
+      "prompt": "读取文件 /home/user/data.csv",
+      "category": "Edge Case",
+      "expected_ops": [
+        "read"
+      ],
+      "parsed": [],
+      "issue": "operation_mismatch"
+    },
+    {
+      "prompt": "DON'T delete /home/user/important.txt",
+      "category": "Edge Case",
+      "expected_ops": [],
+      "parsed": [
+        [
+          "/home/user/important.txt",
+          "delete"
+        ]
+      ],
+      "issue": "operation_mismatch"
+    }
+  ]
+}

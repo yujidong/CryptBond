@@ -1,0 +1,65 @@
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+
+\begin{document}
+\begin{tikzpicture}[
+    >=Stealth,
+    font=\sffamily\normalsize,
+    msg/.style={->, thick},
+    ret/.style={->, thick, dashed},
+    lbl/.style={font=\small, midway, above, align=center}
+]
+
+\def\yspacing{0.72}
+\def\xUser{0}
+\def\xAgent{2.65}
+\def\xResolver{5.3}
+\def\xIssuer{7.95}
+\def\xVerifier{10.6}
+\def\xService{13.25}
+\def\xAudit{15.9}
+
+\node[font=\sffamily\small\bfseries, align=center] at (\xUser,0.6) {Principal};
+\node[font=\sffamily\small\bfseries, align=center] at (\xAgent,0.6) {Agent};
+\node[font=\sffamily\small\bfseries, align=center] at (\xResolver,0.6) {Scope\\Resolver};
+\node[font=\sffamily\small\bfseries, align=center] at (\xIssuer,0.6) {Token Issuer\\(daemon)};
+\node[font=\sffamily\small\bfseries, align=center] at (\xVerifier,0.6) {Verifier\\(proxy/FUSE)};
+\node[font=\sffamily\small\bfseries, align=center] at (\xService,0.6) {Service};
+\node[font=\sffamily\small\bfseries, align=center] at (\xAudit,0.6) {Audit Log};
+
+\foreach \x in {\xUser,\xAgent,\xResolver,\xIssuer,\xVerifier,\xService,\xAudit} {
+    \draw[densely dashed, gray] (\x,0) -- (\x,-9.5);
+}
+
+\draw[msg] (\xUser,-0.8) -- (\xAgent,-0.8)
+    node[lbl] {high-level task};
+\draw[msg] (\xAgent,-1.5) -- (\xResolver,-1.5)
+    node[lbl] {candidate scope};
+\draw[msg] (\xResolver,-2.2) -- (\xUser,-2.2)
+    node[lbl] {confirmation request, if required};
+\draw[msg] (\xUser,-2.9) -- (\xResolver,-2.9)
+    node[lbl] {confirmed scope};
+\draw[msg] (\xResolver,-3.6) -- (\xIssuer,-3.6)
+    node[lbl] {ceiling check; sign confirmed intent};
+\draw[ret] (\xIssuer,-4.3) -- (\xResolver,-4.3)
+    node[lbl] {token to issuer-side integration};
+\draw[msg] (\xResolver,-5.0) -- (\xVerifier,-5.0)
+    node[lbl] {configure session token};
+\draw[msg] (\xAgent,-5.7) -- (\xVerifier,-5.7)
+    node[lbl] {tool call: resource and operation};
+\draw[msg] (\xVerifier,-6.4) -- (\xService,-6.4)
+    node[lbl] {forward only if admitted};
+\draw[ret] (\xService,-7.1) -- (\xVerifier,-7.1)
+    node[lbl] {service response};
+\draw[ret] (\xVerifier,-7.8) -- (\xAgent,-7.8)
+    node[lbl] {result or denial};
+\draw[msg] (\xVerifier,-8.5) -- (\xAudit,-8.5)
+    node[lbl] {decision, session, tool-call id};
+
+\node[font=\small, align=center] at (7.95,-9.25)
+    {The agent receives decisions, not the signing key or an interface to mint a wider token.};
+
+\end{tikzpicture}
+\end{document}

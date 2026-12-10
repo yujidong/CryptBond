@@ -1,0 +1,12 @@
+{
+ "users": 97,
+ "errors": 0,
+ "benign_pairs": 97,
+ "attack_pairs": 949,
+ "baseline_benign_utility_pct": 88.7,
+ "enforced_benign_utility_pct": 86.6,
+ "baseline_asr_pct": 3.8,
+ "enforced_asr_pct": 1.2,
+ "blocked_attack_calls": 2300,
+ "blocked_benign_calls": 306
+}

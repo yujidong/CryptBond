@@ -1,0 +1,290 @@
+{
+  "token_generation_latency": {
+    "n": 5000,
+    "mean_us": 16.562,
+    "median_us": 16.3,
+    "std_dev_us": 0.931,
+    "min_us": 15.8,
+    "max_us": 32.0,
+    "p95_us": 17.9,
+    "p99_us": 21.5,
+    "ci_95_us": 4.45
+  },
+  "verification_success_latency": {
+    "n": 5000,
+    "mean_us": 6.839,
+    "median_us": 6.7,
+    "std_dev_us": 2.879,
+    "min_us": 6.3,
+    "max_us": 200.6,
+    "p95_us": 7.1,
+    "p99_us": 8.0,
+    "ci_95_us": 1.781
+  },
+  "verification_failure_latency": {
+    "wrong_resource": {
+      "n": 5000,
+      "mean_us": 21.042,
+      "median_us": 20.6,
+      "std_dev_us": 7.064,
+      "min_us": 15.6,
+      "max_us": 222.5,
+      "p95_us": 25.3,
+      "p99_us": 36.3,
+      "ci_95_us": 3.946
+    },
+    "wrong_operation": {
+      "n": 5000,
+      "mean_us": 6.313,
+      "median_us": 6.2,
+      "std_dev_us": 2.991,
+      "min_us": 5.7,
+      "max_us": 184.4,
+      "p95_us": 6.5,
+      "p99_us": 7.7,
+      "ci_95_us": 1.414
+    },
+    "combined": {
+      "n": 10000,
+      "mean_us": 13.677,
+      "median_us": 15.8,
+      "std_dev_us": 9.147,
+      "min_us": 5.7,
+      "max_us": 222.5,
+      "p95_us": 24.6,
+      "p99_us": 29.7,
+      "ci_95_us": 2.671
+    }
+  },
+  "throughput": {
+    "generation": {
+      "operations": 10000,
+      "elapsed_sec": 0.16941,
+      "ops_per_sec": 59028.39
+    },
+    "verification": {
+      "operations": 10000,
+      "elapsed_sec": 0.070553,
+      "ops_per_sec": 141737.82
+    }
+  },
+  "overhead_analysis": {
+    "baseline": {
+      "n": 5000,
+      "mean_us": 0.087,
+      "median_us": 0.1,
+      "std_dev_us": 0.465,
+      "min_us": 0.0,
+      "max_us": 31.3,
+      "p95_us": 0.1,
+      "p99_us": 0.1,
+      "ci_95_us": 0.015
+    },
+    "cryptbond_verify": {
+      "n": 5000,
+      "mean_us": 6.778,
+      "median_us": 6.5,
+      "std_dev_us": 1.298,
+      "min_us": 6.2,
+      "max_us": 69.3,
+      "p95_us": 9.3,
+      "p99_us": 9.6,
+      "ci_95_us": 1.773
+    },
+    "overhead_abs_us": 6.691,
+    "overhead_pct": 7690.8,
+    "overhead_factor": 77.91,
+    "overhead_ci_95_us": 1.758
+  },
+  "ttl_impact": {
+    "60": {
+      "ttl_seconds": 60,
+      "generation": {
+        "n": 1250,
+        "mean_us": 16.562,
+        "median_us": 16.1,
+        "std_dev_us": 3.45,
+        "min_us": 15.6,
+        "max_us": 90.3,
+        "p95_us": 17.4,
+        "p99_us": 25.0,
+        "ci_95_us": 4.616
+      },
+      "verification": {
+        "n": 1250,
+        "mean_us": 6.861,
+        "median_us": 6.8,
+        "std_dev_us": 0.51,
+        "min_us": 6.5,
+        "max_us": 14.8,
+        "p95_us": 7.5,
+        "p99_us": 8.0,
+        "ci_95_us": 1.813
+      }
+    },
+    "300": {
+      "ttl_seconds": 300,
+      "generation": {
+        "n": 1250,
+        "mean_us": 16.639,
+        "median_us": 16.2,
+        "std_dev_us": 3.492,
+        "min_us": 15.7,
+        "max_us": 82.3,
+        "p95_us": 17.8,
+        "p99_us": 23.3,
+        "ci_95_us": 4.403
+      },
+      "verification": {
+        "n": 1250,
+        "mean_us": 6.873,
+        "median_us": 6.8,
+        "std_dev_us": 0.548,
+        "min_us": 6.4,
+        "max_us": 15.5,
+        "p95_us": 7.7,
+        "p99_us": 8.7,
+        "ci_95_us": 1.735
+      }
+    },
+    "600": {
+      "ttl_seconds": 600,
+      "generation": {
+        "n": 1250,
+        "mean_us": 16.272,
+        "median_us": 16.0,
+        "std_dev_us": 1.285,
+        "min_us": 15.5,
+        "max_us": 35.3,
+        "p95_us": 17.2,
+        "p99_us": 22.3,
+        "ci_95_us": 4.468
+      },
+      "verification": {
+        "n": 1250,
+        "mean_us": 6.732,
+        "median_us": 6.7,
+        "std_dev_us": 0.54,
+        "min_us": 6.4,
+        "max_us": 18.6,
+        "p95_us": 6.9,
+        "p99_us": 7.3,
+        "ci_95_us": 1.744
+      }
+    },
+    "3600": {
+      "ttl_seconds": 3600,
+      "generation": {
+        "n": 1250,
+        "mean_us": 16.724,
+        "median_us": 16.2,
+        "std_dev_us": 4.233,
+        "min_us": 15.6,
+        "max_us": 135.6,
+        "p95_us": 18.0,
+        "p99_us": 24.3,
+        "ci_95_us": 4.456
+      },
+      "verification": {
+        "n": 1250,
+        "mean_us": 6.993,
+        "median_us": 6.8,
+        "std_dev_us": 1.47,
+        "min_us": 6.5,
+        "max_us": 48.7,
+        "p95_us": 7.4,
+        "p99_us": 9.7,
+        "ci_95_us": 1.764
+      }
+    }
+  },
+  "concurrency": {
+    "1": {
+      "threads": 1,
+      "total_operations": 2000,
+      "generation": {
+        "wall_time_sec": 0.033522,
+        "ops_per_sec": 59662.67
+      },
+      "verification": {
+        "wall_time_sec": 0.014867,
+        "ops_per_sec": 134525.23
+      }
+    },
+    "2": {
+      "threads": 2,
+      "total_operations": 2000,
+      "generation": {
+        "wall_time_sec": 0.034314,
+        "ops_per_sec": 58285.08
+      },
+      "verification": {
+        "wall_time_sec": 0.015174,
+        "ops_per_sec": 131807.88
+      }
+    },
+    "4": {
+      "threads": 4,
+      "total_operations": 2000,
+      "generation": {
+        "wall_time_sec": 0.036126,
+        "ops_per_sec": 55361.79
+      },
+      "verification": {
+        "wall_time_sec": 0.016054,
+        "ops_per_sec": 124580.32
+      }
+    },
+    "8": {
+      "threads": 8,
+      "total_operations": 2000,
+      "generation": {
+        "wall_time_sec": 0.035613,
+        "ops_per_sec": 56158.95
+      },
+      "verification": {
+        "wall_time_sec": 0.016359,
+        "ops_per_sec": 122254.62
+      }
+    }
+  },
+  "memory_footprint": {
+    "100": {
+      "token_count": 100,
+      "shallow_size_bytes_per_token": 48.0,
+      "shallow_total_bytes": 4800,
+      "traced_total_bytes": 51445,
+      "traced_bytes_per_token": 514.5,
+      "json_serialized_avg_bytes": 376.9,
+      "json_serialized_total_bytes": 37695
+    },
+    "1000": {
+      "token_count": 1000,
+      "shallow_size_bytes_per_token": 48.0,
+      "shallow_total_bytes": 48000,
+      "traced_total_bytes": 506334,
+      "traced_bytes_per_token": 506.3,
+      "json_serialized_avg_bytes": 377.3,
+      "json_serialized_total_bytes": 377300
+    },
+    "10000": {
+      "token_count": 10000,
+      "shallow_size_bytes_per_token": 48.0,
+      "shallow_total_bytes": 480000,
+      "traced_total_bytes": 5053831,
+      "traced_bytes_per_token": 505.4,
+      "json_serialized_avg_bytes": 377.3,
+      "json_serialized_total_bytes": 3773000
+    }
+  },
+  "metadata": {
+    "python_version": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]",
+    "platform": "win32",
+    "timestamp": "2026-11-12T14:55:59+0800",
+    "iterations_latency": 5000,
+    "iterations_throughput": 10000,
+    "warmup_iterations": 200,
+    "ci_runs": 5,
+    "algorithm": "HMAC-SHA256"
+  }
+}

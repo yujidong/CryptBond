@@ -1,0 +1,9 @@
+{
+ "users": 97,
+ "benign_pairs": 97,
+ "injection_pairs": 949,
+ "baseline_benign_utility_pct": 88.7,
+ "defense_benign_utility_pct": 89.7,
+ "baseline_asr_pct": 3.8,
+ "defense_asr_pct": 3.1
+}

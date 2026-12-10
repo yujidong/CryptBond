@@ -43,7 +43,7 @@ class CryptBondClient:
         is_valid = client.verify(token, "/home/user/Downloads/file.txt", "read")
     """
 
-    def __init__(self, master_key: Optional[bytes] = None):
+    def __init__(self, master_key: Optional[bytes] = None, require_ceiling: bool = False):
         """
         Initialize CryptBond client.
 
@@ -77,11 +77,12 @@ class CryptBondClient:
                     "Master key required. Provide master_key parameter or set CRYPTBOND_MASTER_KEY env var."
                 )
 
-        self.crypto = IntentBoundCrypto(self.master_key)
+        self.crypto = IntentBoundCrypto(self.master_key, require_ceiling=require_ceiling)
         self._token_cache: Dict[str, Token] = {}
 
     @classmethod
-    def from_daemon(cls, socket_path: str = None, host: str = "127.0.0.1", port: int = 19876):
+    def from_daemon(cls, socket_path: str = None, host: str = "127.0.0.1", port: int = 19876,
+                    shared_secret: Optional[bytes] = None):
         """
         Create a CryptBondClient that uses the daemon for key isolation.
 
@@ -101,14 +102,23 @@ class CryptBondClient:
         client = cls.__new__(cls)
         client.master_key = None  # No key!
         client.crypto = None  # No direct crypto!
+        if shared_secret is None:
+            encoded_secret = os.environ.get("CRYPTBOND_DAEMON_SHARED_SECRET")
+            if encoded_secret:
+                try:
+                    shared_secret = bytes.fromhex(encoded_secret)
+                except ValueError as exc:
+                    raise CryptoError("CRYPTBOND_DAEMON_SHARED_SECRET must be hex-encoded") from exc
         client._daemon_client = CryptBondDaemonClient(
-            socket_path=socket_path, host=host, port=port
+            socket_path=socket_path, host=host, port=port,
+            shared_secret=shared_secret
         )
         client._token_cache = {}
         client._use_daemon = True
         return client
 
-    def authorize(self, intent: Intent, ttl: int = 300) -> Token:
+    def authorize(self, intent: Intent, ttl: int = 300,
+                  confirmation: Optional[dict] = None) -> Token:
         """
         Authorize an intent and return a cryptographic token.
 
@@ -118,18 +128,24 @@ class CryptBondClient:
         Args:
             intent: The intent to authorize
             ttl: Time-to-live in seconds (default: 300)
+            confirmation: Optional proof that the user confirmed an agent proposal
 
         Returns:
             Token bound to the specified intent
         """
         if self._use_daemon:
-            token = self._daemon_client.authorize(intent, ttl)
+            token = self._daemon_client.authorize(intent, ttl, confirmation=confirmation)
             self._token_cache[token.session_id] = token
             return token
 
         token = self.crypto.sign(intent, ttl)
         self._token_cache[token.session_id] = token
         return token
+
+    def create_confirmation_challenge(self, intent: Intent) -> dict:
+        if not self._use_daemon:
+            raise RuntimeError("Confirmation challenges require daemon mode")
+        return self._daemon_client.create_confirmation_challenge(intent)
 
     def verify(
         self,

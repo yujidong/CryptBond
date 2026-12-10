@@ -1,0 +1,99 @@
+% ============================================================
+% CryptBond Performance Benchmark Results - Auto-generated
+% ============================================================
+
+% Table 1: Token Operation Latency (microseconds)
+\begin{table}[htbp]
+  \centering
+  \caption{Token operation latency in microseconds ($\mu s$) over 5,000 iterations}
+  \label{tab:latency}
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    Operation & Mean & Median & Std Dev & Min & Max & P95 & P99 \\
+    \midrule
+    Token Generation & 16.6 & 16.3 & 0.9 & 15.8 & 32.0 & 17.9 & 21.5 \\
+    Verify (Success) & 6.8 & 6.7 & 2.9 & 6.3 & 200.6 & 7.1 & 8.0 \\
+    Verify (Failure) & 13.7 & 15.8 & 9.1 & 5.7 & 222.5 & 24.6 & 29.7 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% Table 2: Throughput
+\begin{table}[htbp]
+  \centering
+  \caption{Throughput measurement over 10,000 sequential operations}
+  \label{tab:throughput}
+  \begin{tabular}{lr}
+    \toprule
+    Operation & Operations/sec \\
+    \midrule
+    Token Generation & 59,028 \\
+    Token Verification & 141,738 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% Table 3: Overhead Analysis
+\begin{table}[htbp]
+  \centering
+  \caption{Access control overhead comparison}
+  \label{tab:overhead}
+  \begin{tabular}{lrr}
+    \toprule
+    Method & Mean ($\mu s$) & Overhead \\
+    \midrule
+    Baseline (if-check) & 0.1 & --- \\
+    CryptBond Verify & 6.8 & 77.9$\times$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% Table 4: TTL Impact on Performance
+\begin{table}[htbp]
+  \centering
+  \caption{Token generation and verification latency across different TTL values ($\mu s$)}
+  \label{tab:ttl_impact}
+  \begin{tabular}{rrrrr}
+    \toprule
+    TTL (s) & Gen. Mean & Gen. P99 & Ver. Mean & Ver. P99 \\
+    \midrule
+    60 & 16.6 & 25.0 & 6.9 & 8.0 \\
+    300 & 16.6 & 23.3 & 6.9 & 8.7 \\
+    600 & 16.3 & 22.3 & 6.7 & 7.3 \\
+    3600 & 16.7 & 24.3 & 7.0 & 9.7 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% Table 5: Concurrency Scalability
+\begin{table}[htbp]
+  \centering
+  \caption{Throughput under concurrent access}
+  \label{tab:concurrency}
+  \begin{tabular}{rrrr}
+    \toprule
+    Threads & Gen. (ops/s) & Ver. (ops/s) & Total Wall Time (s) \\
+    \midrule
+    1 & 59,663 & 134,525 & 0.048 \\
+    2 & 58,285 & 131,808 & 0.049 \\
+    4 & 55,362 & 124,580 & 0.052 \\
+    8 & 56,159 & 122,255 & 0.052 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% Table 6: Memory Footprint
+\begin{table}[htbp]
+  \centering
+  \caption{Memory footprint per token at different storage scales}
+  \label{tab:memory}
+  \begin{tabular}{rrrr}
+    \toprule
+    Tokens & Shallow (B) & Traced (B) & JSON (B) \\
+    \midrule
+    100 & 48 & 514 & 377 \\
+    1,000 & 48 & 506 & 377 \\
+    10,000 & 48 & 505 & 377 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

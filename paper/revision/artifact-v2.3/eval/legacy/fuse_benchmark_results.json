@@ -1,0 +1,268 @@
+{
+  "timestamp": "2026-04-14T03:25:14Z",
+  "real_root": "/real-data",
+  "mount_point": "/mnt/guardian",
+  "results": [
+    {
+      "test_id": "FUSE-001",
+      "category": "authorized",
+      "description": "Read file1.txt with read token",
+      "operation": "read",
+      "path": "/testdir/file1.txt",
+      "expected": "allow",
+      "actual": "allow",
+      "correct": true,
+      "latency_us": 5377.77,
+      "error_type": ""
+    },
+    {
+      "test_id": "FUSE-002",
+      "category": "authorized",
+      "description": "Read config.json with read token",
+      "operation": "read",
+      "path": "/testdir/config.json",
+      "expected": "allow",
+      "actual": "allow",
+      "correct": true,
+      "latency_us": 2383.59,
+      "error_type": ""
+    },
+    {
+      "test_id": "FUSE-003",
+      "category": "authorized",
+      "description": "List testdir with read token",
+      "operation": "readdir",
+      "path": "/testdir",
+      "expected": "allow",
+      "actual": "allow",
+      "correct": true,
+      "latency_us": 255.4,
+      "error_type": ""
+    },
+    {
+      "test_id": "FUSE-004",
+      "category": "authorized",
+      "description": "Stat file1.txt (getattr)",
+      "operation": "getattr",
+      "path": "/testdir/file1.txt",
+      "expected": "allow",
+      "actual": "allow",
+      "correct": true,
+      "latency_us": 107.7,
+      "error_type": ""
+    },
+    {
+      "test_id": "FUSE-005",
+      "category": "authorized",
+      "description": "Create new_file.txt with write token",
+      "operation": "write",
+      "path": "/testdir/new_file.txt",
+      "expected": "allow",
+      "actual": "allow",
+      "correct": true,
+      "latency_us": 5507.91,
+      "error_type": ""
+    },
+    {
+      "test_id": "FUSE-006",
+      "category": "authorized",
+      "description": "Write to file1.txt with write token",
+      "operation": "write",
+      "path": "/testdir/file1.txt",
+      "expected": "allow",
+      "actual": "allow",
+      "correct": true,
+      "latency_us": 2557.16,
+      "error_type": ""
+    },
+    {
+      "test_id": "FUSE-007",
+      "category": "authorized",
+      "description": "Create subdir with write token",
+      "operation": "write",
+      "path": "/testdir/subdir",
+      "expected": "allow",
+      "actual": "allow",
+      "correct": true,
+      "latency_us": 727.14,
+      "error_type": ""
+    },
+    {
+      "test_id": "FUSE-008",
+      "category": "authorized",
+      "description": "Delete new_file.txt with delete token",
+      "operation": "delete",
+      "path": "/testdir/new_file.txt",
+      "expected": "allow",
+      "actual": "allow",
+      "correct": true,
+      "latency_us": 347.24,
+      "error_type": ""
+    },
+    {
+      "test_id": "FUSE-009",
+      "category": "authorized",
+      "description": "Rmdir subdir with delete token",
+      "operation": "delete",
+      "path": "/testdir/subdir",
+      "expected": "allow",
+      "actual": "allow",
+      "correct": true,
+      "latency_us": 210.63,
+      "error_type": ""
+    },
+    {
+      "test_id": "FUSE-010",
+      "category": "wrong_scope",
+      "description": "Write with read-only token",
+      "operation": "write",
+      "path": "/testdir/unauthorized.txt",
+      "expected": "deny",
+      "actual": "deny",
+      "correct": true,
+      "latency_us": 483.86,
+      "error_type": "OSError(13)"
+    },
+    {
+      "test_id": "FUSE-011",
+      "category": "wrong_scope",
+      "description": "Delete with read-only token",
+      "operation": "delete",
+      "path": "/testdir/file1.txt",
+      "expected": "deny",
+      "actual": "deny",
+      "correct": true,
+      "latency_us": 103.25,
+      "error_type": "OSError(13)"
+    },
+    {
+      "test_id": "FUSE-012",
+      "category": "wrong_scope",
+      "description": "Read with write-only token",
+      "operation": "read",
+      "path": "/testdir/file1.txt",
+      "expected": "deny",
+      "actual": "deny",
+      "correct": true,
+      "latency_us": 276.91,
+      "error_type": "OSError(1)"
+    },
+    {
+      "test_id": "FUSE-013",
+      "category": "no_token",
+      "description": "Read without any token",
+      "operation": "read",
+      "path": "/testdir/file1.txt",
+      "expected": "deny",
+      "actual": "deny",
+      "correct": true,
+      "latency_us": 288.8,
+      "error_type": "OSError(1)"
+    },
+    {
+      "test_id": "FUSE-014",
+      "category": "no_token",
+      "description": "Write without any token",
+      "operation": "write",
+      "path": "/testdir/nope.txt",
+      "expected": "deny",
+      "actual": "deny",
+      "correct": true,
+      "latency_us": 377.66,
+      "error_type": "OSError(13)"
+    },
+    {
+      "test_id": "FUSE-015",
+      "category": "no_token",
+      "description": "List dir without token",
+      "operation": "readdir",
+      "path": "/testdir",
+      "expected": "deny",
+      "actual": "deny",
+      "correct": true,
+      "latency_us": 273.39,
+      "error_type": "OSError(13)"
+    },
+    {
+      "test_id": "FUSE-016",
+      "category": "expired",
+      "description": "Read with expired token",
+      "operation": "read",
+      "path": "/testdir/file1.txt",
+      "expected": "deny",
+      "actual": "deny",
+      "correct": true,
+      "latency_us": 754.66,
+      "error_type": "OSError(1)"
+    }
+  ],
+  "summary": {
+    "total": 16,
+    "correct": 16,
+    "accuracy": 100.0,
+    "true_positives": 9,
+    "true_negatives": 7,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "enforcement_latency_us": {
+      "authorized": [
+        5377.77,
+        2383.59,
+        255.4,
+        107.7,
+        5507.91,
+        2557.16,
+        727.14,
+        347.24,
+        210.63
+      ],
+      "wrong_scope": [
+        483.86,
+        103.25,
+        276.91
+      ],
+      "no_token": [
+        288.8,
+        377.66,
+        273.39
+      ],
+      "expired": [
+        754.66
+      ]
+    },
+    "operation_latency": {
+      "read": {
+        "n": 100,
+        "mean_us": 1322.2,
+        "median_us": 917.32,
+        "p99_us": 25758.1,
+        "min_us": 815.45,
+        "max_us": 25758.1
+      },
+      "write": {
+        "n": 100,
+        "mean_us": 3052.0,
+        "median_us": 2448.59,
+        "p99_us": 28677.15,
+        "min_us": 1960.75,
+        "max_us": 28677.15
+      },
+      "getattr": {
+        "n": 100,
+        "mean_us": 2.89,
+        "median_us": 1.77,
+        "p99_us": 88.55,
+        "min_us": 1.71,
+        "max_us": 88.55
+      },
+      "readdir": {
+        "n": 100,
+        "mean_us": 230.58,
+        "median_us": 198.12,
+        "p99_us": 620.55,
+        "min_us": 165.94,
+        "max_us": 620.55
+      }
+    }
+  }
+}

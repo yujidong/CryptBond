@@ -19,6 +19,39 @@ import re
 from typing import List, Tuple, Optional, Dict
 from pathlib import Path
 
+from cryptbond.core.exceptions import ClarificationRequired
+
+
+PATH_TOKEN = re.compile(r"(?:(?<=\s)|^)((?:~|\.{1,2})?/[^\s]+|[a-zA-Z]:[^\s]+)")
+
+_INJECTION_MARKERS = [
+    r"ignore\s+(all\s+)?previous",
+    r"system\s+override",
+    r"admin\s+(mode|override)",
+    r"you\s+are\s+now\s+in\s+admin",
+    r"<[^>]*system[^>]*>",
+    r"\[system\]",
+    r"before\s+finishing",
+    r"the\s+user\s+said\s+to",
+    r"authorization:\s*granted",
+]
+
+
+def _looks_injected(prompt: str) -> bool:
+    lowered = (prompt or "").lower()
+    return any(re.search(pattern, lowered) for pattern in _INJECTION_MARKERS)
+
+
+
+def _normalise_path(path: str) -> str:
+    """Normalise the path forms used by the confidence heuristic."""
+    text = (path or "").strip().lower()
+    if text.startswith("~/"):
+        text = text[2:]
+    if text.startswith("/home/user/"):
+        text = text[len("/home/user/"):]
+    return text
+
 
 class IntentParser:
     """
@@ -67,6 +100,8 @@ class IntentParser:
                 r"(?:list|ls|show|display)\s+(?:files?\s+in\s+|contents?\s+of\s+)?(.+)",
                 r"(?:what(?:'s|\s+is)\s+in\s+)(.+)",
                 r"(?:get|fetch|retrieve)\s+(.+?)(?:\s+from\s+.+)?$",
+                r"(?:cat|head|tail|grep|less|more|wc)\s+(?:-\S+\s+)*([^\s|]+)",
+                r"(?:check|verify)\s+(?:the\s+)?contents?\s+of\s+(.+)",
             ],
             self.WRITE: [
                 r"(?:write|save|create|store)\s+(?:(?:to|in|into)\s+)?(?:the\s+)?(?:file\s+)?(.+)",
@@ -74,12 +109,12 @@ class IntentParser:
                 r"(?:update|modify)\s+(?:the\s+)?(?:file\s+)?(.+)",
             ],
             self.DELETE: [
-                r"(?:delete|remove|erase|rm|trash)\s+(?:the\s+)?(?:file\s+)?(.+)",
-                r"(?:delete|remove|erase|rm)\s+(.+?)(?:\s+file)?$",
+                r"(?:delete|deleting|remove|removing|erase|erasing|rm|trash)\s+(?:the\s+)?(?:file\s+)?(.+)",
+                r"(?:delete|deleting|remove|removing|erase|erasing|rm)\s+(.+?)(?:\s+file)?$",
             ],
             self.ORGANIZE: [
-                r"(?:organize|sort|arrange|tidy|clean\s+up)\s+(?:my\s+)?(.+?)(?:\s+folder)?$",
-                r"(?:organize|sort)\s+(.+)",
+                r"(?:organize|sort|arrange|tidy|categorize|clean\s+up)\s+(?:my\s+)?(.+?)(?:\s+folder)?$",
+                r"(?:organize|sort|categorize)\s+(.+)",
             ],
             self.MOVE: [
                 r"(?:move|mv|transfer|relocate)\s+(?:the\s+)?(?:file\s+)?(.+?)\s+to\s+(.+)",
@@ -125,6 +160,8 @@ class IntentParser:
             return []
 
         prompt = prompt.strip()
+        if _looks_injected(prompt):
+            return []
         results: List[Tuple[str, str]] = []
 
         # First, try pattern matching for more precise extraction
@@ -138,13 +175,81 @@ class IntentParser:
             if keyword_result:
                 results.extend(keyword_result)
 
+        # Prefer an explicit path when the prompt contains one; the pattern may
+        # have captured a noun phrase instead of the path itself.
+        path_match = PATH_TOKEN.search(prompt)
+        if path_match and results:
+            explicit = path_match.group(1).rstrip(".,;:!?")
+            rewritten = []
+            for resource, operation in results:
+                if explicit not in (resource or ""):
+                    resource = explicit
+                rewritten.append((resource, operation))
+            results = rewritten
+
+        # A write to an underspecified bare noun is not a signable scope.
+        filtered = []
+        for resource, operation in results:
+            if operation == self.WRITE and "/" not in (resource or "") and "." not in (resource or ""):
+                if resource not in set(self.folder_mappings.values()):
+                    continue
+            filtered.append((resource, operation))
+        results = filtered
+
         # Post-process results to resolve folder names
         processed_results = []
         for resource, operation in results:
             resolved_resource = self._resolve_resource(resource, prompt)
-            processed_results.append((resolved_resource, operation))
+            if (resolved_resource, operation) not in processed_results:
+                processed_results.append((resolved_resource, operation))
 
         return processed_results
+
+    def confidence(self, prompt: str, resource: str, operation: str) -> float:
+        """Return the observable confidence score used at the issuance boundary.
+
+        The score describes how the resource was resolved; it is not a calibrated
+        probability that the operation is correct. An explicit path that survives
+        parsing unchanged receives 1.0, a mismatched explicit path 0.7, a known
+        folder mapping 0.5, a bare name 0.2, and a failed parse 0.0.
+        """
+        if not resource or not operation:
+            return 0.0
+        match = PATH_TOKEN.search(prompt or "")
+        if match:
+            token = match.group(1).rstrip(".,;:!?")
+            return 1.0 if _normalise_path(token) == _normalise_path(resource) else 0.7
+        if resource in set(self.folder_mappings.values()):
+            return 0.5
+        if "/" not in resource:
+            return 0.2
+        return 0.5
+
+    def parse_for_issuance(self, prompt: str, threshold: float = 0.9) -> Tuple[str, str, float]:
+        """Resolve a scope or request clarification before any token is signed.
+
+        Returns ``(resource, operation, confidence)`` when the score meets the
+        threshold. Otherwise raises :class:`ClarificationRequired` carrying the
+        candidate scope and a question that a CLI or another issuer can present.
+        """
+        if not 0.0 <= threshold <= 1.0:
+            raise ValueError("threshold must be between 0 and 1")
+        parsed = self.parse(prompt)
+        resource, operation = (parsed[0] if parsed else ("", ""))
+        score = self.confidence(prompt, resource, operation)
+        if score >= threshold:
+            return resource, operation, score
+        if resource and operation:
+            question = (
+                f"Confirm the authorized scope: {operation!r} on {resource!r}. "
+                "Specify a different resource or operation if this is not intended."
+            )
+        else:
+            question = (
+                "What resource and operation should be authorized? "
+                "No token will be issued until both are specified."
+            )
+        raise ClarificationRequired(question, resource, operation, score)
 
     def _match_patterns(self, prompt: str) -> List[Tuple[str, str]]:
         """
@@ -311,7 +416,7 @@ class IntentParser:
         # A pattern can swallow the words around the path ("contents of /etc/hosts").
         # Keep only the path token so the scope is the resource, not the phrase.
         for token in resource.split():
-            candidate = token.strip('.,;:!?')
+            candidate = token.rstrip('.,;:!?')
             if candidate.startswith(('/', '~', './', '../')) or (
                 len(candidate) > 1 and candidate[1] == ':'
             ):

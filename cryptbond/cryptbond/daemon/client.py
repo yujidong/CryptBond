@@ -36,6 +36,7 @@ class CryptBondDaemonClient:
         self.host = host
         self.port = port
         self._token_cache: dict = {}
+        self._session_handles: dict = {}
         self._shared_secret = shared_secret
 
     def _connect(self) -> socket.socket:
@@ -64,7 +65,8 @@ class CryptBondDaemonClient:
         finally:
             sock.close()
 
-    def authorize(self, intent: Intent, ttl: int = 300) -> Token:
+    def authorize(self, intent: Intent, ttl: int = 300,
+                  confirmation: Optional[dict] = None) -> Token:
         """
         Authorize an intent via the daemon.
 
@@ -74,6 +76,7 @@ class CryptBondDaemonClient:
         Args:
             intent: The intent to authorize.
             ttl: Time-to-live in seconds (default: 300).
+            confirmation: Optional proof that the user confirmed an agent proposal.
 
         Returns:
             A signed Token bound to the intent.
@@ -85,6 +88,7 @@ class CryptBondDaemonClient:
             op="sign",
             intent=intent.to_dict(),
             ttl=ttl,
+            confirmation=confirmation,
         )
         response = self._request(request)
         if not response.success:
@@ -92,7 +96,26 @@ class CryptBondDaemonClient:
 
         token = Token.from_dict(response.token)
         self._token_cache[token.session_id] = token
+        if response.session_handle:
+            self._session_handles[token.session_id] = response.session_handle
         return token
+
+    def create_confirmation_challenge(self, intent: Intent) -> dict:
+        """Request a one-time challenge for trusted user confirmation."""
+        response = self._request(DaemonRequest(
+            op="challenge", intent=intent.to_dict(),
+        ))
+        if not response.success:
+            raise RuntimeError(f"Daemon challenge failed: {response.error}")
+        return response.confirmation_challenge
+
+    def _provision_session_handle(self, token: Token) -> None:
+        response = self._request(DaemonRequest(
+            op="session-handle", session_id=token.session_id,
+        ))
+        if not response.success:
+            raise RuntimeError(f"Daemon session provisioning failed: {response.error}")
+        self._session_handles[token.session_id] = response.session_handle
 
     def verify(self, token: Token, resource: str, operation: str) -> Tuple[bool, str]:
         """
@@ -112,12 +135,16 @@ class CryptBondDaemonClient:
         Raises:
             RuntimeError: If the daemon returns an error.
         """
+        if (token.session_hmac and not self._session_handles.get(token.session_id)
+                and self._shared_secret):
+            self._provision_session_handle(token)
         request = DaemonRequest(
             op="verify",
             token=token.to_dict(),
             resource=resource,
             operation=operation,
-            session_id=token.session_id,
+            session_id=None if token.session_hmac else token.session_id,
+            session_handle=self._session_handles.get(token.session_id),
         )
         response = self._request(request)
         if not response.success:

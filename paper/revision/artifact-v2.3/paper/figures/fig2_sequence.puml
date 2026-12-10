@@ -1,0 +1,52 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Palatino Linotype"
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+skinparam ParticipantPadding 12
+skinparam BoxPadding 8
+hide footbox
+autonumber
+
+actor Principal as P
+participant "Agent" as A
+participant "Scope\nResolver" as R
+participant "Token Issuer\n(daemon)" as D
+participant "Verifier\n(proxy/FUSE)" as V
+participant "Service" as S
+participant "Audit Log" as L
+
+P -> A: high-level task
+activate A
+A -> R: candidate scope
+activate R
+
+opt confirmation required
+  R -> P: confirmation request
+  P --> R: confirmed scope
+end
+
+R -> D: confirmed scope
+activate D
+D -> D: ceiling check; sign intent
+D --> R: token to issuer-side\nintegration
+deactivate D
+
+R -> V: configure session token
+activate V
+A -> V: tool call
+V -> V: verify credential and scope
+V -> S: forward only if admitted
+activate S
+S --> V: service response
+deactivate S
+V --> A: result or denial
+deactivate A
+V -> L: decision, session, tool-call id
+activate L
+deactivate L
+deactivate V
+deactivate R
+
+@enduml

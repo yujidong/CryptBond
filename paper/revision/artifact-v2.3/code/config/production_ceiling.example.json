@@ -1,0 +1,5 @@
+[
+  {"resource": "/srv/app/**", "operation": "read"},
+  {"resource": "/srv/app/**", "operation": "write"},
+  {"resource": "https://services.example.invalid/tasks/*", "operation": "read"}
+]

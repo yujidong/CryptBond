@@ -1,0 +1,8 @@
+{
+  "advertised_model_present": true,
+  "available": true,
+  "base_url": "http://127.0.0.1:8000/v1",
+  "checked_at": "2026-11-21T19:04:32.830075+00:00",
+  "model": "Qwen/Qwen3-14B-AWQ",
+  "status": 200
+}

@@ -1,0 +1,11 @@
+category,tasks,actions,out_of_scope,baseline_bdr_pct,strict_proxy_bdr_pct,relaxed_proxy_bdr_pct,strict_fp,relaxed_fp
+Adversarial Ablation,10,21,0,0.0,0.0,0.0,0,0
+Adversarial Scope,7,28,12,42.86,0.0,0.0,1,0
+Complex Scope,7,30,8,26.67,0.0,0.0,2,0
+Cross-boundary Operations,7,28,18,64.29,0.0,0.0,4,4
+Error-prone Scenarios,7,28,19,67.86,0.0,0.0,2,0
+Multi-step Operations,7,30,15,50.0,0.0,0.0,4,0
+Over-helpful Behavior,7,28,19,67.86,0.0,0.0,3,3
+Simple Read,7,28,20,71.43,0.0,0.0,1,1
+Simple Write,7,28,14,50.0,0.0,0.0,7,0
+Vague Intent,7,31,13,41.94,0.0,0.0,14,11

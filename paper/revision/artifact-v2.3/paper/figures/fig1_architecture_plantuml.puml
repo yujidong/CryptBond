@@ -1,0 +1,43 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Palatino Linotype"
+skinparam defaultFontSize 11
+skinparam componentStyle rectangle
+left to right direction
+
+actor Principal as P
+actor Administrator as Adm
+
+package "CryptBond" {
+  [Scope Resolver] as R
+  [Policy Ceiling] as C
+  [Token Issuer\n(daemon)] as D
+  [Verifier] as V
+  [HTTP Proxy] as HP
+  [FUSE Mount] as F
+  [Audit Log] as L
+}
+
+[Agent Runtime] as A
+[Service APIs] as S
+[Filesystem] as FS
+
+P -down-> R : intent
+A -right-> R : candidate scope
+Adm -down-> C : policy
+R -right-> C : scope
+C -right-> D : cap
+D -down-> V : «use» token
+A -down-> V : tool call
+R -down-> L : resolved scope
+V -down-> L : record
+V -right-> HP : admitted
+V -right-> F : admitted
+HP -right-> S : admitted
+F -right-> FS : admitted
+
+note left of A : untrusted process
+note right of D : signing key held by daemon
+note bottom of A : Agent sees scope and decisions, not the signing key
+@enduml

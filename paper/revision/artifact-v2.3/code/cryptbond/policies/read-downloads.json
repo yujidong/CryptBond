@@ -1,0 +1,6 @@
+{
+    "description": "Agent can read files in Downloads folder",
+    "resource": "/home/user/Downloads/**",
+    "operations": ["read"],
+    "ttl": 300
+}

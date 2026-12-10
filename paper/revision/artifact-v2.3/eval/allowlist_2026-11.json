@@ -1,0 +1,22 @@
+{
+ "metadata": {
+  "iterations": 2000,
+  "python": "3.13.9",
+  "note": "allowlist = plaintext equality; token = sign+verify with session binding"
+ },
+ "allowlist_check": {
+  "n": 2000,
+  "mean_us": 1.675,
+  "median_us": 1.5,
+  "p95_us": 1.8,
+  "p99_us": 2.3
+ },
+ "cryptbond_sign_plus_verify": {
+  "n": 2000,
+  "mean_us": 11.244,
+  "median_us": 10.8,
+  "p95_us": 12.2,
+  "p99_us": 16.2
+ },
+ "overhead_ratio": 7.2
+}

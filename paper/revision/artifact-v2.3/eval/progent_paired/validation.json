@@ -1,0 +1,25 @@
+{
+ "status": "passed",
+ "focused_tests": {
+  "command": "python -m pytest paper/revision/test_progent_paired_eval.py -q",
+  "passed": 9,
+  "failed": 0
+ },
+ "deterministic_replay": {
+  "tasks": 104,
+  "policies": 104,
+  "unique_calls_replayed": 143,
+  "progent_mismatches": 0,
+  "cryptbond_mismatches": 0,
+  "independent_label_mismatches": 0,
+  "policy_hash_mismatches": 0,
+  "aggregate_and_markdown_match": true
+ },
+ "tool_counts": {
+  "read_file": 82,
+  "write_file": 29,
+  "list_files": 20,
+  "delete_file": 12
+ },
+ "notes": "Replay installed each task's cached policy, recomputed Progent check_tool_call, independent check_scope, and CryptBond token verdicts from the preserved tool name and full arguments, then regenerated all aggregate metrics and Markdown."
+}

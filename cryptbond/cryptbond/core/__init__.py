@@ -57,6 +57,7 @@ from .intent import Intent, ActionType
 from .token import Token
 from .crypto import IntentBoundCrypto
 from .session import SessionContext, create_session, verify_session
+from .authorization import intent_from_proposal, confirm_proposed_intent
 from .exceptions import (
     CryptBondError,
     IntentValidationError,
@@ -66,6 +67,7 @@ from .exceptions import (
     ConfigurationError,
     CryptoError,
     ScopeCeilingError,
+    ClarificationRequired,
     ReplayAttackError,
     SignatureVerificationError
 )
@@ -81,6 +83,8 @@ __all__ = [
     "SessionContext",
     "create_session",
     "verify_session",
+    "intent_from_proposal",
+    "confirm_proposed_intent",
 
     # Exceptions
     "CryptBondError",
@@ -91,6 +95,7 @@ __all__ = [
     "ConfigurationError",
     "CryptoError",
     "ScopeCeilingError",
+    "ClarificationRequired",
     "ReplayAttackError",
     "SignatureVerificationError",
 ]
